@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_product_template_form_bulk_image_button" model="ir.ui.view">
+        <field name="name">product.template.form.bulk.image.button</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_product_multi_image_wizard)d"
+                        type="action"
+                        class="oe_stat_button"
+                        icon="fa-picture-o"
+                        context="{'default_product_tmpl_id': id}"
+                        invisible="not id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Bulk Add</span>
+                        <span class="o_stat_text">Images</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
