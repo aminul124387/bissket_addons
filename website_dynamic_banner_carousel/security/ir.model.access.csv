@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_website_banner_slide_user,website.banner.slide.user,model_website_banner_slide,base.group_user,1,1,1,1
+access_website_banner_slide_public,website.banner.slide.public,model_website_banner_slide,base.group_public,1,0,0,0

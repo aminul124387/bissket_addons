@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_miyako_home_banner_public,miyako.home.banner public,model_miyako_home_banner,base.group_public,1,0,0,0
+access_miyako_home_banner_portal,miyako.home.banner portal,model_miyako_home_banner,base.group_portal,1,0,0,0
+access_miyako_home_banner_user,miyako.home.banner user,model_miyako_home_banner,base.group_user,1,0,0,0
+access_miyako_home_banner_designer,miyako.home.banner designer,model_miyako_home_banner,website.group_website_designer,1,1,1,1

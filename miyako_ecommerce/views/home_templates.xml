@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Product card (homepage rows)                                  -->
+    <!-- params: product (product.template), miyako_prices (dict)       -->
+    <!-- ============================================================ -->
+    <template id="product_card" name="Miyako Product Card">
+        <t t-set="price_vals" t-value="miyako_prices.get(product.id, {})"/>
+        <t t-set="discount" t-value="product._miyako_discount_percent(price_vals)"/>
+        <t t-set="stock" t-value="product._miyako_stock_info()"/>
+        <t t-set="images" t-value="product._get_images()"/>
+        <t t-set="back_image" t-value="images[1] if len(images) &gt; 1 else False"/>
+        <t t-set="single_variant" t-value="product.product_variant_count == 1"/>
+        <div class="miyako_card h-100">
+            <a t-att-href="product.website_url" class="miyako_card_media" t-att-title="product.name">
+                <span t-if="discount" class="miyako_card_badge miyako_card_badge_off">-<t t-out="discount"/>%</span>
+                <span t-elif="product.miyako_is_featured" class="miyako_card_badge">Featured</span>
+                <img t-att-src="'/web/image/product.template/%s/image_512' % product.id"
+                     t-att-alt="product.name" loading="lazy" class="miyako_card_img miyako_card_img_front"/>
+                <img t-if="back_image" t-att-src="'/web/image/%s/%s/image_512' % (back_image._name, back_image.id)"
+                     t-att-alt="product.name" loading="lazy" class="miyako_card_img miyako_card_img_back"/>
+            </a>
+            <div class="miyako_card_body">
+                <div t-if="product.miyako_brand" class="miyako_card_brand" t-out="product.miyako_brand"/>
+                <h3 class="miyako_card_title">
+                    <a t-att-href="product.website_url" t-out="product.name"/>
+                </h3>
+                <div class="miyako_card_price">
+                    <span class="miyako_price"
+                          t-out="price_vals.get('price_reduce', product.list_price)"
+                          t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                    <del t-if="price_vals.get('base_price') and price_vals['base_price'] &gt; price_vals.get('price_reduce', 0)"
+                         class="miyako_price_old"
+                         t-out="price_vals['base_price']"
+                         t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                </div>
+                <div t-attf-class="miyako_stock miyako_stock_#{stock['state']}">
+                    <t t-if="stock['state'] == 'out'"><i class="fa fa-times-circle"/> Out of stock</t>
+                    <t t-elif="stock['state'] == 'low'"><i class="fa fa-exclamation-circle"/> Only <t t-out="int(stock['qty'])"/> left</t>
+                    <t t-else=""><i class="fa fa-check-circle"/> In stock</t>
+                </div>
+                <div class="miyako_card_actions">
+                    <t t-if="stock['state'] == 'out'">
+                        <a t-att-href="product.website_url" class="btn miyako_btn_outline w-100">View Details</a>
+                    </t>
+                    <t t-elif="single_variant">
+                        <form action="/miyako/cart/add" method="post" class="d-flex gap-2 w-100">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="product_id" t-att-value="product.product_variant_id.id"/>
+                            <button type="submit" class="btn miyako_btn_cart flex-fill" title="Add to cart">
+                                <i class="fa fa-shopping-cart"/><span class="ms-1">Add to Cart</span>
+                            </button>
+                            <button type="submit" name="buy_now" value="1" class="btn miyako_btn_buy flex-fill" title="Buy now">
+                                <i class="fa fa-bolt"/><span class="ms-1">Buy Now</span>
+                            </button>
+                        </form>
+                    </t>
+                    <t t-else="">
+                        <a t-att-href="product.website_url" class="btn miyako_btn_cart w-100">
+                            <i class="fa fa-sliders"/><span class="ms-1">Choose Options</span>
+                        </a>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- A titled row of product cards -->
+    <template id="product_section" name="Miyako Product Section">
+        <!-- params: section_title, section_icon, section_link, section_products, section_class -->
+        <section t-if="section_products" t-attf-class="miyako_section #{section_class or ''}">
+            <div class="container">
+                <div class="miyako_section_head">
+                    <h2 class="miyako_section_title">
+                        <i t-if="section_icon" t-attf-class="fa #{section_icon} me-2"/>
+                        <t t-out="section_title"/>
+                    </h2>
+                    <a t-if="section_link" t-att-href="section_link" class="miyako_view_all">View all <i class="fa fa-long-arrow-right ms-1"/></a>
+                </div>
+                <div class="miyako_grid">
+                    <t t-foreach="section_products" t-as="product">
+                        <t t-call="miyako_ecommerce.product_card"/>
+                    </t>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Homepage                                                       -->
+    <!-- ============================================================ -->
+    <template id="homepage" name="Miyako Homepage">
+        <t t-call="website.layout">
+            <t t-set="pageName" t-valuef="homepage"/>
+            <t t-set="additional_title" t-value="website.name"/>
+            <div id="wrap" class="miyako_home">
+
+                <!-- Hero slider -->
+                <section class="miyako_hero o_not_editable">
+                    <div class="container">
+                        <div class="row g-3">
+                            <div class="col-lg-9">
+                                <div id="miyako_hero_carousel" class="carousel slide miyako_hero_carousel" data-bs-ride="carousel" data-bs-interval="5000">
+                                    <t t-if="hero_banners">
+                                        <div class="carousel-indicators" t-if="len(hero_banners) &gt; 1">
+                                            <t t-foreach="hero_banners" t-as="banner">
+                                                <button type="button" data-bs-target="#miyako_hero_carousel"
+                                                        t-att-data-bs-slide-to="banner_index"
+                                                        t-att-class="'active' if banner_first else None"
+                                                        t-att-aria-label="banner.name"/>
+                                            </t>
+                                        </div>
+                                        <div class="carousel-inner">
+                                            <t t-foreach="hero_banners" t-as="banner">
+                                                <div t-attf-class="carousel-item miyako_slide miyako_slide_#{banner.style} #{'active' if banner_first else ''} #{'miyako_slide_has_img' if banner.image else ''}"
+                                                     t-attf-style="#{banner.image and 'background-image: url(/web/image/miyako.home.banner/%s/image)' % banner.id or ''}">
+                                                    <div class="miyako_slide_content">
+                                                        <span t-if="banner.tag_line" class="miyako_slide_tag" t-out="banner.tag_line"/>
+                                                        <h2 class="miyako_slide_title" t-out="banner.name"/>
+                                                        <p t-if="banner.subtitle" class="miyako_slide_sub" t-out="banner.subtitle"/>
+                                                        <a t-if="banner.button_text" t-att-href="banner.button_url or '/shop'" class="btn miyako_btn_buy btn-lg" t-out="banner.button_text"/>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <!-- Built-in slides until banners are added in the backend -->
+                                        <div class="carousel-indicators">
+                                            <button type="button" data-bs-target="#miyako_hero_carousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"/>
+                                            <button type="button" data-bs-target="#miyako_hero_carousel" data-bs-slide-to="1" aria-label="Slide 2"/>
+                                            <button type="button" data-bs-target="#miyako_hero_carousel" data-bs-slide-to="2" aria-label="Slide 3"/>
+                                        </div>
+                                        <div class="carousel-inner">
+                                            <div class="carousel-item active miyako_slide miyako_slide_blue">
+                                                <div class="miyako_slide_content">
+                                                    <span class="miyako_slide_tag">Smart Living</span>
+                                                    <h2 class="miyako_slide_title">Electronics for every home</h2>
+                                                    <p class="miyako_slide_sub">TVs, refrigerators, fans and kitchen appliances with official warranty.</p>
+                                                    <a href="/shop" class="btn miyako_btn_buy btn-lg">Shop Now</a>
+                                                </div>
+                                                <i class="fa fa-television miyako_slide_icon" role="presentation"/>
+                                            </div>
+                                            <div class="carousel-item miyako_slide miyako_slide_orange">
+                                                <div class="miyako_slide_content">
+                                                    <span class="miyako_slide_tag">Kitchen Essentials</span>
+                                                    <h2 class="miyako_slide_title">Cook faster, live better</h2>
+                                                    <p class="miyako_slide_sub">Blenders, rice cookers, ovens and more at the best price.</p>
+                                                    <a href="/shop" class="btn miyako_btn_light btn-lg">Explore</a>
+                                                </div>
+                                                <i class="fa fa-cutlery miyako_slide_icon" role="presentation"/>
+                                            </div>
+                                            <div class="carousel-item miyako_slide miyako_slide_dark">
+                                                <div class="miyako_slide_content">
+                                                    <span class="miyako_slide_tag">Stay Cool</span>
+                                                    <h2 class="miyako_slide_title">Fans &amp; cooling for summer</h2>
+                                                    <p class="miyako_slide_sub">Energy-saving fans and coolers delivered to your door.</p>
+                                                    <a href="/shop" class="btn miyako_btn_buy btn-lg">Shop Now</a>
+                                                </div>
+                                                <i class="fa fa-snowflake-o miyako_slide_icon" role="presentation"/>
+                                            </div>
+                                        </div>
+                                    </t>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#miyako_hero_carousel" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"/><span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#miyako_hero_carousel" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"/><span class="visually-hidden">Next</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 d-none d-lg-flex flex-column gap-3">
+                                <a href="/shop" class="miyako_side_banner miyako_side_banner_a">
+                                    <span class="miyako_side_kicker">Hot Deals</span>
+                                    <strong>Save more today</strong>
+                                    <span class="miyako_side_link">Shop deals <i class="fa fa-angle-right"/></span>
+                                    <i class="fa fa-tags miyako_side_icon" role="presentation"/>
+                                </a>
+                                <a t-att-href="website.miyako_whatsapp_url() or '/contactus'" class="miyako_side_banner miyako_side_banner_b"
+                                   t-att-target="website.miyako_whatsapp_url() and '_blank'">
+                                    <span class="miyako_side_kicker">Order by phone</span>
+                                    <strong t-out="website.miyako_hotline or 'Chat with us'"/>
+                                    <span class="miyako_side_link">WhatsApp us <i class="fa fa-angle-right"/></span>
+                                    <i class="fa fa-whatsapp miyako_side_icon" role="presentation"/>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Service strip -->
+                <section class="miyako_services_strip o_not_editable">
+                    <div class="container">
+                        <div class="row g-3">
+                            <div class="col-6 col-lg-3"><div class="miyako_service"><i class="fa fa-truck"/><div><strong>Fast Delivery</strong><span>Doorstep delivery</span></div></div></div>
+                            <div class="col-6 col-lg-3"><div class="miyako_service"><i class="fa fa-shield"/><div><strong>Official Warranty</strong><span>100% genuine products</span></div></div></div>
+                            <div class="col-6 col-lg-3"><div class="miyako_service"><i class="fa fa-money"/><div><strong>Cash on Delivery</strong><span>Pay at your door</span></div></div></div>
+                            <div class="col-6 col-lg-3"><div class="miyako_service"><i class="fa fa-refresh"/><div><strong>Easy Returns</strong><span>Hassle-free support</span></div></div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Categories -->
+                <section class="miyako_section miyako_categories o_not_editable" t-if="categories">
+                    <div class="container">
+                        <div class="miyako_section_head">
+                            <h2 class="miyako_section_title"><i class="fa fa-th-large me-2"/>Shop by Category</h2>
+                            <a href="/shop" class="miyako_view_all">All products <i class="fa fa-long-arrow-right ms-1"/></a>
+                        </div>
+                        <div class="miyako_cat_grid">
+                            <a t-foreach="categories" t-as="cat" t-attf-href="/shop/category/#{slug(cat)}" class="miyako_cat_tile">
+                                <span class="miyako_cat_img">
+                                    <img t-if="cat.image_128" t-att-src="'/web/image/product.public.category/%s/image_256' % cat.id" t-att-alt="cat.name" loading="lazy"/>
+                                    <i t-else="" class="fa fa-plug" role="presentation"/>
+                                </span>
+                                <span class="miyako_cat_name" t-out="cat.name"/>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Promo tiles -->
+                <section class="miyako_section miyako_promos o_not_editable" t-if="promo_banners">
+                    <div class="container">
+                        <div class="row g-3">
+                            <div t-foreach="promo_banners" t-as="banner" t-attf-class="col-md-#{12 // len(promo_banners)}">
+                                <a t-att-href="banner.button_url or '/shop'"
+                                   t-attf-class="miyako_promo miyako_slide_#{banner.style} #{'miyako_slide_has_img' if banner.image else ''}"
+                                   t-attf-style="#{banner.image and 'background-image: url(/web/image/miyako.home.banner/%s/image)' % banner.id or ''}">
+                                    <span t-if="banner.tag_line" class="miyako_slide_tag" t-out="banner.tag_line"/>
+                                    <strong t-out="banner.name"/>
+                                    <span t-if="banner.subtitle" t-out="banner.subtitle"/>
+                                    <span t-if="banner.button_text" class="miyako_side_link"><t t-out="banner.button_text"/> <i class="fa fa-angle-right"/></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Product rows -->
+                <t t-call="miyako_ecommerce.product_section">
+                    <t t-set="section_title">Featured Products</t>
+                    <t t-set="section_icon" t-valuef="fa-star"/>
+                    <t t-set="section_link" t-valuef="/shop"/>
+                    <t t-set="section_products" t-value="featured_products"/>
+                </t>
+                <t t-call="miyako_ecommerce.product_section">
+                    <t t-set="section_title">Hot Deals</t>
+                    <t t-set="section_icon" t-valuef="fa-fire"/>
+                    <t t-set="section_link" t-valuef="/shop"/>
+                    <t t-set="section_products" t-value="deal_products"/>
+                    <t t-set="section_class" t-valuef="miyako_section_deals"/>
+                </t>
+                <t t-call="miyako_ecommerce.product_section">
+                    <t t-set="section_title">New Arrivals</t>
+                    <t t-set="section_icon" t-valuef="fa-bolt"/>
+                    <t t-set="section_link" t-valuef="/shop"/>
+                    <t t-set="section_products" t-value="new_arrivals"/>
+                </t>
+                <t t-foreach="category_rows" t-as="row">
+                    <t t-call="miyako_ecommerce.product_section">
+                        <t t-set="section_title" t-value="row[0].name"/>
+                        <t t-set="section_icon" t-valuef="fa-plug"/>
+                        <t t-set="section_link" t-value="'/shop/category/%s' % slug(row[0])"/>
+                        <t t-set="section_products" t-value="row[1]"/>
+                    </t>
+                </t>
+
+                <section t-if="not new_arrivals" class="miyako_section">
+                    <div class="container">
+                        <div class="miyako_empty">
+                            <i class="fa fa-cube"/>
+                            <h3>Products are coming soon</h3>
+                            <p>Publish products in <strong>Website &gt; eCommerce &gt; Products</strong> and they will appear here automatically.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WhatsApp call-to-action band -->
+                <section class="miyako_cta_band o_not_editable" t-if="website.miyako_whatsapp_url() or website.miyako_hotline">
+                    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+                        <div>
+                            <h3>Need help choosing the right product?</h3>
+                            <p class="mb-0">Our team is ready to help you on WhatsApp or by phone.</p>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a t-if="website.miyako_whatsapp_url()" t-att-href="website.miyako_whatsapp_url()" target="_blank" rel="noopener" class="btn miyako_btn_whatsapp btn-lg">
+                                <i class="fa fa-whatsapp me-2"/>WhatsApp Us
+                            </a>
+                            <a t-if="website.miyako_hotline" t-attf-href="tel:#{website.miyako_hotline}" class="btn miyako_btn_light btn-lg">
+                                <i class="fa fa-phone me-2"/><t t-out="website.miyako_hotline"/>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Free area editable with the website builder -->
+                <div class="oe_structure oe_empty" id="oe_structure_miyako_home_bottom"/>
+            </div>
+        </t>
+    </template>
+
+</odoo>

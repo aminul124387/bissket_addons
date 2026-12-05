@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Brand (text logo or website logo)                             -->
+    <!-- ============================================================ -->
+    <template id="miyako_brand" name="Miyako Brand">
+        <a t-if="website.miyako_use_text_logo" href="/" class="miyako_brand navbar-brand text-decoration-none" aria-label="Home">
+            <span class="miyako_brand_mark"><i class="fa fa-bolt" role="presentation"/></span>
+            <span class="miyako_brand_text">
+                <span class="miyako_brand_name" t-out="website.miyako_brand_name or website.name"/>
+                <span class="miyako_brand_tag" t-out="website.miyako_brand_tagline"/>
+            </span>
+        </a>
+        <t t-else="" t-call="website.placeholder_header_brand"/>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Desktop header                                                -->
+    <!-- ============================================================ -->
+    <template id="miyako_header" inherit_id="website.template_header_default" name="Miyako Header" priority="99">
+        <xpath expr="//t[@t-call='website.navbar']" position="replace">
+            <t t-call="website.navbar">
+                <t t-set="_navbar_classes" t-valuef="d-none d-lg-block p-0 miyako_navbar"/>
+                <t t-set="wa_url" t-value="website.miyako_whatsapp_url()"/>
+                <div class="miyako_header w-100">
+                    <!-- Top bar -->
+                    <div class="miyako_topbar o_not_editable">
+                        <div class="container d-flex align-items-center justify-content-between gap-3">
+                            <div class="miyako_topbar_notice text-truncate" t-if="website.miyako_top_notice">
+                                <i class="fa fa-check-circle me-2" role="presentation"/><t t-out="website.miyako_top_notice"/>
+                            </div>
+                            <ul class="miyako_topbar_links list-unstyled d-flex align-items-center gap-3 mb-0 ms-auto">
+                                <li t-if="website.miyako_hotline">
+                                    <a t-attf-href="tel:#{website.miyako_hotline}"><i class="fa fa-phone me-1" role="presentation"/><t t-out="website.miyako_hotline"/></a>
+                                </li>
+                                <li t-if="wa_url">
+                                    <a t-att-href="wa_url" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-1" role="presentation"/>WhatsApp</a>
+                                </li>
+                                <li t-if="website.miyako_support_email">
+                                    <a t-attf-href="mailto:#{website.miyako_support_email}"><i class="fa fa-envelope-o me-1" role="presentation"/><t t-out="website.miyako_support_email"/></a>
+                                </li>
+                                <li><a href="/my/orders"><i class="fa fa-truck me-1" role="presentation"/>Track Order</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Logo / search / icons -->
+                    <div class="miyako_mainbar">
+                        <div class="container d-flex align-items-center gap-4">
+                            <t t-call="miyako_ecommerce.miyako_brand"/>
+                            <div class="miyako_search flex-grow-1">
+                                <t t-call="website.website_search_box_input">
+                                    <t t-set="search_type" t-valuef="products"/>
+                                    <t t-set="action" t-valuef="/shop"/>
+                                    <t t-set="default_style" t-value="True"/>
+                                    <t t-set="display_description" t-valuef="false"/>
+                                    <t t-set="_classes" t-valuef="miyako_search_group"/>
+                                    <t t-set="_input_classes" t-valuef="miyako_search_input"/>
+                                    <t t-set="_submit_classes" t-valuef="miyako_search_btn"/>
+                                    <t t-set="placeholder">Search TVs, fridges, fans, kitchen appliances...</t>
+                                </t>
+                            </div>
+                            <ul class="navbar-nav miyako_icons flex-row align-items-center gap-2 mb-0 flex-shrink-0">
+                                <li class="nav-item o_no_autohide_item" groups="base.group_public">
+                                    <a href="/web/login" class="miyako_icon_link">
+                                        <i class="fa fa-user-o" role="presentation"/>
+                                        <span class="miyako_icon_label">Sign In</span>
+                                    </a>
+                                </li>
+                                <t t-call="portal.user_dropdown">
+                                    <t t-set="_user_name" t-value="True"/>
+                                    <t t-set="_item_class" t-valuef="nav-item dropdown"/>
+                                    <t t-set="_link_class" t-valuef="nav-link miyako_icon_link border-0"/>
+                                    <t t-set="_dropdown_menu_class" t-valuef="dropdown-menu-end"/>
+                                </t>
+                                <t t-call="website_sale_wishlist.header_wishlist_link">
+                                    <t t-set="_icon" t-value="True"/>
+                                    <t t-set="_item_class" t-valuef="nav-item"/>
+                                    <t t-set="_link_class" t-valuef="miyako_icon_link position-relative"/>
+                                    <t t-set="_badge_class" t-valuef="miyako_badge"/>
+                                </t>
+                                <t t-call="website_sale.header_cart_link">
+                                    <t t-set="_icon" t-value="True"/>
+                                    <t t-set="_text" t-value="True"/>
+                                    <t t-set="_item_class" t-valuef="nav-item"/>
+                                    <t t-set="_link_class" t-valuef="miyako_icon_link miyako_cart_link position-relative"/>
+                                    <t t-set="_icon_wrap_class" t-valuef="position-relative d-inline-block"/>
+                                    <t t-set="_badge_class" t-valuef="miyako_badge"/>
+                                    <t t-set="_text_class" t-valuef="miyako_icon_label"/>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Categories + menu -->
+                    <div class="miyako_navrow">
+                        <div id="o_main_nav" class="o_main_nav container d-flex align-items-center">
+                            <t t-set="menu_categories" t-value="website.miyako_menu_categories()"/>
+                            <div class="dropdown miyako_cat_dropdown o_not_editable">
+                                <button class="miyako_cat_btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa fa-bars me-2" role="presentation"/>All Categories
+                                </button>
+                                <ul class="dropdown-menu miyako_cat_menu">
+                                    <li t-foreach="menu_categories" t-as="cat">
+                                        <a class="dropdown-item d-flex justify-content-between align-items-center"
+                                           t-attf-href="/shop/category/#{slug(cat)}">
+                                            <span t-out="cat.name"/>
+                                            <i t-if="cat.child_id" class="fa fa-angle-right text-muted" role="presentation"/>
+                                        </a>
+                                    </li>
+                                    <li t-if="menu_categories"><hr class="dropdown-divider"/></li>
+                                    <li><a class="dropdown-item fw-semibold" href="/shop">View all products</a></li>
+                                </ul>
+                            </div>
+                            <t t-call="website.navbar_nav">
+                                <t t-set="_nav_class" t-valuef="me-auto miyako_menu"/>
+                                <t t-set="_no_autohide_menu_mobile" t-value="True"/>
+                                <t t-foreach="website.menu_id.child_id" t-as="submenu">
+                                    <t t-call="website.submenu">
+                                        <t t-set="item_class" t-valuef="nav-item"/>
+                                        <t t-set="link_class" t-valuef="nav-link"/>
+                                    </t>
+                                </t>
+                            </t>
+                            <div class="miyako_nav_help o_not_editable" t-if="website.miyako_hotline">
+                                <i class="fa fa-headphones" role="presentation"/>
+                                <span>Need help? <strong t-out="website.miyako_hotline"/></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Mobile header: same brand -->
+    <template id="miyako_header_mobile" inherit_id="website.template_header_mobile" name="Miyako Mobile Brand">
+        <xpath expr="//t[@t-call='website.placeholder_header_brand']" position="replace">
+            <t t-call="miyako_ecommerce.miyako_brand"/>
+        </xpath>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Footer                                                        -->
+    <!-- ============================================================ -->
+    <!-- Inherits website.layout directly with a late priority so it wins over
+         whichever footer design is selected in the website editor. -->
+    <template id="miyako_footer" inherit_id="website.layout" name="Miyako Footer" priority="99">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="miyako_footer text-break" t-if="not no_footer">
+                <div class="miyako_footer_services">
+                    <div class="container">
+                        <div class="row g-3">
+                            <div class="col-6 col-lg-3">
+                                <div class="miyako_service"><i class="fa fa-truck" role="presentation"/><div><strong>Fast Delivery</strong><span>All over the country</span></div></div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="miyako_service"><i class="fa fa-shield" role="presentation"/><div><strong>Official Warranty</strong><span>Genuine products only</span></div></div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="miyako_service"><i class="fa fa-money" role="presentation"/><div><strong>Cash on Delivery</strong><span>Pay when you receive</span></div></div>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <div class="miyako_service"><i class="fa fa-headphones" role="presentation"/><div><strong>Customer Support</strong><span>Call or WhatsApp us</span></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="container miyako_footer_main">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <t t-call="miyako_ecommerce.miyako_brand"/>
+                            <p class="miyako_footer_about mt-3">
+                                Your trusted shop for home and kitchen electronics: TVs, refrigerators,
+                                fans, blenders, rice cookers and more - with official warranty and
+                                doorstep delivery.
+                            </p>
+                            <div class="miyako_social d-flex gap-2">
+                                <a t-if="website.miyako_facebook_url" t-att-href="website.miyako_facebook_url" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa fa-facebook"/></a>
+                                <a t-if="website.miyako_youtube_url" t-att-href="website.miyako_youtube_url" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa fa-youtube-play"/></a>
+                                <a t-if="website.miyako_instagram_url" t-att-href="website.miyako_instagram_url" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa fa-instagram"/></a>
+                                <a t-if="website.miyako_whatsapp_url()" t-att-href="website.miyako_whatsapp_url()" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa fa-whatsapp"/></a>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <h5>Quick Links</h5>
+                            <ul class="list-unstyled">
+                                <li><a href="/">Home</a></li>
+                                <li><a href="/shop">Miyako Electronics</a></li>
+                                <li><a href="/contactus">Contact Us</a></li>
+                                <li><a href="/shop/wishlist">Wishlist</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <h5>Categories</h5>
+                            <ul class="list-unstyled">
+                                <li t-foreach="website.miyako_menu_categories(limit=6)" t-as="cat">
+                                    <a t-attf-href="/shop/category/#{slug(cat)}" t-out="cat.name"/>
+                                </li>
+                                <li><a href="/shop">All Products</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <h5>My Account</h5>
+                            <ul class="list-unstyled">
+                                <li><a href="/my">My Account</a></li>
+                                <li><a href="/my/orders">My Orders</a></li>
+                                <li><a href="/shop/cart">Shopping Cart</a></li>
+                                <li><a href="/terms">Terms &amp; Conditions</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <h5>Contact</h5>
+                            <ul class="list-unstyled miyako_footer_contact">
+                                <li t-if="website.miyako_address"><i class="fa fa-map-marker"/><span t-out="website.miyako_address"/></li>
+                                <li t-if="website.miyako_hotline"><i class="fa fa-phone"/><a t-attf-href="tel:#{website.miyako_hotline}" t-out="website.miyako_hotline"/></li>
+                                <li t-if="website.miyako_support_email"><i class="fa fa-envelope-o"/><a t-attf-href="mailto:#{website.miyako_support_email}" t-out="website.miyako_support_email"/></li>
+                                <li t-if="website.miyako_opening_hours"><i class="fa fa-clock-o"/><span t-out="website.miyako_opening_hours"/></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- ============================================================ -->
+    <!-- Floating WhatsApp button on every page                        -->
+    <!-- ============================================================ -->
+    <template id="miyako_whatsapp_float" inherit_id="website.layout" name="Miyako WhatsApp Button">
+        <xpath expr="//footer" position="after">
+            <t t-set="wa_float_url" t-value="website and website.miyako_whatsapp_url()"/>
+            <a t-if="wa_float_url" t-att-href="wa_float_url" target="_blank" rel="noopener"
+               class="miyako_wa_float o_not_editable" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+                <i class="fa fa-whatsapp" role="presentation"/>
+                <span class="miyako_wa_float_label">Chat with us</span>
+            </a>
+        </xpath>
+    </template>
+
+</odoo>

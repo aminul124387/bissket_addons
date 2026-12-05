@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_website_banner_slide_list" model="ir.ui.view">
+        <field name="name">website.banner.slide.list</field>
+        <field name="model">website.banner.slide</field>
+        <field name="arch" type="xml">
+            <list string="Banner Slides">
+                <field name="sequence" widget="handle"/>
+                <field name="image_1920" widget="image" options="{'size': [64, 64]}"/>
+                <field name="name"/>
+                <field name="subtitle"/>
+                <field name="website_id"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_website_banner_slide_form" model="ir.ui.view">
+        <field name="name">website.banner.slide.form</field>
+        <field name="model">website.banner.slide</field>
+        <field name="arch" type="xml">
+            <form string="Banner Slide">
+                <sheet>
+                    <widget name="web_ribbon" title="Unpublished" bg_color="text-bg-danger" invisible="is_published"/>
+                    <group>
+                        <field name="image_1920" widget="image" class="oe_avatar"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Summer Sale"/>
+                            <field name="subtitle" placeholder="e.g. Up to 50% off"/>
+                            <field name="sequence"/>
+                            <field name="is_published"/>
+                        </group>
+                        <group>
+                            <field name="button_label" placeholder="e.g. Shop Now"/>
+                            <field name="button_url" placeholder="e.g. /shop"/>
+                            <field name="website_id"/>
+                        </group>
+                    </group>
+                    <group string="Schedule (optional)">
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_website_banner_slide" model="ir.actions.act_window">
+        <field name="name">Banner Slides</field>
+        <field name="res_model">website.banner.slide</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first banner slide
+            </p>
+            <p>
+                Slides added here appear automatically wherever the
+                "Dynamic Banner Carousel" snippet is placed on your website.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_website_banner_slide"
+              name="Banner Slides"
+              parent="website.menu_website_configuration"
+              action="action_website_banner_slide"
+              sequence="60"/>
+
+</odoo>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="product_page" inherit_id="website_sale.product" name="Miyako Product Page" priority="99">
+        <!-- Marker class: enables the theme styles and the hover zoom -->
+        <xpath expr="//div[hasclass('o_wsale_product_page')]" position="attributes">
+            <attribute name="class" add="miyako_product_page" separator=" "/>
+        </xpath>
+
+        <!-- Brand / model / warranty / stock under the price -->
+        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_price')]" position="after">
+            <div class="miyako_pp_meta o_not_editable">
+                <span t-if="product.miyako_brand" class="miyako_pp_chip"><b>Brand:</b> <t t-out="product.miyako_brand"/></span>
+                <span t-if="product_variant and product_variant.default_code" class="miyako_pp_chip"><b>Model:</b> <t t-out="product_variant.default_code"/></span>
+                <span t-if="product.miyako_warranty" class="miyako_pp_chip"><i class="fa fa-shield me-1"/><t t-out="product.miyako_warranty"/></span>
+                <t t-set="pp_stock" t-value="product._miyako_stock_info()"/>
+                <span t-attf-class="miyako_stock miyako_stock_#{pp_stock['state']}">
+                    <t t-if="pp_stock['state'] == 'out'"><i class="fa fa-times-circle"/> Out of stock</t>
+                    <t t-elif="pp_stock['state'] == 'low'"><i class="fa fa-exclamation-circle"/> Only <t t-out="int(pp_stock['qty'])"/> left</t>
+                    <t t-else=""><i class="fa fa-check-circle"/> In stock</t>
+                </span>
+            </div>
+        </xpath>
+
+        <!-- WhatsApp order + trust points under the buttons -->
+        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_cta')]" position="after">
+            <t t-set="miyako_price_txt" t-value="website.currency_id.format(combination_info['price'])"/>
+            <t t-set="miyako_wa_url" t-value="website.miyako_product_whatsapp_url(product, miyako_price_txt)"/>
+            <div class="miyako_pp_extra o_not_editable mb-4">
+                <a t-if="miyako_wa_url" t-att-href="miyako_wa_url" target="_blank" rel="noopener"
+                   class="btn miyako_btn_whatsapp w-100 mb-3">
+                    <i class="fa fa-whatsapp me-2"/>Order on WhatsApp
+                </a>
+                <a t-elif="website.miyako_hotline" t-attf-href="tel:#{website.miyako_hotline}" class="btn miyako_btn_light w-100 mb-3">
+                    <i class="fa fa-phone me-2"/>Call to order: <t t-out="website.miyako_hotline"/>
+                </a>
+                <ul class="miyako_trust list-unstyled mb-0">
+                    <li><i class="fa fa-truck"/>Fast home delivery</li>
+                    <li><i class="fa fa-shield"/><t t-out="product.miyako_warranty or 'Official warranty'"/></li>
+                    <li><i class="fa fa-money"/>Cash on delivery</li>
+                    <li><i class="fa fa-check-square-o"/>100% genuine product</li>
+                </ul>
+            </div>
+        </xpath>
+
+        <!-- Description / Specifications / Warranty tabs -->
+        <xpath expr="//div[@id='product_full_description']" position="before">
+            <section class="miyako_pp_tabs o_not_editable">
+                <div class="container">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#miyako_tab_desc" type="button" role="tab">Description</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#miyako_tab_spec" type="button" role="tab">Specifications</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#miyako_tab_warranty" type="button" role="tab">Warranty &amp; Delivery</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="miyako_tab_desc" role="tabpanel">
+                            <div t-if="product.description_sale" class="miyako_desc miyako_desc_text" t-out="product.description_sale"/>
+                            <div t-elif="product.description_ecommerce" class="miyako_desc" t-out="product.description_ecommerce"/>
+                            <p t-else="" class="text-muted mb-0">
+                                A detailed description is coming soon. Contact us on WhatsApp or by phone for more information.
+                            </p>
+                        </div>
+                        <div class="tab-pane fade" id="miyako_tab_spec" role="tabpanel">
+                            <t t-set="spec_lines" t-value="product.valid_product_template_attribute_line_ids"/>
+                            <div t-if="product.miyako_specification" class="miyako_spec_html" t-out="product.miyako_specification"/>
+                            <table t-if="spec_lines or product.miyako_brand or product.weight" class="table miyako_spec_table mb-0">
+                                <tr t-if="product.miyako_brand"><th>Brand</th><td t-out="product.miyako_brand"/></tr>
+                                <tr t-foreach="spec_lines" t-as="ptal">
+                                    <th t-out="ptal.attribute_id.name"/>
+                                    <td t-out="', '.join(ptal.product_template_value_ids._only_active().mapped('name'))"/>
+                                </tr>
+                                <tr t-if="product.weight"><th>Weight</th><td><t t-out="product.weight"/> <t t-out="product.weight_uom_name"/></td></tr>
+                            </table>
+                            <p t-if="not (product.miyako_specification or spec_lines or product.miyako_brand or product.weight)" class="text-muted mb-0">
+                                Specifications will be added soon.
+                            </p>
+                        </div>
+                        <div class="tab-pane fade" id="miyako_tab_warranty" role="tabpanel">
+                            <ul class="miyako_trust miyako_trust_block list-unstyled mb-0">
+                                <li><i class="fa fa-shield"/><div><strong>Warranty</strong><span t-out="product.miyako_warranty or 'Official manufacturer warranty. Keep your invoice for warranty claims.'"/></div></li>
+                                <li><i class="fa fa-truck"/><div><strong>Delivery</strong><span>Delivered to your door; delivery charge and time are shown at checkout.</span></div></li>
+                                <li><i class="fa fa-money"/><div><strong>Payment</strong><span>Cash on delivery and online payment available.</span></div></li>
+                                <li><i class="fa fa-whatsapp"/><div><strong>Support</strong><span>Questions? Message us on WhatsApp or call our hotline.</span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- Add to Cart, Buy Now (and quantity) on one row -->
+    <template id="cta_wrapper" inherit_id="website_sale.cta_wrapper" name="Miyako Buttons Row" priority="99">
+        <xpath expr="//div[@id='add_to_cart_wrap']" position="attributes">
+            <attribute name="t-attf-class" add="miyako_cta_row" separator=" "/>
+        </xpath>
+    </template>
+
+</odoo>

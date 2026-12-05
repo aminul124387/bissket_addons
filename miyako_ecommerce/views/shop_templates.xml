@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- "All products" label in breadcrumbs / shop title -->
+    <template id="all_products_link_name" inherit_id="website_sale.all_products_link_name" name="Miyako Shop Name">
+        <xpath expr="//span" position="replace">
+            <span>Miyako Electronics</span>
+        </xpath>
+    </template>
+
+    <!-- Title band on top of the shop page -->
+    <template id="products_band" inherit_id="website_sale.products" name="Miyako Shop Band">
+        <xpath expr="//div[@id='wrap']/*[1]" position="before">
+            <section class="miyako_shop_band o_not_editable">
+                <div class="miyako_band_inner d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <h1 class="miyako_shop_title" t-out="category.name if category else 'Miyako Electronics'"/>
+                        <p class="mb-0">Genuine electronics with official warranty and doorstep delivery.</p>
+                    </div>
+                    <a t-if="website.miyako_whatsapp_url()" t-att-href="website.miyako_whatsapp_url()" target="_blank" rel="noopener" class="btn miyako_btn_whatsapp">
+                        <i class="fa fa-whatsapp me-2"/>Ask on WhatsApp
+                    </a>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- Shop product tiles: discount % next to the old price and a stock badge -->
+    <template id="products_item" inherit_id="website_sale.products_item" name="Miyako Product Tile">
+        <xpath expr="//form[contains(@t-attf-class, 'oe_product_cart')]" position="attributes">
+            <attribute name="t-attf-class" add="miyako_tile" separator=" "/>
+        </xpath>
+        <xpath expr="//h2[hasclass('o_wsale_products_item_title')]" position="before">
+            <div t-if="product.miyako_brand" class="miyako_card_brand" t-out="product.miyako_brand"/>
+        </xpath>
+        <xpath expr="//h2[hasclass('o_wsale_products_item_title')]" position="after">
+            <t t-set="tile_stock" t-value="product._miyako_stock_info()"/>
+            <div t-attf-class="miyako_stock miyako_stock_#{tile_stock['state']}">
+                <t t-if="tile_stock['state'] == 'out'"><i class="fa fa-times-circle"/> Out of stock</t>
+                <t t-elif="tile_stock['state'] == 'low'"><i class="fa fa-exclamation-circle"/> Only <t t-out="int(tile_stock['qty'])"/> left</t>
+                <t t-else=""><i class="fa fa-check-circle"/> In stock</t>
+            </div>
+        </xpath>
+        <xpath expr="//t[@name='product_base_price']/del" position="after">
+            <t t-set="tile_discount" t-value="product._miyako_discount_percent(template_price_vals)"/>
+            <span t-if="tile_discount" class="miyako_off_pill">-<t t-out="tile_discount"/>%</span>
+        </xpath>
+    </template>
+
+</odoo>

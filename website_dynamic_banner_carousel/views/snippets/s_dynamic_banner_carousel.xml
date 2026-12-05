@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The actual carousel markup, rendered dynamically from website.banner.slide -->
+    <template id="s_dynamic_banner_carousel" name="Dynamic Banner Carousel">
+        <t t-set="slides" t-value="request.env['website.banner.slide'].sudo()._get_website_slides()"/>
+        <section class="s_dynamic_banner_carousel pt0 pb0 o_colored_level"
+                 data-snippet="s_dynamic_banner_carousel"
+                 data-name="Dynamic Banner Carousel">
+            <t t-if="slides">
+                <div id="dynamic_banner_carousel_main" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+                    <div class="carousel-indicators" t-if="len(slides) > 1">
+                        <t t-foreach="slides" t-as="slide">
+                            <button type="button"
+                                    data-bs-target="#dynamic_banner_carousel_main"
+                                    t-att-data-bs-slide-to="str(slide_index)"
+                                    t-att-class="'active' if slide_index == 0 else None"
+                                    t-att-aria-current="'true' if slide_index == 0 else None"
+                                    t-att-aria-label="'Slide %s' % (slide_index + 1)"/>
+                        </t>
+                    </div>
+                    <div class="carousel-inner">
+                        <t t-foreach="slides" t-as="slide">
+                            <div t-attf-class="carousel-item #{'active' if slide_index == 0 else ''}">
+                                <img t-attf-src="/web/image/website.banner.slide/#{slide.id}/image_1920"
+                                     class="d-block w-100"
+                                     t-att-alt="slide.name"/>
+                                <div class="carousel-caption d-none d-md-block"
+                                     t-if="slide.name or slide.subtitle or slide.button_label">
+                                    <h2 t-if="slide.name" t-esc="slide.name"/>
+                                    <p t-if="slide.subtitle" t-esc="slide.subtitle"/>
+                                    <a t-if="slide.button_label"
+                                       t-att-href="slide.button_url or '#'"
+                                       class="btn btn-primary"
+                                       t-esc="slide.button_label"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <t t-if="len(slides) > 1">
+                        <button class="carousel-control-prev" type="button"
+                                data-bs-target="#dynamic_banner_carousel_main" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"/>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button"
+                                data-bs-target="#dynamic_banner_carousel_main" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"/>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </t>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="alert alert-info text-center m-0 py-5"
+                     t-if="request.env.user.has_group('website.group_website_designer')">
+                    No banner slides configured yet. Add some in
+                    <b>Website &#8594; Configuration &#8594; Banner Slides</b>.
+                </div>
+            </t>
+        </section>
+    </template>
+
+    <!-- Register it in the "Structure" block category of the snippet library -->
+    <template id="snippets" inherit_id="website.snippets" name="Dynamic Banner Carousel Snippet">
+        <xpath expr="//div[@id='snippet_structure']" position="inside">
+            <t t-snippet="website_dynamic_banner_carousel.s_dynamic_banner_carousel"
+               t-thumbnail="/website_dynamic_banner_carousel/static/description/thumb.svg"
+               t-name="Dynamic Banner Carousel"/>
+        </xpath>
+    </template>
+
+</odoo>

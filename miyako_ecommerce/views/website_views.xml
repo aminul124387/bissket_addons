@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_miyako_settings_form" model="ir.ui.view">
+        <field name="name">website.miyako.settings.form</field>
+        <field name="model">website</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Miyako Theme Settings">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Brand">
+                            <field name="miyako_use_text_logo"/>
+                            <field name="miyako_brand_name" invisible="not miyako_use_text_logo"/>
+                            <field name="miyako_brand_tagline" invisible="not miyako_use_text_logo"/>
+                            <field name="logo" widget="image" invisible="miyako_use_text_logo" options="{'size': [180, 60]}"/>
+                            <field name="miyako_top_notice"/>
+                        </group>
+                        <group string="WhatsApp">
+                            <field name="miyako_whatsapp_number" placeholder="+8801712345678"/>
+                            <field name="miyako_whatsapp_message"/>
+                            <div colspan="2" class="text-muted small">
+                                Used by the floating chat button, the header and the "Order on WhatsApp"
+                                button of every product (product name, price and link are sent automatically).
+                            </div>
+                        </group>
+                        <group string="Contact">
+                            <field name="miyako_hotline" placeholder="+880 1XXX-XXXXXX"/>
+                            <field name="miyako_support_email" placeholder="support@example.com"/>
+                            <field name="miyako_address"/>
+                            <field name="miyako_opening_hours"/>
+                        </group>
+                        <group string="Social Media">
+                            <field name="miyako_facebook_url" widget="url"/>
+                            <field name="miyako_youtube_url" widget="url"/>
+                            <field name="miyako_instagram_url" widget="url"/>
+                        </group>
+                        <group string="Homepage">
+                            <field name="miyako_use_custom_home"/>
+                            <field name="miyako_home_product_limit"/>
+                            <field name="miyako_home_category_rows"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_miyako_settings" model="ir.actions.server">
+        <field name="name">Miyako Theme Settings</field>
+        <field name="model_id" ref="website.model_website"/>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Miyako Theme Settings',
+    'res_model': 'website',
+    'res_id': env['website'].get_current_website().id,
+    'views': [(env.ref('miyako_ecommerce.website_miyako_settings_form').id, 'form')],
+    'target': 'current',
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_miyako_settings"
+              name="Miyako Theme Settings"
+              parent="website.menu_website_global_configuration"
+              action="action_miyako_settings"
+              groups="website.group_website_designer"
+              sequence="35"/>
+</odoo>
