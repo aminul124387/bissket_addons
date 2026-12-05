@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Investigation bills pushed through the real lab workflow, so every Laboratory menu has records
+     in each state: sample pending, collected, in lab, rejected sample, result entered, verified, delivered, cancelled. -->
+<odoo>
+    <function model="hms.demo.data" name="create_lab_demo"/>
+</odoo>

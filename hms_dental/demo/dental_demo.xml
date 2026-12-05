@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dentists (fictional names) -->
+    <record id="demo_dentist_hasan" model="hms.doctor">
+        <field name="name">Dr. Mehedi Hasan</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="general_hospital_v_03.demo_dept_dental"/>
+        <field name="designation">Consultant, Dental Surgery</field>
+        <field name="degree">BDS, FCPS (Oral &amp; Maxillofacial Surgery)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">D-4021</field>
+        <field name="mobile">01711000021</field>
+        <field name="consultation_fee">700</field>
+        <field name="followup_fee">400</field>
+        <field name="report_fee">200</field>
+        <field name="room_no">110</field>
+        <field name="is_dentist" eval="True"/>
+        <field name="dental_specialty">general</field>
+    </record>
+    <record id="demo_dentist_sultana" model="hms.doctor">
+        <field name="name">Dr. Farhana Sultana</field>
+        <field name="gender">female</field>
+        <field name="department_id" ref="general_hospital_v_03.demo_dept_dental"/>
+        <field name="designation">Assistant Professor, Conservative Dentistry &amp; Endodontics</field>
+        <field name="degree">BDS, MS (Endodontics)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">D-3877</field>
+        <field name="mobile">01711000022</field>
+        <field name="consultation_fee">1000</field>
+        <field name="followup_fee">600</field>
+        <field name="report_fee">300</field>
+        <field name="room_no">112</field>
+        <field name="is_dentist" eval="True"/>
+        <field name="dental_specialty">endodontist</field>
+    </record>
+    <record id="demo_sched_hasan_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_dentist_hasan"/><field name="weekday">5</field>
+        <field name="hour_from">10</field><field name="hour_to">14</field><field name="max_patients">15</field><field name="room_no">110</field>
+    </record>
+    <record id="demo_sched_hasan_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_dentist_hasan"/><field name="weekday">0</field>
+        <field name="hour_from">17</field><field name="hour_to">21</field><field name="max_patients">15</field><field name="room_no">110</field>
+    </record>
+    <record id="demo_sched_hasan_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_dentist_hasan"/><field name="weekday">2</field>
+        <field name="hour_from">17</field><field name="hour_to">21</field><field name="max_patients">15</field><field name="room_no">110</field>
+    </record>
+    <record id="demo_sched_sultana_6" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_dentist_sultana"/><field name="weekday">6</field>
+        <field name="hour_from">16</field><field name="hour_to">20</field><field name="max_patients">10</field><field name="room_no">112</field>
+    </record>
+    <record id="demo_sched_sultana_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_dentist_sultana"/><field name="weekday">3</field>
+        <field name="hour_from">16</field><field name="hour_to">20</field><field name="max_patients">10</field><field name="room_no">112</field>
+    </record>
+
+    <!-- A child patient (mixed dentition) -->
+    <record id="demo_patient_child" model="hms.patient">
+        <field name="name">Ayaan Rahman</field>
+        <field name="gender">male</field>
+        <field name="age_years">9</field>
+        <field name="guardian_name">Mizanur Rahman</field>
+        <field name="mobile">01811000099</field>
+    </record>
+
+    <!-- Medical alerts on existing demo patients -->
+    <record id="general_hospital_v_03.demo_patient_fatema" model="hms.patient">
+        <field name="alert_diabetes" eval="True"/>
+        <field name="allergy_ids" eval="[(4, ref('hms_dental.allergy_penicillin'))]"/>
+    </record>
+    <record id="general_hospital_v_03.demo_patient_arif" model="hms.patient">
+        <field name="alert_asthma" eval="True"/>
+    </record>
+
+    <!-- Online appointment requests -->
+    <record id="demo_request_new_1" model="hms.dental.request">
+        <field name="patient_name">Shirin Akhter</field>
+        <field name="mobile">01911000051</field>
+        <field name="email">shirin.akhter@example.com</field>
+        <field name="gender">female</field>
+        <field name="age">34</field>
+        <field name="preferred_date" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="time_slot">evening</field>
+        <field name="dentist_id" ref="demo_dentist_hasan"/>
+        <field name="complaint">Bleeding gums while brushing, wants cleaning.</field>
+    </record>
+    <record id="demo_request_new_2" model="hms.dental.request">
+        <field name="patient_name">Tanvir Ahmed</field>
+        <field name="mobile">01711999002</field>
+        <field name="gender">male</field>
+        <field name="age">27</field>
+        <field name="preferred_date" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d')"/>
+        <field name="time_slot">morning</field>
+        <field name="complaint">Wisdom tooth pain on the right side.</field>
+    </record>
+    <record id="demo_request_confirmed" model="hms.dental.request">
+        <field name="patient_name">Lamia Chowdhury</field>
+        <field name="mobile">01611000077</field>
+        <field name="email">lamia.c@example.com</field>
+        <field name="gender">female</field>
+        <field name="age">22</field>
+        <field name="preferred_date" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="time_slot">afternoon</field>
+        <field name="dentist_id" ref="demo_dentist_sultana"/>
+        <field name="create_portal_user" eval="False"/>
+        <field name="complaint">Interested in braces / teeth alignment.</field>
+    </record>
+
+    <function model="hms.dental.demo" name="create_demo"/>
+</odoo>

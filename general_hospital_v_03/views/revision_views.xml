@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== WIZARDS ===================== -->
+    <record id="view_hms_remark_wizard" model="ir.ui.view">
+        <field name="name">hms.remark.wizard.form</field>
+        <field name="model">hms.remark.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel with Remarks">
+                <group>
+                    <field name="mode" invisible="1"/>
+                    <field name="target" invisible="1"/>
+                    <field name="billed" invisible="1"/>
+                    <field name="admission_id" readonly="1" invisible="mode != 'admission_cancel'"/>
+                    <field name="lab_test_ids" widget="many2many_tags" readonly="1" invisible="mode != 'lab_cancel'"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="remarks" placeholder="Write the details: who asked, what happened, what was agreed with the patient..."/>
+                    <field name="refund_method" invisible="mode != 'lab_cancel' or not billed"/>
+                </group>
+                <div class="text-muted small" invisible="mode != 'admission_cancel'">
+                    The bed is released and all running charges are cancelled. Advance money must be refunded first.
+                </div>
+                <div class="text-muted small" invisible="mode != 'lab_cancel'">
+                    When every order of a bill item is cancelled, the item is cancelled on the bill as well
+                    (credit note and commission reversal); for admitted patients the admission charge is cancelled.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm Cancellation" icon="fa-times" class="btn-danger"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_admission_revise_wizard" model="ir.ui.view">
+        <field name="name">hms.admission.revise.wizard.form</field>
+        <field name="model">hms.admission.revise.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Revise Admission">
+                <group>
+                    <group string="Admission">
+                        <field name="admission_id" readonly="1"/>
+                        <field name="patient_id"/>
+                        <field name="admission_datetime"/>
+                        <field name="admission_type"/>
+                        <field name="package_id"/>
+                        <field name="provisional_diagnosis"/>
+                    </group>
+                    <group string="Doctor &amp; Payer">
+                        <field name="doctor_id"/>
+                        <field name="department_id"/>
+                        <field name="referred_by_id"/>
+                        <field name="broker_id"/>
+                        <field name="corporate_id"/>
+                        <field name="insurance_policy_id"/>
+                    </group>
+                </group>
+                <group string="Remarks">
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="remarks" placeholder="Why the admission is revised"/>
+                </group>
+                <div class="text-muted small">
+                    Change what needs correcting. The old and new values are kept in "Revisions &amp; Remarks";
+                    a draft final bill is prepared again.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Save Revision" icon="fa-check" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_revise_wizard" model="ir.ui.view">
+        <field name="name">hms.bill.revise.wizard.form</field>
+        <field name="model">hms.bill.revise.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Revise Investigation Bill">
+                <group>
+                    <field name="bill_id" readonly="1"/>
+                    <field name="patient_id"/>
+                    <field name="remove_line_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="add_product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="remarks" placeholder="Why the investigations are changed"/>
+                    <field name="amount_paid"/>
+                    <field name="refund_method" invisible="not amount_paid"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <div class="text-muted small">
+                    A new bill (R1, R2 ...) replaces this one. Kept tests move to it with their samples and barcodes,
+                    so printed stickers stay valid; removed tests are cancelled with a credit note and the money
+                    already paid is used for the new bill.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create Revised Bill" icon="fa-check" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== REASONS ===================== -->
+    <record id="view_hms_cancel_reason_list" model="ir.ui.view">
+        <field name="name">hms.cancel.reason.list</field>
+        <field name="model">hms.cancel.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="applies_to"/>
+                <field name="action"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hms_cancel_reason" model="ir.actions.act_window">
+        <field name="name">Cancel / Revision Reasons</field>
+        <field name="res_model">hms.cancel.reason</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- ===================== REMARKS LOG ===================== -->
+    <record id="view_hms_revision_log_list" model="ir.ui.view">
+        <field name="name">hms.revision.log.list</field>
+        <field name="model">hms.revision.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="action == 'cancel'"
+                  decoration-warning="action == 'partial_cancel'" decoration-info="action == 'revise'">
+                <field name="date"/>
+                <field name="target" widget="badge"/>
+                <field name="action" widget="badge"/>
+                <field name="reference"/>
+                <field name="new_bill_id" optional="show"/>
+                <field name="patient_id"/>
+                <field name="revision_no" string="Rev." optional="show"/>
+                <field name="reason_id"/>
+                <field name="remarks"/>
+                <field name="changes" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_revision_log_form" model="ir.ui.view">
+        <field name="name">hms.revision.log.form</field>
+        <field name="model">hms.revision.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="target"/>
+                            <field name="action"/>
+                            <field name="revision_no"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="admission_id" invisible="not admission_id"/>
+                            <field name="bill_id" invisible="not bill_id"/>
+                            <field name="new_bill_id" invisible="not new_bill_id"/>
+                            <field name="lab_test_id" invisible="not lab_test_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason_id"/>
+                        <field name="remarks"/>
+                        <field name="changes"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_revision_log_search" model="ir.ui.view">
+        <field name="name">hms.revision.log.search</field>
+        <field name="model">hms.revision.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_id"/>
+                <field name="bill_id"/>
+                <field name="admission_id"/>
+                <field name="lab_test_id"/>
+                <field name="remarks"/>
+                <field name="user_id"/>
+                <filter name="revised" string="Revisions" domain="[('action', '=', 'revise')]"/>
+                <filter name="cancelled" string="Cancellations" domain="[('action', 'in', ('cancel', 'partial_cancel'))]"/>
+                <separator/>
+                <filter name="admission" string="Admissions" domain="[('target', '=', 'admission')]"/>
+                <filter name="investigation" string="Investigation Bills" domain="[('target', '=', 'investigation')]"/>
+                <filter name="lab" string="Lab Orders" domain="[('target', '=', 'lab')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason_id'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_target" string="Record Type" context="{'group_by': 'target'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_revision_log" model="ir.actions.act_window">
+        <field name="name">Revisions &amp; Cancellations</field>
+        <field name="res_model">hms.revision.log</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No revision or cancellation yet</p>
+            <p>Every revised or cancelled admission, investigation bill and lab order is listed here with its reason and remarks.</p>
+        </field>
+    </record>
+
+    <!-- ===================== ONLINE REPORT ACCESS LOG ===================== -->
+    <record id="view_hms_report_access_log_list" model="ir.ui.view">
+        <field name="name">hms.report.access.log.list</field>
+        <field name="model">hms.report.access.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="event in ('locked', 'ip_blocked', 'busy')"
+                  decoration-warning="event in ('failed', 'denied')" decoration-success="event in ('login', 'download')">
+                <field name="date"/>
+                <field name="event" widget="badge"/>
+                <field name="ref"/>
+                <field name="bill_id"/>
+                <field name="patient_id"/>
+                <field name="lab_test_id" optional="show"/>
+                <field name="ip_address"/>
+                <field name="user_agent" optional="hide"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_report_access_log_search" model="ir.ui.view">
+        <field name="name">hms.report.access.log.search</field>
+        <field name="model">hms.report.access.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref"/>
+                <field name="ip_address"/>
+                <field name="bill_id"/>
+                <filter name="failed" string="Failed / Blocked" domain="[('event', 'in', ('failed', 'locked', 'ip_blocked', 'busy', 'denied'))]"/>
+                <filter name="blocked" string="Blocked" domain="[('event', 'in', ('locked', 'ip_blocked', 'busy'))]"/>
+                <filter name="downloads" string="Downloads" domain="[('event', '=', 'download')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_ip" string="IP Address" context="{'group_by': 'ip_address'}"/>
+                    <filter name="group_event" string="Event" context="{'group_by': 'event'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_report_access_log" model="ir.actions.act_window">
+        <field name="name">Online Report Access Log</field>
+        <field name="res_model">hms.report.access.log</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+    <menuitem id="menu_hms_report_access_log" name="Online Report Access" parent="menu_hms_reports"
+              action="action_hms_report_access_log" sequence="5" groups="general_hospital_v_03.group_hms_manager"/>
+
+    <menuitem id="menu_hms_report_revisions" name="Revisions &amp; Cancellations" parent="menu_hms_reports"
+              action="action_hms_revision_log" sequence="4" groups="general_hospital_v_03.group_hms_manager"/>
+    <menuitem id="menu_hms_cancel_reason" name="Cancel / Revision Reasons" parent="menu_hms_config"
+              action="action_hms_cancel_reason" sequence="13"/>
+</odoo>

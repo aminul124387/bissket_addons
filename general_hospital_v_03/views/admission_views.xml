@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_admission_form" model="ir.ui.view">
+        <field name="name">hms.admission.form</field>
+        <field name="model">hms.admission</field>
+        <field name="arch" type="xml">
+            <form string="Admission" class="o_hms_form">
+                <header>
+                    <button name="action_admit" type="object" string="Admit Patient" icon="fa-bed"
+                            class="btn-primary o_hms_btn_ipd" invisible="state != 'draft'"/>
+                    <button name="action_open_transfer" type="object" string="Transfer Bed / Cabin / ICU / CCU" icon="fa-exchange"
+                            class="btn-warning" invisible="state != 'admitted'"/>
+                    <button name="action_add_advance" type="object" string="Advance Payment" icon="fa-money"
+                            class="btn-success o_hms_btn_pay" invisible="state not in ('admitted', 'billing')"/>
+                    <button name="action_add_investigation" type="object" string="Order Investigation" icon="fa-flask"
+                            class="btn-info o_hms_btn_lab" invisible="state not in ('admitted', 'billing')"/>
+                    <button name="action_prepare_bill" type="object" string="Prepare Final Bill" icon="fa-calculator"
+                            class="btn-primary" invisible="state not in ('admitted', 'billing')"/>
+                    <button name="action_discharge" type="object" string="Discharge" icon="fa-sign-out"
+                            class="btn-success" invisible="state != 'billing'"/>
+                    <button name="action_refund_excess" type="object" string="Refund Excess Advance" icon="fa-undo"
+                            class="btn-outline-warning" invisible="state != 'billing'"/>
+                    <button name="action_back_to_admitted" type="object" string="Reopen" icon="fa-reply"
+                            class="btn-outline-secondary" invisible="state != 'billing'"/>
+                    <button name="action_print_admission" type="object" string="Admission Form" icon="fa-print"
+                            class="btn-secondary o_hms_btn_print" invisible="state == 'draft'"/>
+                    <button name="action_print_discharge" type="object" string="Discharge Summary" icon="fa-file-pdf-o"
+                            class="btn-secondary o_hms_btn_print" invisible="state not in ('billing', 'discharged')"/>
+                    <button name="action_open_revise_wizard" type="object" string="Revise" icon="fa-pencil-square-o"
+                            class="btn-outline-primary" invisible="state not in ('admitted', 'billing')"/>
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"
+                            invisible="state in ('discharged', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,admitted,billing,discharged"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bill" type="object" class="oe_stat_button" icon="fa-money">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="amount_running" widget="monetary"/></span>
+                                <span class="o_stat_text">Running Bill</span>
+                            </div>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-credit-card">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="amount_advance" widget="monetary"/></span>
+                                <span class="o_stat_text">Advance</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-balance-scale" disabled="1">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value" invisible="amount_balance &lt; 0"><field name="amount_balance" widget="monetary"/></span>
+                                <span class="o_stat_value text-danger" invisible="amount_balance &gt;= 0"><field name="amount_balance" widget="monetary"/></span>
+                                <span class="o_stat_text">Balance</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="ICU" bg_color="text-bg-danger" invisible="current_ward_type not in ('icu', 'nicu', 'picu', 'hdu')"/>
+                    <widget name="web_ribbon" title="CCU" bg_color="text-bg-danger" invisible="current_ward_type != 'ccu'"/>
+                    <widget name="web_ribbon" title="Discharged" bg_color="text-bg-success" invisible="state != 'discharged'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/>
+                            <span class="badge text-bg-info ms-2 fs-6" invisible="not revision_no">Revision R<field name="revision_no" class="d-inline"/></span></h1>
+                        <h3 invisible="not current_bed_id"><i title="Bed" class="fa fa-bed text-primary"/> <field name="current_bed_id" readonly="1" class="d-inline"/></h3>
+                    </div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_id" readonly="state != 'draft'" options="{'no_quick_create': True}"/>
+                            <field name="patient_code"/>
+                            <field name="patient_age"/>
+                            <field name="patient_gender"/>
+                            <field name="patient_mobile" widget="phone"/>
+                        </group>
+                        <group string="Admission">
+                            <field name="admission_datetime" readonly="state != 'draft'"/>
+                            <field name="admission_type" readonly="state != 'draft'"/>
+                            <field name="bed_id" readonly="state != 'draft'" required="state == 'draft'"
+                                   invisible="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="department_id"/>
+                            <field name="package_id" readonly="state not in ('draft', 'admitted')"/>
+                            <field name="discharge_datetime" invisible="state not in ('billing', 'discharged')"/>
+                            <field name="current_ward_type" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Doctors &amp; Referral">
+                            <field name="doctor_id"/>
+                            <field name="referred_by_id"/>
+                            <field name="broker_id"/>
+                        </group>
+                        <group string="Payer">
+                            <field name="corporate_id"/>
+                            <field name="insurance_policy_id"/>
+                            <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                            <field name="amount_due" invisible="not bill_id" decoration-danger="amount_due &gt; 0"/>
+                        </group>
+                    </group>
+                    <div class="row g-2 my-2 o_hms_mini_kpis" invisible="state == 'draft'">
+                        <div class="col"><div class="o_hms_kpi_mini bg-primary-subtle"><span>Stay Days</span><field name="stay_days"/></div></div>
+                        <div class="col"><div class="o_hms_kpi_mini bg-danger-subtle"><span>ICU Days</span><field name="icu_days"/></div></div>
+                        <div class="col"><div class="o_hms_kpi_mini bg-warning-subtle"><span>CCU Days</span><field name="ccu_days"/></div></div>
+                        <div class="col"><div class="o_hms_kpi_mini bg-info-subtle"><span>Bed Charges</span><field name="amount_bed" widget="monetary"/></div></div>
+                        <div class="col"><div class="o_hms_kpi_mini bg-secondary-subtle"><span>Services</span><field name="amount_charges" widget="monetary"/></div></div>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'cancelled' or not cancel_remarks">
+                        <strong>Cancelled</strong> on <field name="cancel_date" readonly="1" class="d-inline"/>
+                        by <field name="cancelled_by" readonly="1" class="d-inline"/>:
+                        <field name="cancel_reason_id" readonly="1" class="d-inline"/> -
+                        <field name="cancel_remarks" readonly="1" class="d-inline"/>
+                    </div>
+                    <notebook>
+                        <page string="Charges (Services / Medicine / Tests)" name="charges">
+                            <field name="charge_ids" readonly="state not in ('draft', 'admitted', 'billing')"
+                                   context="{'default_admission_id': id}">
+                                <list editable="bottom" decoration-muted="state == 'cancelled'" default_order="date desc">
+                                    <field name="date"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="name" optional="hide"/>
+                                    <field name="source" widget="badge"/>
+                                    <field name="category" optional="show"/>
+                                    <field name="doctor_id" optional="show"/>
+                                    <field name="quantity" readonly="picking_id or lab_test_ids"/>
+                                    <field name="is_daily" optional="hide"/>
+                                    <field name="price_unit"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'cancelled'" optional="show"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="picking_id" column_invisible="1"/>
+                                    <field name="lab_test_ids" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="%(action_hms_medicine_return_wizard)d" type="action" icon="fa-reply"
+                                            title="Return" context="{'default_charge_id': id}"
+                                            invisible="state == 'cancelled' or not picking_id"/>
+                                    <button name="action_cancel" type="object" icon="fa-ban" title="Cancel charge"
+                                            invisible="state == 'cancelled'" confirm="Cancel this charge?"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Bed / Transfer History" name="beds">
+                            <field name="allocation_ids" readonly="1">
+                                <list decoration-success="state == 'active'">
+                                    <field name="bed_id"/>
+                                    <field name="ward_type" widget="badge"/>
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="days"/>
+                                    <field name="free_days" optional="hide"/>
+                                    <field name="daily_rate"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="transfer_reason"/>
+                                    <field name="moved_by" optional="hide"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Investigations" name="lab">
+                            <field name="lab_test_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="request_datetime"/>
+                                    <field name="billing_mode" widget="badge"/>
+                                    <field name="has_abnormal" string="Abnormal"/>
+                                    <field name="state" widget="badge" decoration-success="state in ('verified', 'delivered')"
+                                           decoration-warning="state in ('requested', 'collected', 'in_lab')"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Prescriptions" name="prescriptions">
+                            <field name="prescription_ids" context="{'default_admission_id': id, 'default_patient_id': patient_id, 'default_doctor_id': doctor_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="doctor_id"/>
+                                    <field name="diagnosis"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payments" name="payments">
+                            <field name="payment_ids" readonly="1">
+                                <list decoration-danger="payment_type == 'outbound'">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="payment_type" string="Type"/>
+                                    <field name="hms_method"/>
+                                    <field name="hms_reference"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                    <button name="action_print_money_receipt" type="object" icon="fa-print" title="Money Receipt"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Clinical &amp; Discharge" name="clinical">
+                            <group>
+                                <group>
+                                    <field name="chief_complaint"/>
+                                    <field name="provisional_diagnosis"/>
+                                    <field name="final_diagnosis"/>
+                                    <field name="disease_ids" widget="many2many_tags"/>
+                                </group>
+                                <group>
+                                    <field name="operation_name"/>
+                                    <field name="operation_date"/>
+                                    <field name="discharge_type"/>
+                                    <field name="condition_on_discharge"/>
+                                    <field name="follow_up_date"/>
+                                </group>
+                            </group>
+                            <label for="treatment"/>
+                            <field name="treatment"/>
+                            <label for="discharge_advice"/>
+                            <field name="discharge_advice"/>
+                        </page>
+                        <page string="Attendant / Guarantor" name="attendant">
+                            <group>
+                                <group>
+                                    <field name="attendant_name"/>
+                                    <field name="attendant_relation"/>
+                                    <field name="attendant_phone" widget="phone"/>
+                                </group>
+                                <group>
+                                    <field name="attendant_nid"/>
+                                    <field name="attendant_address"/>
+                                    <field name="user_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Revisions &amp; Remarks" name="revisions" invisible="not revision_log_ids">
+                            <field name="revision_log_ids" readonly="1">
+                                <list decoration-danger="action == 'cancel'" decoration-warning="action == 'partial_cancel'"
+                                      decoration-info="action == 'revise'">
+                                    <field name="date"/>
+                                    <field name="action" widget="badge"/>
+                                    <field name="revision_no" string="Rev."/>
+                                    <field name="reason_id"/>
+                                    <field name="remarks"/>
+                                    <field name="changes"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_admission_list" model="ir.ui.view">
+        <field name="name">hms.admission.list</field>
+        <field name="model">hms.admission</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-success="state == 'discharged'"
+                  decoration-danger="current_ward_type in ('icu', 'ccu', 'nicu', 'picu', 'hdu')">
+                <field name="name"/>
+                <field name="admission_datetime"/>
+                <field name="patient_id"/>
+                <field name="current_bed_id"/>
+                <field name="current_ward_type" widget="badge"/>
+                <field name="doctor_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="admission_type" optional="hide"/>
+                <field name="broker_id" optional="hide"/>
+                <field name="discharge_datetime" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'admitted'" decoration-info="state == 'billing'"
+                       decoration-success="state == 'discharged'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_admission_search" model="ir.ui.view">
+        <field name="name">hms.admission.search</field>
+        <field name="model">hms.admission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
+                <field name="name"/>
+                <field name="doctor_id"/>
+                <field name="current_bed_id"/>
+                <filter name="current" string="Currently Admitted" domain="[('state', 'in', ('admitted', 'billing'))]"/>
+                <filter name="icu" string="ICU / HDU" domain="[('current_ward_type', 'in', ('icu', 'nicu', 'picu', 'hdu'))]"/>
+                <filter name="ccu" string="CCU" domain="[('current_ward_type', '=', 'ccu')]"/>
+                <filter name="cabin" string="Cabin" domain="[('current_ward_type', '=', 'cabin')]"/>
+                <filter name="discharged" string="Discharged" domain="[('state', '=', 'discharged')]"/>
+                <separator/>
+                <filter name="emergency" string="Emergency" domain="[('admission_type', '=', 'emergency')]"/>
+                <filter name="admitted_on" string="Admitted On" date="admission_datetime"/>
+                <group>
+                    <filter name="group_ward" string="Ward Type" context="{'group_by': 'current_ward_type'}"/>
+                    <filter name="group_doctor" string="Consultant" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_admission" model="ir.actions.act_window">
+        <field name="name">Admissions</field>
+        <field name="res_model">hms.admission</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+    <record id="action_hms_admission_emergency" model="ir.actions.act_window">
+        <field name="name">Emergency Admission</field>
+        <field name="res_model">hms.admission</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('admission_type', '=', 'emergency')]</field>
+        <field name="context">{'default_admission_type': 'emergency'}</field>
+    </record>
+
+    <!-- packages -->
+    <record id="view_hms_package_form" model="ir.ui.view">
+        <field name="name">hms.package.form</field>
+        <field name="model">hms.package</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Normal Delivery Package"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="price"/>
+                            <field name="category"/>
+                        </group>
+                        <group>
+                            <field name="included_bed_days"/>
+                            <field name="ward_type"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                        </list>
+                    </field>
+                    <field name="description" placeholder="What the package covers..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_package" model="ir.actions.act_window">
+        <field name="name">Admission Packages</field>
+        <field name="res_model">hms.package</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

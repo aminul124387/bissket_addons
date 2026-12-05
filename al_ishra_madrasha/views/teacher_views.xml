@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_teacher_kanban" model="ir.ui.view">
+        <field name="name">madrasha.teacher.kanban</field>
+        <field name="model">madrasha.teacher</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" class="o_kanban_image_fill" alt="Photo"
+                                   options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="ps-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="designation" class="text-muted"/>
+                            <span><i class="fa fa-id-badge me-1" title="Teacher ID"/><field name="code"/></span>
+                            <span t-if="record.phone.raw_value"><i class="fa fa-phone me-1" title="Phone"/><field name="phone"/></span>
+                            <field name="subject_ids" widget="many2many_tags"/>
+                            <footer>
+                                <field name="state" widget="badge"
+                                       decoration-success="state == 'active'" decoration-warning="state == 'on_leave'"
+                                       decoration-danger="state == 'resigned'"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_madrasha_teacher_list" model="ir.ui.view">
+        <field name="name">madrasha.teacher.list</field>
+        <field name="model">madrasha.teacher</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="designation"/>
+                <field name="specialization"/>
+                <field name="phone"/>
+                <field name="subject_ids" widget="many2many_tags"/>
+                <field name="class_ids" widget="many2many_tags" optional="hide"/>
+                <field name="joining_date" optional="hide"/>
+                <field name="attendance_rate" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'on_leave'" decoration-danger="state == 'resigned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_madrasha_teacher_form" model="ir.ui.view">
+        <field name="name">madrasha.teacher.form</field>
+        <field name="model">madrasha.teacher</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_id_card" type="object" string="Print ID Card" icon="fa-id-card"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attendance" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="attendance_rate" nolabel="1"/>%</span>
+                                <span class="o_stat_text">This Month</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Teacher name"/></h1>
+                        <h3><field name="code" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Profile">
+                            <field name="designation"/>
+                            <field name="specialization"/>
+                            <field name="joining_date"/>
+                            <field name="experience_years"/>
+                            <field name="salary"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Contact">
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="street"/>
+                            <field name="city"/>
+                            <field name="nid"/>
+                        </group>
+                        <group string="Personal">
+                            <field name="gender"/>
+                            <field name="date_of_birth"/>
+                            <field name="blood_group"/>
+                        </group>
+                        <group string="This Month">
+                            <field name="present_days"/>
+                            <field name="absent_days"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Subjects &amp; Classes" name="teaching">
+                            <group>
+                                <field name="subject_ids" widget="many2many_tags"/>
+                                <field name="class_ids" widget="many2many_tags"/>
+                                <field name="class_teacher_of_ids" widget="many2many_tags" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Qualification" name="qualification">
+                            <field name="qualification" placeholder="Dawra-e-Hadith (Befaq), Fazil, Kamil, Iftaa..."/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_madrasha_teacher_search" model="ir.ui.view">
+        <field name="name">madrasha.teacher.search</field>
+        <field name="model">madrasha.teacher</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('phone', 'ilike', self)]"/>
+                <field name="subject_ids"/>
+                <field name="class_ids"/>
+                <filter string="Active" name="active_state" domain="[('state', '=', 'active')]"/>
+                <filter string="On Leave" name="on_leave" domain="[('state', '=', 'on_leave')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Specialization" name="group_spec" context="{'group_by': 'specialization'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_madrasha_teacher" model="ir.actions.act_window">
+        <field name="name">Teachers</field>
+        <field name="res_model">madrasha.teacher</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first teacher</p>
+        </field>
+    </record>
+</odoo>

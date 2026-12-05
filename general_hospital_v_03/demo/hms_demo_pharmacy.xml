@@ -1,0 +1,903 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample medicines (with opening stock), patients and prescriptions. Demo databases only. -->
+
+    <!-- Medicines -->
+    <record id="demo_med_napa" model="product.product">
+        <field name="name">Napa 500 mg</field>
+        <field name="default_code">MED-001</field>
+        <field name="barcode">8941000000001</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">1.2</field>
+        <field name="standard_price">0.8</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Paracetamol</field>
+        <field name="medicine_strength">500 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_napa_extra" model="product.product">
+        <field name="name">Napa Extra 500/65 mg</field>
+        <field name="default_code">MED-002</field>
+        <field name="barcode">8941000000002</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">2.5</field>
+        <field name="standard_price">1.7</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Paracetamol + Caffeine</field>
+        <field name="medicine_strength">500/65 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_ace_syrup" model="product.product">
+        <field name="name">Ace Syrup 120 mg/5 ml</field>
+        <field name="default_code">MED-003</field>
+        <field name="barcode">8941000000003</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">35</field>
+        <field name="standard_price">24</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Paracetamol</field>
+        <field name="medicine_strength">120 mg/5 ml</field>
+        <field name="medicine_form">syrup</field>
+    </record>
+    <record id="demo_med_seclo" model="product.product">
+        <field name="name">Seclo 20 mg</field>
+        <field name="default_code">MED-004</field>
+        <field name="barcode">8941000000004</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">6</field>
+        <field name="standard_price">4</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Omeprazole</field>
+        <field name="medicine_strength">20 mg</field>
+        <field name="medicine_form">capsule</field>
+    </record>
+    <record id="demo_med_sergel" model="product.product">
+        <field name="name">Sergel 20 mg</field>
+        <field name="default_code">MED-005</field>
+        <field name="barcode">8941000000005</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">7</field>
+        <field name="standard_price">4.5</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Esomeprazole</field>
+        <field name="medicine_strength">20 mg</field>
+        <field name="medicine_form">capsule</field>
+    </record>
+    <record id="demo_med_pantonix" model="product.product">
+        <field name="name">Pantonix 40 mg</field>
+        <field name="default_code">MED-006</field>
+        <field name="barcode">8941000000006</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">7</field>
+        <field name="standard_price">4.5</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Pantoprazole</field>
+        <field name="medicine_strength">40 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_fexo" model="product.product">
+        <field name="name">Fexo 120 mg</field>
+        <field name="default_code">MED-007</field>
+        <field name="barcode">8941000000007</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">9</field>
+        <field name="standard_price">6</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Fexofenadine</field>
+        <field name="medicine_strength">120 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_monas" model="product.product">
+        <field name="name">Monas 10 mg</field>
+        <field name="default_code">MED-008</field>
+        <field name="barcode">8941000000008</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">16</field>
+        <field name="standard_price">11</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Montelukast</field>
+        <field name="medicine_strength">10 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_azith" model="product.product">
+        <field name="name">Zimax 500 mg</field>
+        <field name="default_code">MED-009</field>
+        <field name="barcode">8941000000009</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">40</field>
+        <field name="standard_price">28</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Azithromycin</field>
+        <field name="medicine_strength">500 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_cef3" model="product.product">
+        <field name="name">Cef-3 200 mg</field>
+        <field name="default_code">MED-010</field>
+        <field name="barcode">8941000000010</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">35</field>
+        <field name="standard_price">24</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Cefixime</field>
+        <field name="medicine_strength">200 mg</field>
+        <field name="medicine_form">capsule</field>
+    </record>
+    <record id="demo_med_fluclox" model="product.product">
+        <field name="name">Flubex 500 mg</field>
+        <field name="default_code">MED-011</field>
+        <field name="barcode">8941000000011</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">12</field>
+        <field name="standard_price">8</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Flucloxacillin</field>
+        <field name="medicine_strength">500 mg</field>
+        <field name="medicine_form">capsule</field>
+    </record>
+    <record id="demo_med_ceftriaxone" model="product.product">
+        <field name="name">Ceftron 1 g</field>
+        <field name="default_code">MED-012</field>
+        <field name="barcode">8941000000012</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">180</field>
+        <field name="standard_price">120</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Ceftriaxone</field>
+        <field name="medicine_strength">1 g</field>
+        <field name="medicine_form">injection</field>
+    </record>
+    <record id="demo_med_metro" model="product.product">
+        <field name="name">Amodis 400 mg</field>
+        <field name="default_code">MED-013</field>
+        <field name="barcode">8941000000013</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">2</field>
+        <field name="standard_price">1.3</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Metronidazole</field>
+        <field name="medicine_strength">400 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_amlo" model="product.product">
+        <field name="name">Amdocal 5 mg</field>
+        <field name="default_code">MED-014</field>
+        <field name="barcode">8941000000014</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">5</field>
+        <field name="standard_price">3.3</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Amlodipine</field>
+        <field name="medicine_strength">5 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_losartan" model="product.product">
+        <field name="name">Osartil 50 mg</field>
+        <field name="default_code">MED-015</field>
+        <field name="barcode">8941000000015</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">8</field>
+        <field name="standard_price">5.5</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Losartan Potassium</field>
+        <field name="medicine_strength">50 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_bisoprolol" model="product.product">
+        <field name="name">Bisocor 2.5 mg</field>
+        <field name="default_code">MED-016</field>
+        <field name="barcode">8941000000016</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">6</field>
+        <field name="standard_price">4</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Bisoprolol</field>
+        <field name="medicine_strength">2.5 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_ecosprin" model="product.product">
+        <field name="name">Ecosprin 75 mg</field>
+        <field name="default_code">MED-017</field>
+        <field name="barcode">8941000000017</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0.6</field>
+        <field name="standard_price">0.4</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Aspirin</field>
+        <field name="medicine_strength">75 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_atorva" model="product.product">
+        <field name="name">Atova 10 mg</field>
+        <field name="default_code">MED-018</field>
+        <field name="barcode">8941000000018</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">10</field>
+        <field name="standard_price">7</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Atorvastatin</field>
+        <field name="medicine_strength">10 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_clopid" model="product.product">
+        <field name="name">Clopid 75 mg</field>
+        <field name="default_code">MED-019</field>
+        <field name="barcode">8941000000019</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">12</field>
+        <field name="standard_price">8</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Clopidogrel</field>
+        <field name="medicine_strength">75 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_metformin" model="product.product">
+        <field name="name">Comet 500 mg</field>
+        <field name="default_code">MED-020</field>
+        <field name="barcode">8941000000020</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">4</field>
+        <field name="standard_price">2.6</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Metformin</field>
+        <field name="medicine_strength">500 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_glicla" model="product.product">
+        <field name="name">Diamicron MR 30 mg</field>
+        <field name="default_code">MED-021</field>
+        <field name="barcode">8941000000021</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">9</field>
+        <field name="standard_price">6</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Gliclazide</field>
+        <field name="medicine_strength">30 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_insulin" model="product.product">
+        <field name="name">Insulatard 100 IU/ml 10 ml</field>
+        <field name="default_code">MED-022</field>
+        <field name="barcode">8941000000022</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">480</field>
+        <field name="standard_price">360</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Human Insulin (NPH)</field>
+        <field name="medicine_strength">100 IU/ml 10 ml</field>
+        <field name="medicine_form">injection</field>
+    </record>
+    <record id="demo_med_ors" model="product.product">
+        <field name="name">Orsaline-N 1 sachet</field>
+        <field name="default_code">MED-023</field>
+        <field name="barcode">8941000000023</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">6</field>
+        <field name="standard_price">4</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Oral Rehydration Salt</field>
+        <field name="medicine_strength">1 sachet</field>
+        <field name="medicine_form">other</field>
+    </record>
+    <record id="demo_med_ns" model="product.product">
+        <field name="name">Normal Saline 1000 ml</field>
+        <field name="default_code">MED-024</field>
+        <field name="barcode">8941000000024</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">95</field>
+        <field name="standard_price">65</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Sodium Chloride 0.9%</field>
+        <field name="medicine_strength">1000 ml</field>
+        <field name="medicine_form">infusion</field>
+    </record>
+    <record id="demo_med_dns" model="product.product">
+        <field name="name">DNS 1000 ml</field>
+        <field name="default_code">MED-025</field>
+        <field name="barcode">8941000000025</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">105</field>
+        <field name="standard_price">72</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Dextrose 5% + NaCl 0.9%</field>
+        <field name="medicine_strength">1000 ml</field>
+        <field name="medicine_form">infusion</field>
+    </record>
+    <record id="demo_med_salbutamol" model="product.product">
+        <field name="name">Azmasol 100 mcg/puff</field>
+        <field name="default_code">MED-026</field>
+        <field name="barcode">8941000000026</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">260</field>
+        <field name="standard_price">190</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Salbutamol</field>
+        <field name="medicine_strength">100 mcg/puff</field>
+        <field name="medicine_form">inhaler</field>
+    </record>
+    <record id="demo_med_domperidone" model="product.product">
+        <field name="name">Motigut 10 mg</field>
+        <field name="default_code">MED-027</field>
+        <field name="barcode">8941000000027</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">3</field>
+        <field name="standard_price">2</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Domperidone</field>
+        <field name="medicine_strength">10 mg</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_ondansetron" model="product.product">
+        <field name="name">Onaseron 8 mg/4 ml</field>
+        <field name="default_code">MED-028</field>
+        <field name="barcode">8941000000028</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">30</field>
+        <field name="standard_price">20</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Ondansetron</field>
+        <field name="medicine_strength">8 mg/4 ml</field>
+        <field name="medicine_form">injection</field>
+    </record>
+    <record id="demo_med_calcium" model="product.product">
+        <field name="name">Calbo-D 500 mg/200 IU</field>
+        <field name="default_code">MED-029</field>
+        <field name="barcode">8941000000029</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">9</field>
+        <field name="standard_price">6</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Calcium + Vitamin D3</field>
+        <field name="medicine_strength">500 mg/200 IU</field>
+        <field name="medicine_form">tablet</field>
+    </record>
+    <record id="demo_med_betnovate" model="product.product">
+        <field name="name">Betnovate-N 15 g</field>
+        <field name="default_code">MED-030</field>
+        <field name="barcode">8941000000030</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">75</field>
+        <field name="standard_price">52</field>
+        <field name="categ_id" ref="product_category_medicine"/>
+        <field name="is_medicine" eval="True"/>
+        <field name="hms_category">pharmacy</field>
+        <field name="generic_name">Betamethasone + Neomycin</field>
+        <field name="medicine_strength">15 g</field>
+        <field name="medicine_form">cream</field>
+    </record>
+
+    <!-- Opening stock in the main warehouse (the pharmacy location) -->
+    <record id="demo_stock_napa" model="stock.quant">
+        <field name="product_id" ref="demo_med_napa"/>
+        <field name="inventory_quantity">2000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_napa_extra" model="stock.quant">
+        <field name="product_id" ref="demo_med_napa_extra"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ace_syrup" model="stock.quant">
+        <field name="product_id" ref="demo_med_ace_syrup"/>
+        <field name="inventory_quantity">100</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_seclo" model="stock.quant">
+        <field name="product_id" ref="demo_med_seclo"/>
+        <field name="inventory_quantity">1500</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_sergel" model="stock.quant">
+        <field name="product_id" ref="demo_med_sergel"/>
+        <field name="inventory_quantity">1500</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_pantonix" model="stock.quant">
+        <field name="product_id" ref="demo_med_pantonix"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_fexo" model="stock.quant">
+        <field name="product_id" ref="demo_med_fexo"/>
+        <field name="inventory_quantity">800</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_monas" model="stock.quant">
+        <field name="product_id" ref="demo_med_monas"/>
+        <field name="inventory_quantity">600</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_azith" model="stock.quant">
+        <field name="product_id" ref="demo_med_azith"/>
+        <field name="inventory_quantity">500</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_cef3" model="stock.quant">
+        <field name="product_id" ref="demo_med_cef3"/>
+        <field name="inventory_quantity">500</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_fluclox" model="stock.quant">
+        <field name="product_id" ref="demo_med_fluclox"/>
+        <field name="inventory_quantity">600</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ceftriaxone" model="stock.quant">
+        <field name="product_id" ref="demo_med_ceftriaxone"/>
+        <field name="inventory_quantity">200</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_metro" model="stock.quant">
+        <field name="product_id" ref="demo_med_metro"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_amlo" model="stock.quant">
+        <field name="product_id" ref="demo_med_amlo"/>
+        <field name="inventory_quantity">1200</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_losartan" model="stock.quant">
+        <field name="product_id" ref="demo_med_losartan"/>
+        <field name="inventory_quantity">1200</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_bisoprolol" model="stock.quant">
+        <field name="product_id" ref="demo_med_bisoprolol"/>
+        <field name="inventory_quantity">800</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ecosprin" model="stock.quant">
+        <field name="product_id" ref="demo_med_ecosprin"/>
+        <field name="inventory_quantity">2000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_atorva" model="stock.quant">
+        <field name="product_id" ref="demo_med_atorva"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_clopid" model="stock.quant">
+        <field name="product_id" ref="demo_med_clopid"/>
+        <field name="inventory_quantity">800</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_metformin" model="stock.quant">
+        <field name="product_id" ref="demo_med_metformin"/>
+        <field name="inventory_quantity">2000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_glicla" model="stock.quant">
+        <field name="product_id" ref="demo_med_glicla"/>
+        <field name="inventory_quantity">800</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_insulin" model="stock.quant">
+        <field name="product_id" ref="demo_med_insulin"/>
+        <field name="inventory_quantity">50</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ors" model="stock.quant">
+        <field name="product_id" ref="demo_med_ors"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ns" model="stock.quant">
+        <field name="product_id" ref="demo_med_ns"/>
+        <field name="inventory_quantity">300</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_dns" model="stock.quant">
+        <field name="product_id" ref="demo_med_dns"/>
+        <field name="inventory_quantity">300</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_salbutamol" model="stock.quant">
+        <field name="product_id" ref="demo_med_salbutamol"/>
+        <field name="inventory_quantity">60</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_domperidone" model="stock.quant">
+        <field name="product_id" ref="demo_med_domperidone"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_ondansetron" model="stock.quant">
+        <field name="product_id" ref="demo_med_ondansetron"/>
+        <field name="inventory_quantity">200</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_calcium" model="stock.quant">
+        <field name="product_id" ref="demo_med_calcium"/>
+        <field name="inventory_quantity">1000</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <record id="demo_stock_betnovate" model="stock.quant">
+        <field name="product_id" ref="demo_med_betnovate"/>
+        <field name="inventory_quantity">80</field>
+        <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+    </record>
+    <function model="stock.quant" name="action_apply_inventory">
+        <function eval="[[('id', 'in', [ref('demo_stock_napa'), ref('demo_stock_napa_extra'), ref('demo_stock_ace_syrup'), ref('demo_stock_seclo'), ref('demo_stock_sergel'), ref('demo_stock_pantonix'), ref('demo_stock_fexo'), ref('demo_stock_monas'), ref('demo_stock_azith'), ref('demo_stock_cef3'), ref('demo_stock_fluclox'), ref('demo_stock_ceftriaxone'), ref('demo_stock_metro'), ref('demo_stock_amlo'), ref('demo_stock_losartan'), ref('demo_stock_bisoprolol'), ref('demo_stock_ecosprin'), ref('demo_stock_atorva'), ref('demo_stock_clopid'), ref('demo_stock_metformin'), ref('demo_stock_glicla'), ref('demo_stock_insulin'), ref('demo_stock_ors'), ref('demo_stock_ns'), ref('demo_stock_dns'), ref('demo_stock_salbutamol'), ref('demo_stock_domperidone'), ref('demo_stock_ondansetron'), ref('demo_stock_calcium'), ref('demo_stock_betnovate')])]]" model="stock.quant" name="search"/>
+    </function>
+
+    <!-- Patients (fictional) -->
+    <record id="demo_patient_karim" model="hms.patient">
+        <field name="name">Abdul Karim</field>
+        <field name="gender">male</field>
+        <field name="age_years">58</field>
+        <field name="blood_group">b+</field>
+        <field name="mobile">01711000101</field>
+        <field name="guardian_name">Late Abdul Jabbar</field>
+        <field name="street">House 12, Road 5, Dhanmondi, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19812600000000001</field>
+        <field name="emergency_contact">Late Abdul Jabbar</field>
+        <field name="emergency_phone">01711000901</field>
+        <field name="occupation">Businessman</field>
+        <field name="medical_history">Hypertension 10 yrs, Type 2 DM 5 yrs</field>
+    </record>
+    <record id="demo_patient_fatema" model="hms.patient">
+        <field name="name">Fatema Begum</field>
+        <field name="gender">female</field>
+        <field name="age_years">45</field>
+        <field name="blood_group">o+</field>
+        <field name="mobile">01811000102</field>
+        <field name="guardian_name">Md. Rafiqul Islam</field>
+        <field name="street">Mirpur 10, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19822600000000002</field>
+        <field name="emergency_contact">Md. Rafiqul Islam</field>
+        <field name="emergency_phone">01811000902</field>
+        <field name="occupation">Housewife</field>
+        <field name="allergies">Penicillin</field>
+        <field name="medical_history">Hypothyroidism</field>
+    </record>
+    <record id="demo_patient_rakib" model="hms.patient">
+        <field name="name">Rakibul Hasan</field>
+        <field name="gender">male</field>
+        <field name="age_years">27</field>
+        <field name="blood_group">a+</field>
+        <field name="mobile">01911000103</field>
+        <field name="guardian_name">Md. Hasan Ali</field>
+        <field name="street">Uttara Sector 7, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">single</field>
+        <field name="nid">19832600000000003</field>
+        <field name="emergency_contact">Md. Hasan Ali</field>
+        <field name="emergency_phone">01911000903</field>
+        <field name="occupation">Software Engineer</field>
+    </record>
+    <record id="demo_patient_nusrat" model="hms.patient">
+        <field name="name">Nusrat Jahan</field>
+        <field name="gender">female</field>
+        <field name="age_years">31</field>
+        <field name="blood_group">ab+</field>
+        <field name="mobile">01611000104</field>
+        <field name="guardian_name">Tanvir Ahmed</field>
+        <field name="street">Mohammadpur, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19842600000000004</field>
+        <field name="emergency_contact">Tanvir Ahmed</field>
+        <field name="emergency_phone">01611000904</field>
+        <field name="occupation">Teacher</field>
+        <field name="medical_history">G2P1, 28 weeks pregnant</field>
+    </record>
+    <record id="demo_patient_arif" model="hms.patient">
+        <field name="name">Arif Hossain</field>
+        <field name="gender">male</field>
+        <field name="age_years">8</field>
+        <field name="blood_group">o-</field>
+        <field name="mobile">01511000105</field>
+        <field name="guardian_name">Delwar Hossain</field>
+        <field name="street">Badda, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">single</field>
+        <field name="emergency_contact">Delwar Hossain</field>
+        <field name="emergency_phone">01511000905</field>
+        <field name="occupation">Student</field>
+        <field name="allergies">Dust, pollen</field>
+        <field name="medical_history">Bronchial asthma</field>
+    </record>
+    <record id="demo_patient_sufia" model="hms.patient">
+        <field name="name">Sufia Khatun</field>
+        <field name="gender">female</field>
+        <field name="age_years">67</field>
+        <field name="blood_group">b-</field>
+        <field name="mobile">01711000106</field>
+        <field name="guardian_name">Late Abdur Rahim</field>
+        <field name="street">Keraniganj, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">widowed</field>
+        <field name="nid">19862600000000006</field>
+        <field name="emergency_contact">Late Abdur Rahim</field>
+        <field name="emergency_phone">01711000906</field>
+        <field name="occupation">Retired</field>
+        <field name="allergies">Sulfa drugs</field>
+        <field name="medical_history">IHD, post-PCI 2023, CKD stage 3</field>
+    </record>
+    <record id="demo_patient_tanvir" model="hms.patient">
+        <field name="name">Tanvir Ahmed</field>
+        <field name="gender">male</field>
+        <field name="age_years">35</field>
+        <field name="blood_group">a-</field>
+        <field name="mobile">01811000107</field>
+        <field name="guardian_name">Nazrul Ahmed</field>
+        <field name="street">Mohammadpur, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19872600000000007</field>
+        <field name="emergency_contact">Nazrul Ahmed</field>
+        <field name="emergency_phone">01811000907</field>
+        <field name="occupation">Banker</field>
+    </record>
+    <record id="demo_patient_sabina" model="hms.patient">
+        <field name="name">Sabina Yasmin</field>
+        <field name="gender">female</field>
+        <field name="age_years">52</field>
+        <field name="blood_group">o+</field>
+        <field name="mobile">01911000108</field>
+        <field name="guardian_name">Shahidul Islam</field>
+        <field name="street">Rampura, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19882600000000008</field>
+        <field name="emergency_contact">Shahidul Islam</field>
+        <field name="emergency_phone">01911000908</field>
+        <field name="occupation">Govt. Service</field>
+        <field name="medical_history">Type 2 DM, dyslipidaemia</field>
+    </record>
+    <record id="demo_patient_jamal" model="hms.patient">
+        <field name="name">Jamal Uddin</field>
+        <field name="gender">male</field>
+        <field name="age_years">41</field>
+        <field name="blood_group">b+</field>
+        <field name="mobile">01611000109</field>
+        <field name="guardian_name">Kamal Uddin</field>
+        <field name="street">Savar, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19892600000000009</field>
+        <field name="emergency_contact">Kamal Uddin</field>
+        <field name="emergency_phone">01611000909</field>
+        <field name="occupation">Driver</field>
+        <field name="medical_history">Smoker 20 pack-years</field>
+    </record>
+    <record id="demo_patient_maliha" model="hms.patient">
+        <field name="name">Maliha Rahman</field>
+        <field name="gender">female</field>
+        <field name="age_years">3</field>
+        <field name="blood_group">a+</field>
+        <field name="mobile">01511000110</field>
+        <field name="guardian_name">Mizanur Rahman</field>
+        <field name="street">Banasree, Dhaka</field>
+        <field name="city">Dhaka</field>
+        <field name="marital_status">single</field>
+        <field name="emergency_contact">Mizanur Rahman</field>
+        <field name="emergency_phone">01511000910</field>
+        <field name="medical_history">Febrile convulsion at 1 yr</field>
+    </record>
+    <record id="demo_patient_habib" model="hms.patient">
+        <field name="name">Habibur Rahman</field>
+        <field name="gender">male</field>
+        <field name="age_years">72</field>
+        <field name="blood_group">ab-</field>
+        <field name="mobile">01711000111</field>
+        <field name="guardian_name">Late Mofizur Rahman</field>
+        <field name="street">Gazipur</field>
+        <field name="city">Gazipur</field>
+        <field name="marital_status">married</field>
+        <field name="nid">19912600000000011</field>
+        <field name="emergency_contact">Late Mofizur Rahman</field>
+        <field name="emergency_phone">01711000911</field>
+        <field name="occupation">Retired</field>
+        <field name="medical_history">COPD, BPH</field>
+    </record>
+    <record id="demo_patient_rina" model="hms.patient">
+        <field name="name">Rina Akter</field>
+        <field name="gender">female</field>
+        <field name="age_years">24</field>
+        <field name="blood_group">o+</field>
+        <field name="mobile">01811000112</field>
+        <field name="guardian_name">Abul Kashem</field>
+        <field name="street">Narayanganj</field>
+        <field name="city">Narayanganj</field>
+        <field name="marital_status">single</field>
+        <field name="nid">19922600000000012</field>
+        <field name="emergency_contact">Abul Kashem</field>
+        <field name="emergency_phone">01811000912</field>
+        <field name="occupation">Garment Worker</field>
+    </record>
+
+    <!-- Prescriptions: open the Pharmacy POS, search the patient or type the RX number to load them -->
+    <record id="demo_rx_karim" model="hms.prescription">
+        <field name="patient_id" ref="demo_patient_karim"/>
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="chief_complaint">Headache, dizziness for 1 week</field>
+        <field name="history">BP 160/100 mmHg, Pulse 84/min</field>
+        <field name="diagnosis">Uncontrolled hypertension with Type 2 DM</field>
+        <field name="advice">Low salt diet, 30 min walk daily. Check BP at home.</field>
+        <field name="line_ids" eval="[(0, 0, {'product_id': ref('demo_med_losartan'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_amlo'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_001'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_metformin'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_101'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_atorva'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_001'), 'duration': 30, 'meal': 'after'})]"/>
+        <field name="investigation_ids" eval="[(6, 0, [ref('demo_test_fbs'), ref('demo_test_lipid'), ref('demo_test_creatinine')])]"/>
+    </record>
+    <record id="demo_rx_rakib" model="hms.prescription">
+        <field name="patient_id" ref="demo_patient_rakib"/>
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="chief_complaint">Fever 3 days, body ache, sore throat</field>
+        <field name="history">Temp 101°F, throat congested</field>
+        <field name="diagnosis">Acute pharyngitis</field>
+        <field name="advice">Plenty of fluids, warm saline gargle.</field>
+        <field name="line_ids" eval="[(0, 0, {'product_id': ref('demo_med_napa'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_111'), 'duration': 5, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_azith'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 3, 'meal': 'before'}), (0, 0, {'product_id': ref('demo_med_fexo'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_001'), 'duration': 7, 'meal': 'after'})]"/>
+        <field name="investigation_ids" eval="[(6, 0, [ref('demo_test_cbc')])]"/>
+    </record>
+    <record id="demo_rx_arif" model="hms.prescription">
+        <field name="patient_id" ref="demo_patient_arif"/>
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="chief_complaint">Cough and wheeze for 2 days</field>
+        <field name="history">Bilateral rhonchi, SpO2 95%</field>
+        <field name="diagnosis">Acute exacerbation of asthma</field>
+        <field name="advice">Avoid dust and cold drinks. Come back if breathing difficulty increases.</field>
+        <field name="line_ids" eval="[(0, 0, {'product_id': ref('demo_med_monas'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_001'), 'duration': 14, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_salbutamol'), 'dose': '2', 'dose_unit_id': ref('dose_unit_puff'), 'route_id': ref('route_inhal'), 'frequency_id': ref('freq_sos'), 'duration': 0, 'quantity': 1})]"/>
+    </record>
+    <record id="demo_rx_sufia" model="hms.prescription">
+        <field name="patient_id" ref="demo_patient_sufia"/>
+        <field name="doctor_id" ref="demo_doctor_islam"/>
+        <field name="chief_complaint">Chest discomfort on exertion</field>
+        <field name="history">BP 140/90, Pulse 72/min, irregular</field>
+        <field name="diagnosis">Chronic stable angina, IHD post-PCI</field>
+        <field name="advice">Avoid heavy exertion. Take medicines regularly.</field>
+        <field name="line_ids" eval="[(0, 0, {'product_id': ref('demo_med_ecosprin'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_clopid'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_bisoprolol'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_atorva'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_001'), 'duration': 30, 'meal': 'after'}), (0, 0, {'product_id': ref('demo_med_pantonix'), 'dose': '1', 'dose_unit_id': ref('dose_unit_tab'), 'route_id': ref('route_oral'), 'frequency_id': ref('freq_100'), 'duration': 30, 'meal': 'before'})]"/>
+        <field name="investigation_ids" eval="[(6, 0, [ref('demo_test_ecg'), ref('demo_test_troponin'), ref('demo_test_echo')])]"/>
+    </record>
+</odoo>

@@ -1,0 +1,762 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- paper formats -->
+    <record id="paperformat_hms_label" model="report.paperformat">
+        <field name="name">Hospital Sample Label 50x25mm</field>
+        <field name="format">custom</field>
+        <field name="page_height">25</field>
+        <field name="page_width">50</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">1</field>
+        <field name="margin_bottom">1</field>
+        <field name="margin_left">1</field>
+        <field name="margin_right">1</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="paperformat_hms_a5" model="report.paperformat">
+        <field name="name">Hospital A5</field>
+        <field name="format">A5</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">30</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">25</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- shared patient strip -->
+    <template id="hms_patient_strip">
+        <table class="table table-sm table-borderless o_hms_strip mb-2" style="font-size: 12px;">
+            <tr>
+                <td><strong>Patient:</strong> <span t-field="patient.name"/></td>
+                <td><strong>ID:</strong> <span t-field="patient.code"/></td>
+                <td><strong>Age/Sex:</strong> <span t-out="patient.age_display or '-'"/> / <span t-field="patient.gender"/></td>
+                <td><strong>Mobile:</strong>
+                    <span t-if="(mask_mobile or patient.env.company.hms_online_report) and patient.mobile and len(patient.mobile) &gt; 6"
+                          t-out="patient.mobile[:3] + '*' * (len(patient.mobile) - 6) + patient.mobile[-3:]"/>
+                    <span t-else="" t-out="patient.mobile or '-'"/></td>
+            </tr>
+        </table>
+    </template>
+
+    <!-- ===================== BILL ===================== -->
+    <template id="report_hms_bill_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.patient_id.lang)"/>
+            <div class="page" style="font-size: 13px;">
+                <t t-set="tracking_items" t-value="o._tracking_items() if o.lab_test_ids else []"/>
+                <div class="row align-items-center mb-2">
+                    <div class="col-3"/>
+                    <div class="col-6 text-center">
+                        <h4 class="mb-1"><span t-field="o.bill_type"/> Bill / Invoice</h4>
+                        <div><strong t-field="o.name"/> · <span t-field="o.date"/></div>
+                    </div>
+                    <div class="col-3 text-end" t-if="o.name and o.name != '/' and o.state != 'draft'">
+                        <img t-att-src="o.env['ir.actions.report']._hms_barcode_src(o.name, 500, 90)"
+                             style="width: 42mm; height: 8mm;" alt="bill barcode"/>
+                    </div>
+                </div>
+                <t t-set="report_qr_url" t-value="o.online_report_url if o.state == 'confirmed' and o.lab_test_ids else False"/>
+                <!-- the mobile number is the online report password: never print it in full next to the QR code -->
+                <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/><t t-set="mask_mobile" t-value="bool(report_qr_url)"/></t>
+                <table t-if="report_qr_url" class="table table-sm table-borderless mb-2" style="font-size: 11px; border: 1px dashed #999;">
+                    <tr>
+                        <td style="width: 26mm; vertical-align: middle;">
+                            <img t-att-src="o.env['ir.actions.report']._hms_qr_src(report_qr_url, 300)"
+                                 style="width: 24mm; height: 24mm;" alt="report QR code"/>
+                        </td>
+                        <td style="vertical-align: middle;">
+                            <strong>Download your lab reports online</strong><br/>
+                            Scan the QR code or open <span t-out="report_qr_url.split('?')[0]"/><br/>
+                            Investigation ID: <strong t-out="o.name"/> · Password: your registered mobile number<br/>
+                            <span class="text-muted">Reports appear when verified by the pathologist<t t-if="o.company_id.hms_block_report_on_due"> and the bill is fully paid</t>.</span>
+                        </td>
+                    </tr>
+                </table>
+                <table class="table table-sm table-borderless mb-2" style="font-size: 12px;">
+                    <tr>
+                        <td t-if="o.doctor_id"><strong>Consultant:</strong> <span t-field="o.doctor_id.name"/></td>
+                        <td t-if="o.referred_by_id"><strong>Ref. By:</strong> <span t-field="o.referred_by_id.name"/></td>
+                        <td t-if="o.admission_id"><strong>Admission:</strong> <span t-field="o.admission_id.name"/></td>
+                        <td t-if="o.delivery_date"><strong>Delivery:</strong> <span t-field="o.delivery_date"/></td>
+                    </tr>
+                </table>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr><th>#</th><th>Description</th><th class="text-end">Qty</th><th class="text-end">Rate</th>
+                            <th class="text-end">Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.line_ids" t-as="line">
+                            <tr t-att-class="'text-decoration-line-through text-muted' if line.state == 'cancelled' else ''">
+                                <td><span t-out="line_index + 1"/></td>
+                                <td><span t-field="line.name"/>
+                                    <t t-set="line_codes" t-value="line.lab_test_ids.filtered(lambda t: t.state != 'cancelled').mapped('tracking_barcode')"/>
+                                    <div t-if="line_codes" class="text-muted" style="font-size: 10.5px;">
+                                        <i class="fa fa-barcode" title="Barcode"/> <t t-out="', '.join(sorted(set(filter(None, line_codes))))"/>
+                                    </div>
+                                </td>
+                                <td class="text-end"><span t-out="'%g' % line.quantity"/></td>
+                                <td class="text-end"><span t-field="line.price_unit"/></td>
+                                <td class="text-end"><span t-field="line.amount_gross"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div t-if="tracking_items" class="mb-2" style="page-break-inside: avoid;">
+                    <div class="fw-bold mb-1" style="font-size: 12px;">Sample &amp; Item Tracking</div>
+                    <table class="table table-sm table-bordered mb-0" style="font-size: 11px;">
+                        <thead><tr><th style="width: 44mm;">Barcode</th><th>Sample / Item</th><th>Investigations</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="tracking_items" t-as="item">
+                                <td class="text-center">
+                                    <img t-att-src="o.env['ir.actions.report']._hms_barcode_src(item['barcode'], 500, 80)"
+                                         style="width: 40mm; height: 7mm;" alt="barcode"/>
+                                    <div style="font-size: 10px; letter-spacing: .5px;" t-out="item['barcode']"/>
+                                </td>
+                                <td><t t-out="item['title']"/><div t-if="item['container']" class="text-muted" t-out="item['container']"/></td>
+                                <td t-out="', '.join(item['tests'])"/>
+                                <td t-out="item['state']"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-muted" style="font-size: 10px;">Show this bill at the collection desk and the report counter; the sticker on each container carries the same barcode.</div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <p t-if="o.amount_patient" class="small"><strong>In words:</strong>
+                            <span t-out="o.currency_id.amount_to_text(o.amount_patient)"/></p>
+                        <p t-if="o.discount_reason or o.discount_category_id" class="small">
+                            <strong>Discount:</strong> <span t-out="o.discount_category_id.name or ''"/> <span t-out="o.discount_reason or ''"/>
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr><td>Gross</td><td class="text-end"><span t-field="o.amount_gross"/></td></tr>
+                            <tr t-if="o.amount_discount"><td>Discount</td><td class="text-end">- <span t-field="o.amount_discount"/></td></tr>
+                            <tr t-if="o.amount_insurance"><td>Insurance</td><td class="text-end">- <span t-field="o.amount_insurance"/></td></tr>
+                            <tr class="fw-bold"><td>Payable</td><td class="text-end"><span t-field="o.amount_patient"/></td></tr>
+                            <tr t-if="o.amount_advance"><td>Advance Adjusted</td><td class="text-end"><span t-field="o.amount_advance"/></td></tr>
+                            <tr><td>Paid</td><td class="text-end"><span t-field="o.amount_paid"/></td></tr>
+                            <tr t-if="o.amount_refunded"><td>Refunded</td><td class="text-end"><span t-field="o.amount_refunded"/></td></tr>
+                            <tr class="fw-bold" t-att-class="'text-danger fw-bold' if o.amount_due else 'fw-bold'">
+                                <td>Due</td><td class="text-end"><span t-field="o.amount_due"/></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div t-if="o.state == 'cancelled'" class="alert alert-danger text-center">CANCELLED: <span t-field="o.cancel_reason"/></div>
+                <div class="row mt-5 small">
+                    <div class="col-6">Prepared by: <span t-field="o.user_id.name"/></div>
+                    <div class="col-6 text-end">Authorised Signature</div>
+                </div>
+                <p t-if="o.company_id.hms_report_footer" class="small text-muted mt-3" t-field="o.company_id.hms_report_footer"/>
+            </div>
+        </t>
+    </template>
+    <template id="report_hms_bill">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-call="general_hospital_v_03.report_hms_bill_document"/></t>
+        </t>
+    </template>
+    <record id="action_report_hms_bill" model="ir.actions.report">
+        <field name="name">Hospital Bill</field>
+        <field name="model">hms.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_hms_bill</field>
+        <field name="report_file">general_hospital_v_03.report_hms_bill</field>
+        <field name="print_report_name">'Bill - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_hms_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== MONEY RECEIPT ===================== -->
+    <template id="report_money_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <h4 class="text-center"><t t-if="o.payment_type == 'outbound'">Refund Voucher</t><t t-else="">Money Receipt</t></h4>
+                        <div class="text-center mb-3"><strong t-field="o.name"/> · <span t-field="o.date"/></div>
+                        <t t-if="o.hms_patient_id">
+                            <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.hms_patient_id"/></t>
+                        </t>
+                        <table class="table table-sm table-bordered">
+                            <tr><th style="width: 35%">Against</th>
+                                <td><span t-out="o.hms_bill_id.name or o.hms_admission_id.name or ''"/>
+                                    <t t-if="o.hms_is_advance"> (Advance)</t></td></tr>
+                            <tr><th>Method</th><td><span t-field="o.hms_method"/> <span t-out="o.hms_reference or ''"/> (<span t-field="o.journal_id.name"/>)</td></tr>
+                            <tr><th>Amount</th><td class="fw-bold fs-5"><span t-field="o.amount"/></td></tr>
+                            <tr><th>In Words</th><td><span t-out="o.currency_id.amount_to_text(o.amount)"/></td></tr>
+                            <tr t-if="o.hms_bill_id"><th>Bill Due After This</th><td><span t-field="o.hms_bill_id.amount_due"/></td></tr>
+                        </table>
+                        <div class="row mt-5 small">
+                            <div class="col-6">Received by: <span t-field="o.create_uid.name"/></div>
+                            <div class="col-6 text-end">Signature</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_money_receipt" model="ir.actions.report">
+        <field name="name">Money Receipt</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_money_receipt</field>
+        <field name="report_file">general_hospital_v_03.report_money_receipt</field>
+        <field name="paperformat_id" ref="paperformat_hms_a5"/>
+        <field name="print_report_name">'MR - %s' % object.name</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== APPOINTMENT SLIP ===================== -->
+    <template id="report_appointment_slip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page text-center" style="font-size: 14px;">
+                        <h4>OPD Serial Slip</h4>
+                        <div style="font-size: 54px; font-weight: bold;" class="text-primary"># <span t-field="o.serial_no"/></div>
+                        <h5 t-field="o.doctor_id.name"/>
+                        <div t-field="o.doctor_id.designation"/>
+                        <div>Room: <span t-out="o.doctor_id.room_no or '-'"/></div>
+                        <hr/>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <div><strong t-field="o.name"/> · <span t-field="o.appointment_datetime"/> · <span t-field="o.visit_type"/></div>
+                        <div class="mt-2">Fee: <span t-field="o.fee"/> · Status: <span t-field="o.bill_id.payment_status"/></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_appointment_slip" model="ir.actions.report">
+        <field name="name">Serial Slip</field>
+        <field name="model">hms.appointment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_appointment_slip</field>
+        <field name="paperformat_id" ref="paperformat_hms_a5"/>
+        <field name="binding_model_id" ref="model_hms_appointment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== ADMISSION FORM ===================== -->
+    <template id="report_admission_form">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <h4 class="text-center">Admission Form</h4>
+                        <div class="text-center mb-2"><strong t-field="o.name"/> · <span t-field="o.admission_datetime"/></div>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Admission Type</th><td><span t-field="o.admission_type"/></td><th>Department</th><td><span t-field="o.department_id.name"/></td></tr>
+                            <tr><th>Consultant</th><td><span t-field="o.doctor_id.name"/></td><th>Referred By</th><td t-out="o.referred_by_id.name or '-'"/></tr>
+                            <tr><th>Bed / Cabin</th><td t-out="o.current_bed_id.display_name or '-'"/><th>Daily Rate</th><td><span t-field="o.current_bed_id.daily_rate"/></td></tr>
+                            <tr><th>Provisional Diagnosis</th><td colspan="3" t-out="o.provisional_diagnosis or ''"/></tr>
+                            <tr><th>Package</th><td colspan="3" t-out="o.package_id.name or '-'"/></tr>
+                        </table>
+                        <h6>Attendant / Guarantor</h6>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Name</th><td t-out="o.attendant_name or ''"/><th>Relation</th><td t-out="o.attendant_relation or ''"/></tr>
+                            <tr><th>Phone</th><td t-out="o.attendant_phone or ''"/><th>NID</th><td t-out="o.attendant_nid or ''"/></tr>
+                        </table>
+                        <p class="small mt-3">I agree to the hospital rules, to pay all charges, and give consent for treatment as advised by the doctor.</p>
+                        <div class="row mt-5">
+                            <div class="col-6">Signature of Patient / Guardian</div>
+                            <div class="col-6 text-end">Admitting Officer: <span t-field="o.user_id.name"/></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_admission_form" model="ir.actions.report">
+        <field name="name">Admission Form</field>
+        <field name="model">hms.admission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_admission_form</field>
+        <field name="binding_model_id" ref="model_hms_admission"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== DISCHARGE SUMMARY ===================== -->
+    <template id="report_discharge_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <h4 class="text-center">Discharge Summary</h4>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Admission No</th><td><span t-field="o.name"/></td><th>Consultant</th><td><span t-field="o.doctor_id.name"/></td></tr>
+                            <tr><th>Admitted</th><td><span t-field="o.admission_datetime"/></td><th>Discharged</th><td><span t-field="o.discharge_datetime"/></td></tr>
+                            <tr><th>Stay</th><td><span t-field="o.stay_days"/> day(s)</td><th>Discharge Type</th><td><span t-field="o.discharge_type"/></td></tr>
+                            <tr><th>Diagnosis</th><td colspan="3"><span t-out="o.final_diagnosis or o.provisional_diagnosis or ''"/>
+                                <t t-if="o.disease_ids"> (<span t-out="', '.join(o.disease_ids.mapped('name'))"/>)</t></td></tr>
+                            <tr t-if="o.operation_name"><th>Operation</th><td colspan="3"><span t-field="o.operation_name"/> <span t-field="o.operation_date"/></td></tr>
+                        </table>
+                        <h6>Bed Movement</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Bed / Cabin</th><th>Type</th><th>From</th><th>To</th><th class="text-end">Days</th></tr></thead>
+                            <tr t-foreach="o.allocation_ids" t-as="a">
+                                <td><span t-field="a.bed_id.display_name"/></td><td><span t-field="a.ward_type"/></td><td><span t-field="a.start_datetime"/></td>
+                                <td><span t-field="a.end_datetime"/></td><td class="text-end"><span t-field="a.days"/></td>
+                            </tr>
+                        </table>
+                        <h6 t-if="o.treatment">Course in Hospital / Treatment</h6>
+                        <div t-field="o.treatment"/>
+                        <h6 t-if="o.lab_test_ids">Investigations</h6>
+                        <p t-if="o.lab_test_ids" t-out="', '.join(o.lab_test_ids.filtered(lambda t: t.state != 'cancelled').mapped('product_id.name'))"/>
+                        <h6>Condition on Discharge</h6>
+                        <p t-out="o.condition_on_discharge or '-'"/>
+                        <h6>Advice on Discharge</h6>
+                        <div t-field="o.discharge_advice"/>
+                        <p t-if="o.follow_up_date"><strong>Follow-up:</strong> <span t-field="o.follow_up_date"/></p>
+                        <div class="row mt-5"><div class="col-6"/><div class="col-6 text-end">
+                            <strong t-field="o.doctor_id.name"/><br/><span t-field="o.doctor_id.designation"/></div></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_discharge_summary" model="ir.actions.report">
+        <field name="name">Discharge Summary</field>
+        <field name="model">hms.admission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_discharge_summary</field>
+        <field name="binding_model_id" ref="model_hms_admission"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== LAB REPORT ===================== -->
+    <template id="report_lab_result">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <div class="d-flex justify-content-between">
+                            <h4 t-field="o.product_id.name"/>
+                            <img t-if="o.sample_barcode" t-att-src="o.env['ir.actions.report']._hms_barcode_src(o.sample_barcode, 300, 50)"
+                                 style="height: 40px;" alt="barcode"/>
+                        </div>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <table class="table table-sm table-borderless" style="font-size: 12px;">
+                            <tr>
+                                <td><strong>Lab No:</strong> <span t-field="o.name"/></td>
+                                <td><strong>Ref. By:</strong> <span t-out="o.doctor_id.name or 'Self'"/></td>
+                                <td><strong>Collected:</strong> <span t-field="o.sample_id.collected_datetime"/></td>
+                                <td><strong>Reported:</strong> <span t-field="o.verified_datetime"/></td>
+                            </tr>
+                        </table>
+                        <t t-if="o.report_type == 'parameters'">
+                            <table class="table table-sm">
+                                <thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference Range</th><th/></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.result_ids" t-as="r">
+                                        <t t-if="r.is_heading"><td colspan="5" class="fw-bold bg-light"><span t-field="r.name"/></td></t>
+                                        <t t-else="">
+                                            <td><span t-field="r.name"/></td>
+                                            <td t-att-class="'fw-bold text-danger' if r.flag in ('low', 'high') else 'fw-bold'"><span t-field="r.value"/></td>
+                                            <td><span t-field="r.unit"/></td>
+                                            <td><span t-field="r.normal_range"/></td>
+                                            <td class="text-danger fw-bold"><t t-if="r.flag == 'high'">H</t><t t-if="r.flag == 'low'">L</t></td>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div t-field="o.report_html"/></t>
+                        <p t-if="o.impression"><strong>Comment:</strong> <span t-field="o.impression"/></p>
+                        <div class="row mt-5 small">
+                            <div class="col-6">Technologist: <span t-field="o.technician_id.name"/></div>
+                            <div class="col-6 text-end"><strong t-field="o.verified_by.name"/><br/>Pathologist / Consultant</div>
+                        </div>
+                        <p class="small text-muted mt-3">Electronically verified report. Results relate only to the sample received.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_lab_result" model="ir.actions.report">
+        <field name="name">Lab Report</field>
+        <field name="model">hms.lab.test</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_lab_result</field>
+        <field name="print_report_name">'Report - %s - %s' % (object.name, object.patient_id.name)</field>
+    </record>
+
+    <!-- ===================== BARCODE STICKERS (50 x 25 mm) ===================== -->
+    <!-- one sticker; expects: code, patient, title, lines (list of str), ref, when -->
+    <template id="hms_sticker">
+        <div class="page o_hms_sticker" style="font-family: Arial, sans-serif; font-size: 7.5px; line-height: 1.15; page-break-after: always; overflow: hidden; height: 22.5mm;">
+            <div style="white-space: nowrap; overflow: hidden;">
+                <strong t-out="(patient.name or '')[:22]"/>
+                <span t-out="patient.age_display or ''"/><span t-if="patient.gender"> / <t t-out="(patient.gender or '')[:1].upper()"/></span>
+                <span style="float: right;" t-out="patient.code or ''"/>
+            </div>
+            <div style="text-align: center;">
+                <img t-att-src="patient.env['ir.actions.report']._hms_barcode_src(code)"
+                     style="width: 46mm; height: 8.5mm;" alt="barcode"/>
+            </div>
+            <div style="white-space: nowrap; overflow: hidden;">
+                <strong style="font-size: 9px; letter-spacing: .5px;" t-out="code"/>
+                <span t-if="title"> · <t t-out="title"/></span>
+            </div>
+            <div style="white-space: nowrap; overflow: hidden;" t-out="', '.join(lines)[:58]"/>
+            <div style="white-space: nowrap; overflow: hidden; color: #333;">
+                <span t-out="ref or ''"/>
+                <span t-if="when" style="float: right;" t-out="context_timestamp(when).strftime('%d/%m/%y %H:%M')"/>
+            </div>
+        </div>
+    </template>
+
+    <!-- stickers of one or more samples (collection desk) -->
+    <template id="report_sample_label">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="range(max(o.label_copies or 1, 1))" t-as="copy">
+                    <t t-call="general_hospital_v_03.hms_sticker">
+                        <t t-set="code" t-value="o.barcode"/>
+                        <t t-set="patient" t-value="o.patient_id"/>
+                        <t t-set="title" t-value="'%s%s' % (o.sample_type_id.name or '', (' (%s)' % o.container) if o.container else '')"/>
+                        <t t-set="lines" t-value="o.test_ids.filtered(lambda t: t.state != 'cancelled').mapped('product_id.name')"/>
+                        <t t-set="ref" t-value="o.bill_id.name or o.admission_id.name or o.name"/>
+                        <t t-set="when" t-value="o.state != 'pending' and o.collected_datetime"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_sample_label" model="ir.actions.report">
+        <field name="name">Sample Sticker</field>
+        <field name="model">hms.lab.sample</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_sample_label</field>
+        <field name="print_report_name">'Stickers - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_hms_label"/>
+        <field name="binding_model_id" ref="model_hms_lab_sample"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- all stickers of an investigation bill: every container + every item without a sample -->
+    <template id="report_bill_stickers">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o._tracking_items()" t-as="item">
+                    <t t-foreach="range(item['copies'])" t-as="copy">
+                        <t t-call="general_hospital_v_03.hms_sticker">
+                            <t t-set="code" t-value="item['barcode']"/>
+                            <t t-set="patient" t-value="item['patient']"/>
+                            <t t-set="title" t-value="'%s%s' % (item['title'] or '', (' (%s)' % item['container']) if item['container'] else '')"/>
+                            <t t-set="lines" t-value="item['tests']"/>
+                            <t t-set="ref" t-value="o.name"/>
+                            <t t-set="when" t-value="item['when']"/>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_bill_stickers" model="ir.actions.report">
+        <field name="name">Sample &amp; Item Stickers</field>
+        <field name="model">hms.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_bill_stickers</field>
+        <field name="print_report_name">'Stickers - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_hms_label"/>
+        <field name="binding_model_id" ref="model_hms_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- sticker of a single order (its sample barcode, or its own item barcode) -->
+    <template id="report_lab_test_sticker">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="general_hospital_v_03.hms_sticker">
+                    <t t-set="code" t-value="o.tracking_barcode"/>
+                    <t t-set="patient" t-value="o.patient_id"/>
+                    <t t-set="title" t-value="o.sample_type_id.name if o.sample_id else (o.department_id.name or '')"/>
+                    <t t-set="lines" t-value="(o.sample_id.test_ids.filtered(lambda t: t.state != 'cancelled') or o).mapped('product_id.name')"/>
+                    <t t-set="ref" t-value="o.bill_id.name or o.admission_id.name or o.name"/>
+                    <t t-set="when" t-value="o.sample_id.state not in (False, 'pending') and o.sample_id.collected_datetime"/>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_lab_test_sticker" model="ir.actions.report">
+        <field name="name">Barcode Sticker</field>
+        <field name="model">hms.lab.test</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_lab_test_sticker</field>
+        <field name="print_report_name">'Sticker - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_hms_label"/>
+        <field name="binding_model_id" ref="model_hms_lab_test"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== PATIENT CARD ===================== -->
+    <template id="report_patient_card">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <div style="width: 86mm; height: 54mm; border: 1px solid #714b67; border-radius: 8px; padding: 8px; font-size: 11px;">
+                        <div class="fw-bold" style="color: #714b67;" t-field="o.company_id.name"/>
+                        <div class="text-muted">Patient Card</div>
+                        <div class="fs-6 fw-bold mt-1" t-field="o.name"/>
+                        <div>ID: <strong t-field="o.code"/> · <span t-field="o.gender"/> · <span t-out="o.age_display or ''"/></div>
+                        <div>Blood: <span t-field="o.blood_group"/> · <span t-field="o.mobile"/></div>
+                        <img t-att-src="o.env['ir.actions.report']._hms_barcode_src(o.code, 500, 80)"
+                             style="width: 70mm; height: 10mm;" class="mt-1" alt="barcode"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_patient_card" model="ir.actions.report">
+        <field name="name">Patient Card</field>
+        <field name="model">hms.patient</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_patient_card</field>
+        <field name="binding_model_id" ref="model_hms_patient"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== PATIENT FULL HISTORY ===================== -->
+    <template id="report_patient_history">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px;">
+                        <h4 class="text-center">Patient Full History</h4>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o"/></t>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Blood Group</th><td><span t-field="o.blood_group"/></td><th>Guardian</th><td t-out="o.guardian_name or '-'"/></tr>
+                            <tr><th>Address</th><td t-out="o.street or '-'"/><th>Registered</th><td><span t-field="o.create_date"/></td></tr>
+                            <tr><th>Allergies</th><td colspan="3" t-out="o.allergies or 'None recorded'"/></tr>
+                            <tr t-if="o.medical_history"><th>Past History</th><td colspan="3"><span t-field="o.medical_history"/></td></tr>
+                        </table>
+
+                        <div class="row text-center mb-3">
+                            <div class="col-3"><div class="border rounded p-1"><div class="small text-muted">Total Billed</div><strong t-field="o.total_billed"/></div></div>
+                            <div class="col-3"><div class="border rounded p-1"><div class="small text-muted">Paid</div><strong t-field="o.total_paid"/></div></div>
+                            <div class="col-3"><div class="border rounded p-1"><div class="small text-muted">Discount</div><strong t-field="o.total_discount"/></div></div>
+                            <div class="col-3"><div class="border rounded p-1"><div class="small text-muted">Due</div><strong class="text-danger" t-field="o.total_due"/></div></div>
+                        </div>
+
+                        <h6 t-if="o.disease_ids">Diagnoses</h6>
+                        <table t-if="o.disease_ids" class="table table-sm">
+                            <tr t-foreach="o.disease_ids" t-as="d"><td><span t-field="d.diagnosed_date"/></td><td><span t-field="d.disease_id.name"/></td>
+                                <td><span t-field="d.status"/></td><td t-out="d.doctor_id.name or ''"/></tr>
+                        </table>
+
+                        <h6>OPD Visits (<t t-out="len(o.appointment_ids)"/>)</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Date</th><th>No</th><th>Doctor</th><th>Type</th><th>Complaint</th><th>Status</th></tr></thead>
+                            <tr t-foreach="o.appointment_ids.sorted('appointment_datetime', reverse=True)" t-as="a">
+                                <td><span t-field="a.appointment_datetime"/></td><td><span t-field="a.name"/></td><td><span t-field="a.doctor_id.name"/></td>
+                                <td><span t-field="a.visit_type"/></td><td t-out="(a.chief_complaint or '')[:60]"/><td><span t-field="a.state"/></td>
+                            </tr>
+                        </table>
+
+                        <h6>Admissions (<t t-out="len(o.admission_ids)"/>)</h6>
+                        <t t-foreach="o.admission_ids.sorted('admission_datetime', reverse=True)" t-as="adm">
+                            <table class="table table-sm table-bordered mb-1">
+                                <tr class="table-light"><th><span t-field="adm.name"/></th><td>Admitted <span t-field="adm.admission_datetime"/></td>
+                                    <td>Discharged <span t-field="adm.discharge_datetime"/></td><td><span t-field="adm.state"/></td></tr>
+                                <tr><td colspan="2">Consultant: <span t-field="adm.doctor_id.name"/></td>
+                                    <td colspan="2">Diagnosis: <span t-out="adm.final_diagnosis or adm.provisional_diagnosis or '-'"/></td></tr>
+                                <tr><td colspan="4">Beds:
+                                    <t t-foreach="adm.allocation_ids" t-as="al"><span t-field="al.bed_id.display_name"/> (<span t-field="al.days"/>d)<t t-if="not al_last"> → </t></t>
+                                    · ICU <span t-field="adm.icu_days"/>d · CCU <span t-field="adm.ccu_days"/>d</td></tr>
+                            </table>
+                        </t>
+
+                        <h6>Investigations (<t t-out="len(o.lab_test_ids)"/>)</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Date</th><th>Lab No</th><th>Test</th><th>Key Results</th><th>Status</th></tr></thead>
+                            <tr t-foreach="o.lab_test_ids.filtered(lambda t: t.state != 'cancelled').sorted('request_datetime', reverse=True)" t-as="t">
+                                <td><span t-field="t.request_datetime"/></td><td><span t-field="t.name"/></td><td><span t-field="t.product_id.name"/></td>
+                                <td>
+                                    <t t-foreach="t.result_ids.filtered(lambda r: r.value and not r.is_heading)[:4]" t-as="r">
+                                        <span t-att-class="'text-danger fw-bold' if r.flag in ('low', 'high') else ''">
+                                            <t t-out="r.name"/>: <t t-out="r.value"/> <t t-out="r.unit or ''"/></span><t t-if="not r_last">; </t>
+                                    </t>
+                                </td>
+                                <td><span t-field="t.state"/></td>
+                            </tr>
+                        </table>
+
+                        <h6>Prescriptions (<t t-out="len(o.prescription_ids)"/>)</h6>
+                        <table class="table table-sm">
+                            <tr t-foreach="o.prescription_ids.sorted('date', reverse=True)" t-as="p">
+                                <td><span t-field="p.date"/></td><td><span t-field="p.doctor_id.name"/></td><td t-out="p.diagnosis or ''"/>
+                                <td><t t-out="', '.join(p.line_ids.mapped('product_id.name'))"/></td>
+                            </tr>
+                        </table>
+
+                        <h6>Bills &amp; Payments</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Date</th><th>Bill</th><th>Type</th><th class="text-end">Gross</th><th class="text-end">Discount</th>
+                                <th class="text-end">Payable</th><th class="text-end">Paid</th><th class="text-end">Due</th><th>Status</th></tr></thead>
+                            <tr t-foreach="o.bill_ids.sorted('date', reverse=True)" t-as="b" t-att-class="'text-muted' if b.state == 'cancelled' else ''">
+                                <td><span t-field="b.date"/></td><td><span t-field="b.name"/></td><td><span t-field="b.bill_type"/></td>
+                                <td class="text-end"><span t-field="b.amount_gross"/></td><td class="text-end"><span t-field="b.amount_discount"/></td>
+                                <td class="text-end"><span t-field="b.amount_patient"/></td><td class="text-end"><span t-field="b.amount_paid"/></td>
+                                <td class="text-end"><span t-field="b.amount_due"/></td><td><span t-field="b.state"/></td>
+                            </tr>
+                        </table>
+                        <p class="small text-muted">Printed on <span t-out="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y %H:%M')"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_patient_history" model="ir.actions.report">
+        <field name="name">Patient Full History</field>
+        <field name="model">hms.patient</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_patient_history</field>
+        <field name="print_report_name">'History - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_hms_patient"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== PRESCRIPTION ===================== -->
+    <template id="report_prescription">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <div class="d-flex justify-content-between border-bottom mb-2">
+                            <div><h5 class="mb-0" t-field="o.doctor_id.name"/><div t-field="o.doctor_id.degree"/>
+                                <div t-field="o.doctor_id.designation"/></div>
+                            <div class="text-end"><strong t-field="o.name"/><br/><span t-field="o.date"/></div>
+                        </div>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <div class="row">
+                            <div class="col-4 border-end small">
+                                <p t-if="o.chief_complaint"><strong>C/C</strong><br/><span t-field="o.chief_complaint"/></p>
+                                <p t-if="o.history"><strong>O/E</strong><br/><span t-field="o.history"/></p>
+                                <p t-if="o.vitals"><strong>Vitals</strong><br/><span t-field="o.vitals"/></p>
+                                <p t-if="o.diagnosis"><strong>Diagnosis</strong><br/><span t-field="o.diagnosis"/></p>
+                                <p t-if="o.investigation_ids"><strong>Investigations</strong><br/>
+                                    <t t-foreach="o.investigation_ids" t-as="inv">• <span t-out="inv.name"/><br/></t></p>
+                            </div>
+                            <div class="col-8">
+                                <h3>℞</h3>
+                                <ol>
+                                    <li t-foreach="o.line_ids" t-as="l" class="mb-2">
+                                        <strong t-field="l.product_id.name"/> <span t-out="l.dose or ''"/> <span t-out="l.dose_unit_id.name or ''"/><br/>
+                                        <span t-out="l.frequency_id.name or ''"/> <span t-field="l.meal"/>
+                                        <t t-if="l.duration">· <span t-out="l.duration"/> days</t>
+                                        <t t-if="l.instruction">· <span t-field="l.instruction"/></t>
+                                    </li>
+                                </ol>
+                                <p t-if="o.advice"><strong>Advice</strong><br/><span t-field="o.advice"/></p>
+                                <p t-if="o.follow_up_date"><strong>Follow-up:</strong> <span t-field="o.follow_up_date"/></p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_prescription" model="ir.actions.report">
+        <field name="name">Prescription</field>
+        <field name="model">hms.prescription</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_prescription</field>
+        <field name="binding_model_id" ref="model_hms_prescription"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ===================== DOCTOR / BROKER COLLECTION ===================== -->
+    <template id="report_collection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 11px;">
+                        <h4 class="text-center"><span t-field="o.report_for"/> Collection Report (<span t-field="o.period"/>)</h4>
+                        <div class="text-center mb-2"><span t-field="o.date_from"/> to <span t-field="o.date_to"/></div>
+                        <table class="table table-sm">
+                            <thead><tr><th>Name</th><th>Period</th><th class="text-end">Patients</th><th class="text-end">Bills</th>
+                                <th class="text-end">Gross</th><th class="text-end">Discount</th><th class="text-end">Net</th>
+                                <th class="text-end">Collected</th><th class="text-end">Commission</th><th class="text-end">Paid</th>
+                                <th class="text-end">Payable</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td><span t-field="l.name"/></td><td><span t-field="l.period_label"/></td><td class="text-end"><span t-field="l.patient_count"/></td>
+                                    <td class="text-end"><span t-field="l.bill_count"/></td><td class="text-end"><span t-field="l.gross"/></td>
+                                    <td class="text-end"><span t-field="l.discount"/></td><td class="text-end"><span t-field="l.net"/></td>
+                                    <td class="text-end"><span t-field="l.collected"/></td><td class="text-end"><span t-field="l.commission"/></td>
+                                    <td class="text-end"><span t-field="l.commission_paid"/></td><td class="text-end"><span t-field="l.commission_due"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="fw-bold">
+                                <tr><td colspan="2">Total</td>
+                                    <td class="text-end" t-out="sum(o.line_ids.mapped('patient_count'))"/>
+                                    <td class="text-end" t-out="sum(o.line_ids.mapped('bill_count'))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('gross')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('discount')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('net')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('collected')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('commission')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('commission_paid')))"/>
+                                    <td class="text-end" t-out="o.currency_id.format(sum(o.line_ids.mapped('commission_due')))"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_collection" model="ir.actions.report">
+        <field name="name">Doctor / Broker Collection</field>
+        <field name="model">hms.collection.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_collection</field>
+    </record>
+
+    <!-- ===================== CASH COLLECTION ===================== -->
+    <template id="report_cash_collection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="data" t-value="o._summary()"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 11px;">
+                        <h4 class="text-center">Cash Collection Report</h4>
+                        <div class="text-center mb-2"><span t-field="o.date_from"/> to <span t-field="o.date_to"/></div>
+                        <h6>Summary by Cashier &amp; Method</h6>
+                        <table class="table table-sm table-bordered">
+                            <t t-foreach="data['by_user'].items()" t-as="u">
+                                <tr class="table-light"><th colspan="2" t-out="u[0]"/></tr>
+                                <tr t-foreach="u[1].items()" t-as="m"><td t-out="m[0]"/><td class="text-end" t-out="o.env.company.currency_id.format(m[1])"/></tr>
+                            </t>
+                            <tr class="fw-bold"><td>Grand Total</td><td class="text-end" t-out="o.env.company.currency_id.format(data['total'])"/></tr>
+                        </table>
+                        <h6>Details</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Date</th><th>Receipt</th><th>Patient</th><th>Against</th><th>Method</th><th>By</th><th class="text-end">Amount</th></tr></thead>
+                            <tr t-foreach="data['payments']" t-as="p" t-att-class="'text-danger' if p.payment_type == 'outbound' else ''">
+                                <td><span t-field="p.date"/></td><td><span t-field="p.name"/></td><td t-out="p.hms_patient_id.name or ''"/>
+                                <td t-out="p.hms_bill_id.name or p.hms_admission_id.name or ''"/><td><span t-field="p.hms_method"/></td>
+                                <td><span t-field="p.create_uid.name"/></td>
+                                <td class="text-end"><t t-if="p.payment_type == 'outbound'">-</t><span t-field="p.amount"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_cash_collection" model="ir.actions.report">
+        <field name="name">Cash Collection</field>
+        <field name="model">hms.cash.collection.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_cash_collection</field>
+    </record>
+</odoo>

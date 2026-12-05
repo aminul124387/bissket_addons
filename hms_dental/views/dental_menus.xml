@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_dental_root" name="Dental" sequence="2" web_icon="hms_dental,static/description/icon.png"
+              groups="general_hospital_v_03.group_hms_user" action="action_hms_dental_board"/>
+
+    <menuitem id="menu_dental_board" name="Treatment Board" parent="menu_dental_root" action="action_hms_dental_board" sequence="1"/>
+
+    <menuitem id="menu_dental_front" name="Reception" parent="menu_dental_root" sequence="10"/>
+    <menuitem id="menu_dental_request" name="Online Requests" parent="menu_dental_front" action="action_hms_dental_request" sequence="1"/>
+    <menuitem id="menu_dental_appointment" name="Dental Appointments" parent="menu_dental_front" action="action_hms_dental_appointment" sequence="2"/>
+    <menuitem id="menu_dental_patient" name="Patients" parent="menu_dental_front" action="general_hospital_v_03.action_hms_patient" sequence="3"/>
+
+    <menuitem id="menu_dental_clinic" name="Clinic" parent="menu_dental_root" sequence="20"/>
+    <menuitem id="menu_dental_case" name="Dental Cases" parent="menu_dental_clinic" action="action_hms_dental_case" sequence="1"/>
+    <menuitem id="menu_dental_treatment" name="Treatments" parent="menu_dental_clinic" action="action_hms_dental_treatment" sequence="2"/>
+    <menuitem id="menu_dental_prescription" name="Prescriptions" parent="menu_dental_clinic" action="general_hospital_v_03.action_hms_prescription" sequence="3"/>
+    <menuitem id="menu_dental_bills" name="Dental Bills" parent="menu_dental_clinic" action="action_hms_bill_dental" sequence="4"/>
+
+    <menuitem id="menu_dental_reports" name="Reports" parent="menu_dental_root" sequence="80"
+              groups="general_hospital_v_03.group_hms_doctor"/>
+    <menuitem id="menu_dental_report_cases" name="Case Analysis" parent="menu_dental_reports" action="action_hms_dental_case_analysis" sequence="1"/>
+    <menuitem id="menu_dental_report_treatments" name="Treatment Analysis" parent="menu_dental_reports" action="action_hms_dental_treatment_analysis" sequence="2"/>
+
+    <menuitem id="menu_dental_config" name="Configuration" parent="menu_dental_root" sequence="100"
+              groups="general_hospital_v_03.group_hms_manager"/>
+    <menuitem id="menu_dental_cfg_dentists" name="Dentists" parent="menu_dental_config" action="action_hms_dentist" sequence="1"/>
+    <menuitem id="menu_dental_cfg_procedures" name="Procedures &amp; Prices" parent="menu_dental_config" action="action_hms_dental_procedure" sequence="2"/>
+    <menuitem id="menu_dental_cfg_conditions" name="Chart Findings" parent="menu_dental_config" action="action_hms_dental_condition" sequence="3"/>
+    <menuitem id="menu_dental_cfg_teeth" name="Teeth" parent="menu_dental_config" action="action_hms_dental_tooth" sequence="4"/>
+    <menuitem id="menu_dental_cfg_allergy" name="Allergies" parent="menu_dental_config" action="action_hms_allergy" sequence="5"/>
+    <menuitem id="menu_dental_cfg_disease" name="Chronic Diseases" parent="menu_dental_config" action="general_hospital_v_03.action_hms_disease" sequence="6"/>
+    <menuitem id="menu_dental_cfg_insurance" name="Insurance Plans" parent="menu_dental_config" action="general_hospital_v_03.action_hms_insurance_plan" sequence="7"/>
+</odoo>

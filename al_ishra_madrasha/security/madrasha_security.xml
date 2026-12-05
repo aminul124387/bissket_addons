@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_madrasha" model="ir.module.category">
+        <field name="name">Madrasha</field>
+        <field name="sequence">6</field>
+    </record>
+
+    <record id="privilege_madrasha" model="res.groups.privilege">
+        <field name="name">Madrasha</field>
+        <field name="sequence">6</field>
+        <field name="category_id" ref="module_category_madrasha"/>
+    </record>
+
+    <!-- Teacher: attendance, Hifz log, marks entry; reads students and setup -->
+    <record id="group_madrasha_teacher" model="res.groups">
+        <field name="name">Teacher</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_madrasha"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Office / Accountant: admission, student records, fees and receipts -->
+    <record id="group_madrasha_accountant" model="res.groups">
+        <field name="name">Office &amp; Accounts</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_madrasha"/>
+        <field name="implied_ids" eval="[(4, ref('group_madrasha_teacher')), (4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <!-- Principal / Muhtamim: everything including setup -->
+    <record id="group_madrasha_manager" model="res.groups">
+        <field name="name">Principal / Administrator</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_madrasha"/>
+        <field name="implied_ids" eval="[(4, ref('group_madrasha_accountant'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

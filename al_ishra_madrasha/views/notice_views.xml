@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_notice_list" model="ir.ui.view">
+        <field name="name">madrasha.notice.list</field>
+        <field name="model">madrasha.notice</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="priority == 'urgent'" decoration-warning="priority == 'important'">
+                <field name="pinned" widget="boolean_favorite" nolabel="1"/>
+                <field name="date"/>
+                <field name="name"/>
+                <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'important'"/>
+                <field name="audience"/>
+                <field name="expiry_date"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_notice_kanban" model="ir.ui.view">
+        <field name="name">madrasha.notice.kanban</field>
+        <field name="model">madrasha.notice</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="pinned" widget="boolean_favorite" nolabel="1" class="ms-auto"/>
+                        </div>
+                        <field name="date" class="text-muted"/>
+                        <field name="content" class="small text-truncate"/>
+                        <footer>
+                            <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'important'"/>
+                            <field name="audience" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_madrasha_notice_form" model="ir.ui.view">
+        <field name="name">madrasha.notice.form</field>
+        <field name="model">madrasha.notice</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Unpublish" invisible="state != 'published'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Notice title"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="expiry_date"/>
+                            <field name="pinned"/>
+                        </group>
+                        <group>
+                            <field name="priority" widget="radio" options="{'horizontal': true}"/>
+                            <field name="audience"/>
+                            <field name="class_ids" widget="many2many_tags"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="content" placeholder="Write the notice..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_madrasha_notice_search" model="ir.ui.view">
+        <field name="name">madrasha.notice.search</field>
+        <field name="model">madrasha.notice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter string="Published" name="published" domain="[('state', '=', 'published')]"/>
+                <filter string="Urgent" name="urgent" domain="[('priority', '=', 'urgent')]"/>
+                <filter string="Today" name="date_today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="This Week" name="date_week" domain="[('date', '&gt;=', (context_today() + relativedelta(weeks=-1, days=1, weekday=5)).strftime('%Y-%m-%d')), ('date', '&lt;=', (context_today() + relativedelta(weekday=4)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="date_month" domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01')), ('date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Audience" name="group_audience" context="{'group_by': 'audience'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_madrasha_notice" model="ir.actions.act_window">
+        <field name="name">Notice Board</field>
+        <field name="res_model">madrasha.notice</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

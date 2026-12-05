@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_madrasha_root" name="Madrasha" web_icon="al_ishra_madrasha,static/description/icon.png"
+              sequence="6" groups="al_ishra_madrasha.group_madrasha_teacher"/>
+
+    <menuitem id="menu_madrasha_dashboard" name="Dashboard" parent="menu_madrasha_root"
+              action="action_madrasha_dashboard" sequence="1"/>
+
+    <menuitem id="menu_madrasha_students" name="Students" parent="menu_madrasha_root" sequence="10"/>
+    <menuitem id="menu_madrasha_admission" name="Admissions" parent="menu_madrasha_students"
+              action="action_madrasha_admission" sequence="1"/>
+    <menuitem id="menu_madrasha_student" name="Students" parent="menu_madrasha_students"
+              action="action_madrasha_student" sequence="2"/>
+    <menuitem id="menu_madrasha_hifz" name="Hifz Progress" parent="menu_madrasha_students"
+              action="action_madrasha_hifz_log" sequence="3"/>
+    <menuitem id="menu_madrasha_alumni" name="Alumni &amp; Former" parent="menu_madrasha_students"
+              action="action_madrasha_student_alumni" sequence="4"/>
+
+    <menuitem id="menu_madrasha_teachers" name="Teachers" parent="menu_madrasha_root"
+              action="action_madrasha_teacher" sequence="20"/>
+
+    <menuitem id="menu_madrasha_attendance" name="Attendance" parent="menu_madrasha_root" sequence="30"/>
+    <menuitem id="menu_madrasha_attendance_sheet" name="Class Attendance" parent="menu_madrasha_attendance"
+              action="action_madrasha_attendance_sheet" sequence="1"/>
+    <menuitem id="menu_madrasha_teacher_attendance" name="Teacher Attendance" parent="menu_madrasha_attendance"
+              action="action_madrasha_teacher_attendance" sequence="2"/>
+    <menuitem id="menu_madrasha_attendance_report" name="Student Attendance Report" parent="menu_madrasha_attendance"
+              action="action_madrasha_attendance_line" sequence="10"/>
+    <menuitem id="menu_madrasha_teacher_attendance_report" name="Teacher Attendance Report" parent="menu_madrasha_attendance"
+              action="action_madrasha_teacher_attendance_line" sequence="11"/>
+
+    <menuitem id="menu_madrasha_exams" name="Exams" parent="menu_madrasha_root" sequence="40"/>
+    <menuitem id="menu_madrasha_exam" name="Exams &amp; Timetable" parent="menu_madrasha_exams"
+              action="action_madrasha_exam" sequence="1"/>
+    <menuitem id="menu_madrasha_exam_result" name="Results" parent="menu_madrasha_exams"
+              action="action_madrasha_exam_result" sequence="2"/>
+
+    <menuitem id="menu_madrasha_fees" name="Fees" parent="menu_madrasha_root" sequence="50"
+              groups="al_ishra_madrasha.group_madrasha_accountant"/>
+    <menuitem id="menu_madrasha_fee_generate" name="Generate Fees" parent="menu_madrasha_fees"
+              action="action_madrasha_fee_generate" sequence="1"/>
+    <menuitem id="menu_madrasha_fee_invoice" name="Fee Invoices &amp; Receipts" parent="menu_madrasha_fees"
+              action="action_madrasha_fee_invoice" sequence="2"/>
+    <menuitem id="menu_madrasha_fee_due" name="Fee Due List" parent="menu_madrasha_fees"
+              action="action_madrasha_fee_due" sequence="3"/>
+    <menuitem id="menu_madrasha_fee_type" name="Fee Types &amp; Structure" parent="menu_madrasha_fees"
+              action="action_madrasha_fee_type" sequence="10"/>
+
+    <menuitem id="menu_madrasha_notice" name="Notice Board" parent="menu_madrasha_root"
+              action="action_madrasha_notice" sequence="60"/>
+
+    <menuitem id="menu_madrasha_config" name="Configuration" parent="menu_madrasha_root" sequence="90"
+              groups="al_ishra_madrasha.group_madrasha_manager"/>
+    <menuitem id="menu_madrasha_settings" name="Settings" parent="menu_madrasha_config"
+              action="action_madrasha_settings" sequence="1"/>
+    <menuitem id="menu_madrasha_academic_year" name="Academic Years" parent="menu_madrasha_config"
+              action="action_madrasha_academic_year" sequence="5"/>
+    <menuitem id="menu_madrasha_student_type" name="Student Types" parent="menu_madrasha_config"
+              action="action_madrasha_student_type" sequence="10"/>
+    <menuitem id="menu_madrasha_class" name="Classes &amp; Sections" parent="menu_madrasha_config"
+              action="action_madrasha_class" sequence="20"/>
+    <menuitem id="menu_madrasha_subject" name="Subjects (Kitab)" parent="menu_madrasha_config"
+              action="action_madrasha_subject" sequence="30"/>
+    <menuitem id="menu_madrasha_grade" name="Grade Scale" parent="menu_madrasha_config"
+              action="action_madrasha_grade" sequence="40"/>
+    <menuitem id="menu_madrasha_holiday" name="Holidays &amp; Observances" parent="menu_madrasha_config"
+              action="action_madrasha_holiday" sequence="50"/>
+</odoo>

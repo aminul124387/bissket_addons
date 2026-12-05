@@ -1,0 +1,1551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample data: loaded only on databases created with demo data. -->
+
+    <!-- Departments (base data already has Medicine, Surgery, Gynae, Paediatrics, Cardiology, Pathology, Radiology, Emergency, ICU/CCU, Pharmacy) -->
+    <record id="demo_dept_ortho" model="hms.department">
+        <field name="name">Orthopaedics</field>
+        <field name="code">ORT</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_ent" model="hms.department">
+        <field name="name">ENT</field>
+        <field name="code">ENT</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_neuro" model="hms.department">
+        <field name="name">Neurology</field>
+        <field name="code">NEU</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_nephro" model="hms.department">
+        <field name="name">Nephrology</field>
+        <field name="code">NEP</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_eye" model="hms.department">
+        <field name="name">Ophthalmology</field>
+        <field name="code">EYE</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_dental" model="hms.department">
+        <field name="name">Dental</field>
+        <field name="code">DEN</field>
+        <field name="department_type">clinical</field>
+    </record>
+    <record id="demo_dept_derma" model="hms.department">
+        <field name="name">Dermatology</field>
+        <field name="code">DER</field>
+        <field name="department_type">clinical</field>
+    </record>
+
+    <!-- Bed / cabin rent items -->
+    <record id="demo_rent_general" model="product.product">
+        <field name="name">Ward Bed Rent</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">admission</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+    <record id="demo_rent_cabin" model="product.product">
+        <field name="name">Cabin Rent</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">cabin</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+    <record id="demo_rent_icu" model="product.product">
+        <field name="name">ICU Bed Charge</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">icu</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+    <record id="demo_rent_ccu" model="product.product">
+        <field name="name">CCU Bed Charge</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">ccu</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+    <record id="demo_rent_hdu" model="product.product">
+        <field name="name">HDU Bed Charge</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">icu</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+    <record id="demo_rent_nicu" model="product.product">
+        <field name="name">NICU Charge</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">icu</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+    </record>
+
+    <!-- Wards, cabins, ICU, CCU, HDU, NICU and their beds -->
+    <record id="demo_ward_gw_male" model="hms.ward">
+        <field name="name">General Ward (Male)</field>
+        <field name="code">GWM</field>
+        <field name="ward_type">general</field>
+        <field name="floor">2nd Floor</field>
+        <field name="gender">male</field>
+        <field name="sequence">10</field>
+        <field name="department_id" ref="dept_medicine"/>
+    </record>
+    <record id="demo_bed_gw_male_1" model="hms.bed">
+        <field name="name">M-01</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_2" model="hms.bed">
+        <field name="name">M-02</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_3" model="hms.bed">
+        <field name="name">M-03</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_4" model="hms.bed">
+        <field name="name">M-04</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_5" model="hms.bed">
+        <field name="name">M-05</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_6" model="hms.bed">
+        <field name="name">M-06</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_7" model="hms.bed">
+        <field name="name">M-07</field>
+        <field name="sequence">7</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_8" model="hms.bed">
+        <field name="name">M-08</field>
+        <field name="sequence">8</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_9" model="hms.bed">
+        <field name="name">M-09</field>
+        <field name="sequence">9</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_male_10" model="hms.bed">
+        <field name="name">M-10</field>
+        <field name="sequence">10</field>
+        <field name="ward_id" ref="demo_ward_gw_male"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_gw_female" model="hms.ward">
+        <field name="name">General Ward (Female)</field>
+        <field name="code">GWF</field>
+        <field name="ward_type">general</field>
+        <field name="floor">2nd Floor</field>
+        <field name="gender">female</field>
+        <field name="sequence">20</field>
+        <field name="department_id" ref="dept_gynae"/>
+    </record>
+    <record id="demo_bed_gw_female_1" model="hms.bed">
+        <field name="name">F-01</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_2" model="hms.bed">
+        <field name="name">F-02</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_3" model="hms.bed">
+        <field name="name">F-03</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_4" model="hms.bed">
+        <field name="name">F-04</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_5" model="hms.bed">
+        <field name="name">F-05</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_6" model="hms.bed">
+        <field name="name">F-06</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_7" model="hms.bed">
+        <field name="name">F-07</field>
+        <field name="sequence">7</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_8" model="hms.bed">
+        <field name="name">F-08</field>
+        <field name="sequence">8</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_9" model="hms.bed">
+        <field name="name">F-09</field>
+        <field name="sequence">9</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_female_10" model="hms.bed">
+        <field name="name">F-10</field>
+        <field name="sequence">10</field>
+        <field name="ward_id" ref="demo_ward_gw_female"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">800</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_gw_child" model="hms.ward">
+        <field name="name">Paediatric Ward</field>
+        <field name="code">PW</field>
+        <field name="ward_type">general</field>
+        <field name="floor">2nd Floor</field>
+        <field name="gender">child</field>
+        <field name="sequence">30</field>
+        <field name="department_id" ref="dept_paediatrics"/>
+    </record>
+    <record id="demo_bed_gw_child_1" model="hms.bed">
+        <field name="name">P-01</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_child_2" model="hms.bed">
+        <field name="name">P-02</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_child_3" model="hms.bed">
+        <field name="name">P-03</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_child_4" model="hms.bed">
+        <field name="name">P-04</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_child_5" model="hms.bed">
+        <field name="name">P-05</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_gw_child_6" model="hms.bed">
+        <field name="name">P-06</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_gw_child"/>
+        <field name="product_id" ref="demo_rent_general"/>
+        <field name="daily_rate">700</field>
+        <field name="bed_type">normal</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_cabin_nonac" model="hms.ward">
+        <field name="name">Cabin (Non-AC)</field>
+        <field name="code">CNA</field>
+        <field name="ward_type">cabin</field>
+        <field name="floor">3rd Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="demo_bed_cabin_nonac_1" model="hms.bed">
+        <field name="name">Cabin 301</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_nonac_2" model="hms.bed">
+        <field name="name">Cabin 302</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_nonac_3" model="hms.bed">
+        <field name="name">Cabin 303</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_nonac_4" model="hms.bed">
+        <field name="name">Cabin 304</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_nonac_5" model="hms.bed">
+        <field name="name">Cabin 305</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_nonac_6" model="hms.bed">
+        <field name="name">Cabin 306</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_cabin_nonac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">2500</field>
+        <field name="bed_type">gatch</field>
+        <field name="is_ac" eval="False"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_ward_cabin_ac" model="hms.ward">
+        <field name="name">Cabin (AC)</field>
+        <field name="code">CAC</field>
+        <field name="ward_type">cabin</field>
+        <field name="floor">4th Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="demo_bed_cabin_ac_1" model="hms.bed">
+        <field name="name">Cabin 401</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_ac_2" model="hms.bed">
+        <field name="name">Cabin 402</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_ac_3" model="hms.bed">
+        <field name="name">Cabin 403</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_ac_4" model="hms.bed">
+        <field name="name">Cabin 404</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_ac_5" model="hms.bed">
+        <field name="name">Cabin 405</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_ac_6" model="hms.bed">
+        <field name="name">Cabin 406</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_cabin_ac"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">3500</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_ward_cabin_vip" model="hms.ward">
+        <field name="name">VIP Suite</field>
+        <field name="code">VIP</field>
+        <field name="ward_type">cabin</field>
+        <field name="floor">5th Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="demo_bed_cabin_vip_1" model="hms.bed">
+        <field name="name">VIP-1</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_cabin_vip"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_bed_cabin_vip_2" model="hms.bed">
+        <field name="name">VIP-2</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_cabin_vip"/>
+        <field name="product_id" ref="demo_rent_cabin"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="True"/>
+    </record>
+    <record id="demo_ward_icu" model="hms.ward">
+        <field name="name">Intensive Care Unit</field>
+        <field name="code">ICU</field>
+        <field name="ward_type">icu</field>
+        <field name="floor">1st Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">70</field>
+        <field name="department_id" ref="dept_icu"/>
+    </record>
+    <record id="demo_bed_icu_1" model="hms.bed">
+        <field name="name">ICU-1</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_icu_2" model="hms.bed">
+        <field name="name">ICU-2</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_icu_3" model="hms.bed">
+        <field name="name">ICU-3</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_icu_4" model="hms.bed">
+        <field name="name">ICU-4</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_icu_5" model="hms.bed">
+        <field name="name">ICU-5</field>
+        <field name="sequence">5</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_icu_6" model="hms.bed">
+        <field name="name">ICU-6</field>
+        <field name="sequence">6</field>
+        <field name="ward_id" ref="demo_ward_icu"/>
+        <field name="product_id" ref="demo_rent_icu"/>
+        <field name="daily_rate">12000</field>
+        <field name="bed_type">ventilator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_ccu" model="hms.ward">
+        <field name="name">Coronary Care Unit</field>
+        <field name="code">CCU</field>
+        <field name="ward_type">ccu</field>
+        <field name="floor">1st Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">80</field>
+        <field name="department_id" ref="dept_cardiology"/>
+    </record>
+    <record id="demo_bed_ccu_1" model="hms.bed">
+        <field name="name">CCU-1</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_ccu"/>
+        <field name="product_id" ref="demo_rent_ccu"/>
+        <field name="daily_rate">9000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_ccu_2" model="hms.bed">
+        <field name="name">CCU-2</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_ccu"/>
+        <field name="product_id" ref="demo_rent_ccu"/>
+        <field name="daily_rate">9000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_ccu_3" model="hms.bed">
+        <field name="name">CCU-3</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_ccu"/>
+        <field name="product_id" ref="demo_rent_ccu"/>
+        <field name="daily_rate">9000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_ccu_4" model="hms.bed">
+        <field name="name">CCU-4</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_ccu"/>
+        <field name="product_id" ref="demo_rent_ccu"/>
+        <field name="daily_rate">9000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_hdu" model="hms.ward">
+        <field name="name">High Dependency Unit</field>
+        <field name="code">HDU</field>
+        <field name="ward_type">hdu</field>
+        <field name="floor">1st Floor</field>
+        <field name="gender">any</field>
+        <field name="sequence">90</field>
+        <field name="department_id" ref="dept_icu"/>
+    </record>
+    <record id="demo_bed_hdu_1" model="hms.bed">
+        <field name="name">HDU-1</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_hdu"/>
+        <field name="product_id" ref="demo_rent_hdu"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_hdu_2" model="hms.bed">
+        <field name="name">HDU-2</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_hdu"/>
+        <field name="product_id" ref="demo_rent_hdu"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_hdu_3" model="hms.bed">
+        <field name="name">HDU-3</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_hdu"/>
+        <field name="product_id" ref="demo_rent_hdu"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_hdu_4" model="hms.bed">
+        <field name="name">HDU-4</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_hdu"/>
+        <field name="product_id" ref="demo_rent_hdu"/>
+        <field name="daily_rate">6000</field>
+        <field name="bed_type">electric</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_ward_nicu" model="hms.ward">
+        <field name="name">Neonatal ICU</field>
+        <field name="code">NICU</field>
+        <field name="ward_type">nicu</field>
+        <field name="floor">1st Floor</field>
+        <field name="gender">child</field>
+        <field name="sequence">100</field>
+        <field name="department_id" ref="dept_paediatrics"/>
+    </record>
+    <record id="demo_bed_nicu_1" model="hms.bed">
+        <field name="name">NICU-1</field>
+        <field name="sequence">1</field>
+        <field name="ward_id" ref="demo_ward_nicu"/>
+        <field name="product_id" ref="demo_rent_nicu"/>
+        <field name="daily_rate">5000</field>
+        <field name="bed_type">incubator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_nicu_2" model="hms.bed">
+        <field name="name">NICU-2</field>
+        <field name="sequence">2</field>
+        <field name="ward_id" ref="demo_ward_nicu"/>
+        <field name="product_id" ref="demo_rent_nicu"/>
+        <field name="daily_rate">5000</field>
+        <field name="bed_type">incubator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_nicu_3" model="hms.bed">
+        <field name="name">NICU-3</field>
+        <field name="sequence">3</field>
+        <field name="ward_id" ref="demo_ward_nicu"/>
+        <field name="product_id" ref="demo_rent_nicu"/>
+        <field name="daily_rate">5000</field>
+        <field name="bed_type">incubator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+    <record id="demo_bed_nicu_4" model="hms.bed">
+        <field name="name">NICU-4</field>
+        <field name="sequence">4</field>
+        <field name="ward_id" ref="demo_ward_nicu"/>
+        <field name="product_id" ref="demo_rent_nicu"/>
+        <field name="daily_rate">5000</field>
+        <field name="bed_type">incubator</field>
+        <field name="is_ac" eval="True"/>
+        <field name="has_attached_bath" eval="False"/>
+    </record>
+
+    <!-- Doctors (fictional names) with weekly chamber schedule -->
+    <record id="demo_doctor_rahman" model="hms.doctor">
+        <field name="name">Dr. Mahbubur Rahman</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="dept_medicine"/>
+        <field name="designation">Professor, Medicine</field>
+        <field name="degree">MBBS, FCPS (Medicine), MD</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-30731</field>
+        <field name="mobile">01711000001</field>
+        <field name="consultation_fee">1000</field>
+        <field name="followup_fee">600</field>
+        <field name="report_fee">300</field>
+        <field name="visit_fee">1500</field>
+        <field name="room_no">201</field>
+    </record>
+    <record id="demo_sched_rahman_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">201</field>
+    </record>
+    <record id="demo_sched_rahman_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">201</field>
+    </record>
+    <record id="demo_sched_rahman_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">201</field>
+    </record>
+    <record id="demo_sched_rahman_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_rahman"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">201</field>
+    </record>
+    <record id="demo_doctor_akter" model="hms.doctor">
+        <field name="name">Dr. Nasrin Akter</field>
+        <field name="gender">female</field>
+        <field name="department_id" ref="dept_gynae"/>
+        <field name="designation">Associate Professor, Gynae &amp; Obs</field>
+        <field name="degree">MBBS, FCPS (Gynae), MS</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-31462</field>
+        <field name="mobile">01711000002</field>
+        <field name="consultation_fee">1000</field>
+        <field name="followup_fee">600</field>
+        <field name="report_fee">300</field>
+        <field name="visit_fee">1500</field>
+        <field name="room_no">205</field>
+    </record>
+    <record id="demo_sched_akter_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_akter"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">205</field>
+    </record>
+    <record id="demo_sched_akter_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_akter"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">205</field>
+    </record>
+    <record id="demo_sched_akter_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_akter"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">205</field>
+    </record>
+    <record id="demo_sched_akter_6" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_akter"/>
+        <field name="weekday">6</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">205</field>
+    </record>
+    <record id="demo_doctor_hossain" model="hms.doctor">
+        <field name="name">Dr. Kamal Hossain</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="dept_surgery"/>
+        <field name="designation">Consultant Surgeon</field>
+        <field name="degree">MBBS, FCPS (Surgery)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-32193</field>
+        <field name="mobile">01711000003</field>
+        <field name="consultation_fee">1000</field>
+        <field name="followup_fee">500</field>
+        <field name="report_fee">300</field>
+        <field name="visit_fee">2000</field>
+        <field name="room_no">210</field>
+    </record>
+    <record id="demo_sched_hossain_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_hossain"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">18</field>
+        <field name="hour_to">22</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">210</field>
+    </record>
+    <record id="demo_sched_hossain_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_hossain"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">18</field>
+        <field name="hour_to">22</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">210</field>
+    </record>
+    <record id="demo_sched_hossain_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_hossain"/>
+        <field name="weekday">5</field>
+        <field name="hour_from">18</field>
+        <field name="hour_to">22</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">210</field>
+    </record>
+    <record id="demo_doctor_chowdhury" model="hms.doctor">
+        <field name="name">Dr. Farhana Chowdhury</field>
+        <field name="gender">female</field>
+        <field name="department_id" ref="dept_paediatrics"/>
+        <field name="designation">Child Specialist</field>
+        <field name="degree">MBBS, DCH, FCPS (Paed)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-32924</field>
+        <field name="mobile">01711000004</field>
+        <field name="consultation_fee">800</field>
+        <field name="followup_fee">500</field>
+        <field name="report_fee">200</field>
+        <field name="visit_fee">1200</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_sched_chowdhury_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_sched_chowdhury_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_sched_chowdhury_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_sched_chowdhury_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_sched_chowdhury_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_chowdhury"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">16</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">203</field>
+    </record>
+    <record id="demo_doctor_islam" model="hms.doctor">
+        <field name="name">Dr. Tariqul Islam</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="dept_cardiology"/>
+        <field name="designation">Senior Consultant, Cardiology</field>
+        <field name="degree">MBBS, MD (Cardiology), FACC</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-33655</field>
+        <field name="mobile">01711000005</field>
+        <field name="consultation_fee">1500</field>
+        <field name="followup_fee">800</field>
+        <field name="report_fee">500</field>
+        <field name="visit_fee">2500</field>
+        <field name="room_no">301</field>
+    </record>
+    <record id="demo_sched_islam_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_islam"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">301</field>
+    </record>
+    <record id="demo_sched_islam_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_islam"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">301</field>
+    </record>
+    <record id="demo_sched_islam_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_islam"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">301</field>
+    </record>
+    <record id="demo_doctor_karim" model="hms.doctor">
+        <field name="name">Dr. Rezaul Karim</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="demo_dept_ortho"/>
+        <field name="designation">Orthopaedic Surgeon</field>
+        <field name="degree">MBBS, MS (Ortho)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-34386</field>
+        <field name="mobile">01711000006</field>
+        <field name="consultation_fee">1000</field>
+        <field name="followup_fee">600</field>
+        <field name="report_fee">300</field>
+        <field name="visit_fee">1500</field>
+        <field name="room_no">212</field>
+    </record>
+    <record id="demo_sched_karim_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_karim"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">212</field>
+    </record>
+    <record id="demo_sched_karim_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_karim"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">212</field>
+    </record>
+    <record id="demo_sched_karim_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_karim"/>
+        <field name="weekday">5</field>
+        <field name="hour_from">17</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">212</field>
+    </record>
+    <record id="demo_doctor_sultana" model="hms.doctor">
+        <field name="name">Dr. Shirin Sultana</field>
+        <field name="gender">female</field>
+        <field name="department_id" ref="demo_dept_ent"/>
+        <field name="designation">ENT Specialist</field>
+        <field name="degree">MBBS, DLO, FCPS (ENT)</field>
+        <field name="doctor_type">part_time</field>
+        <field name="bmdc_no">A-35117</field>
+        <field name="mobile">01711000007</field>
+        <field name="consultation_fee">800</field>
+        <field name="followup_fee">500</field>
+        <field name="report_fee">200</field>
+        <field name="visit_fee">1200</field>
+        <field name="room_no">208</field>
+    </record>
+    <record id="demo_sched_sultana_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_sultana"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">15</field>
+        <field name="hour_to">18</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">208</field>
+    </record>
+    <record id="demo_sched_sultana_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_sultana"/>
+        <field name="weekday">5</field>
+        <field name="hour_from">15</field>
+        <field name="hour_to">18</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">208</field>
+    </record>
+    <record id="demo_doctor_ahmed" model="hms.doctor">
+        <field name="name">Dr. Jahid Ahmed</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="demo_dept_neuro"/>
+        <field name="designation">Neurologist</field>
+        <field name="degree">MBBS, MD (Neurology)</field>
+        <field name="doctor_type">consultant</field>
+        <field name="bmdc_no">A-35848</field>
+        <field name="mobile">01711000008</field>
+        <field name="consultation_fee">1200</field>
+        <field name="followup_fee">700</field>
+        <field name="report_fee">400</field>
+        <field name="visit_fee">2000</field>
+        <field name="room_no">302</field>
+    </record>
+    <record id="demo_sched_ahmed_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_ahmed"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">18</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">302</field>
+    </record>
+    <record id="demo_sched_ahmed_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_ahmed"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">18</field>
+        <field name="hour_to">21</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">302</field>
+    </record>
+    <record id="demo_doctor_begum" model="hms.doctor">
+        <field name="name">Dr. Rokeya Begum</field>
+        <field name="gender">female</field>
+        <field name="department_id" ref="dept_pathology"/>
+        <field name="designation">Consultant Pathologist</field>
+        <field name="degree">MBBS, M.Phil (Pathology)</field>
+        <field name="doctor_type">inhouse</field>
+        <field name="bmdc_no">A-36579</field>
+        <field name="mobile">01711000009</field>
+        <field name="consultation_fee">0</field>
+        <field name="followup_fee">0</field>
+        <field name="report_fee">0</field>
+        <field name="visit_fee">0</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_sched_begum_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_begum"/>
+        <field name="weekday">5</field>
+        <field name="hour_from">9</field>
+        <field name="hour_to">17</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">Lab</field>
+    </record>
+    <record id="demo_doctor_alam" model="hms.doctor">
+        <field name="name">Dr. Shafiqul Alam</field>
+        <field name="gender">male</field>
+        <field name="department_id" ref="dept_emergency"/>
+        <field name="designation">Emergency Medical Officer</field>
+        <field name="degree">MBBS</field>
+        <field name="doctor_type">inhouse</field>
+        <field name="bmdc_no">A-37310</field>
+        <field name="mobile">01711000010</field>
+        <field name="consultation_fee">500</field>
+        <field name="followup_fee">300</field>
+        <field name="report_fee">200</field>
+        <field name="visit_fee">800</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_0" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">0</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_1" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">1</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_2" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">2</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_3" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">3</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_4" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">4</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_5" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">5</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+    <record id="demo_sched_alam_6" model="hms.doctor.schedule">
+        <field name="doctor_id" ref="demo_doctor_alam"/>
+        <field name="weekday">6</field>
+        <field name="hour_from">8</field>
+        <field name="hour_to">20</field>
+        <field name="max_patients">30</field>
+        <field name="room_no">ER</field>
+    </record>
+
+    <!-- Investigations: pathology with parameters and normal ranges, imaging / ECG with report template -->
+    <record id="demo_test_cbc" model="product.product">
+        <field name="name">CBC (Complete Blood Count)</field>
+        <field name="default_code">HAE-001</field>
+        <field name="hms_code">HAE-001</field>
+        <field name="type">service</field>
+        <field name="list_price">400</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_edta"/>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Haemoglobin', 'unit': 'g/dL', 'low': 13, 'high': 17, 'normal_range': 'M 13-17, F 12-15', 'is_heading': False, 'low_female': 12, 'high_female': 15}), (0, 0, {'name': 'Total WBC Count', 'unit': '/cmm', 'low': 4000, 'high': 11000, 'normal_range': '4,000-11,000', 'is_heading': False}), (0, 0, {'name': 'Differential Count', 'unit': '', 'low': 0, 'high': 0, 'normal_range': '', 'is_heading': True}), (0, 0, {'name': 'Neutrophils', 'unit': '%', 'low': 40, 'high': 75, 'normal_range': '40-75', 'is_heading': False}), (0, 0, {'name': 'Lymphocytes', 'unit': '%', 'low': 20, 'high': 45, 'normal_range': '20-45', 'is_heading': False}), (0, 0, {'name': 'Monocytes', 'unit': '%', 'low': 2, 'high': 10, 'normal_range': '2-10', 'is_heading': False}), (0, 0, {'name': 'Eosinophils', 'unit': '%', 'low': 1, 'high': 6, 'normal_range': '1-6', 'is_heading': False}), (0, 0, {'name': 'Platelet Count', 'unit': '/cmm', 'low': 150000, 'high': 450000, 'normal_range': '1,50,000-4,50,000', 'is_heading': False}), (0, 0, {'name': 'ESR (Westergren)', 'unit': 'mm/1st hr', 'low': 0, 'high': 20, 'normal_range': '0-20', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_rbs" model="product.product">
+        <field name="name">Random Blood Sugar (RBS)</field>
+        <field name="default_code">BIO-001</field>
+        <field name="hms_code">BIO-001</field>
+        <field name="type">service</field>
+        <field name="list_price">150</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_fluoride"/>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Glucose (Random)', 'unit': 'mmol/L', 'low': 3.9, 'high': 7.8, 'normal_range': '3.9-7.8', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_fbs" model="product.product">
+        <field name="name">Fasting Blood Sugar (FBS)</field>
+        <field name="default_code">BIO-002</field>
+        <field name="hms_code">BIO-002</field>
+        <field name="type">service</field>
+        <field name="list_price">150</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_fluoride"/>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Glucose (Fasting)', 'unit': 'mmol/L', 'low': 3.9, 'high': 6.1, 'normal_range': '3.9-6.1', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_hba1c" model="product.product">
+        <field name="name">HbA1c</field>
+        <field name="default_code">BIO-003</field>
+        <field name="hms_code">BIO-003</field>
+        <field name="type">service</field>
+        <field name="list_price">900</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_edta"/>
+        <field name="report_delay_hours">24</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'HbA1c', 'unit': '%', 'low': 4, 'high': 5.7, 'normal_range': 'Normal &lt; 5.7, Diabetic &gt;= 6.5', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_lipid" model="product.product">
+        <field name="name">Lipid Profile (Fasting)</field>
+        <field name="default_code">BIO-004</field>
+        <field name="hms_code">BIO-004</field>
+        <field name="type">service</field>
+        <field name="list_price">1000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">12</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Total Cholesterol', 'unit': 'mg/dL', 'low': 0, 'high': 200, 'normal_range': '&lt; 200', 'is_heading': False}), (0, 0, {'name': 'Triglycerides', 'unit': 'mg/dL', 'low': 0, 'high': 150, 'normal_range': '&lt; 150', 'is_heading': False}), (0, 0, {'name': 'HDL Cholesterol', 'unit': 'mg/dL', 'low': 40, 'high': 60, 'normal_range': '&gt; 40', 'is_heading': False}), (0, 0, {'name': 'LDL Cholesterol', 'unit': 'mg/dL', 'low': 0, 'high': 100, 'normal_range': '&lt; 100', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_creatinine" model="product.product">
+        <field name="name">Serum Creatinine</field>
+        <field name="default_code">BIO-005</field>
+        <field name="hms_code">BIO-005</field>
+        <field name="type">service</field>
+        <field name="list_price">300</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Creatinine', 'unit': 'mg/dL', 'low': 0.7, 'high': 1.3, 'normal_range': 'M 0.7-1.3, F 0.6-1.1', 'is_heading': False, 'low_female': 0.6, 'high_female': 1.1})]"/>
+    </record>
+    <record id="demo_test_sgpt" model="product.product">
+        <field name="name">SGPT (ALT)</field>
+        <field name="default_code">BIO-006</field>
+        <field name="hms_code">BIO-006</field>
+        <field name="type">service</field>
+        <field name="list_price">300</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'ALT', 'unit': 'U/L', 'low': 0, 'high': 41, 'normal_range': '&lt; 41', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_electrolytes" model="product.product">
+        <field name="name">Serum Electrolytes</field>
+        <field name="default_code">BIO-007</field>
+        <field name="hms_code">BIO-007</field>
+        <field name="type">service</field>
+        <field name="list_price">800</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Sodium', 'unit': 'mmol/L', 'low': 135, 'high': 145, 'normal_range': '135-145', 'is_heading': False}), (0, 0, {'name': 'Potassium', 'unit': 'mmol/L', 'low': 3.5, 'high': 5.1, 'normal_range': '3.5-5.1', 'is_heading': False}), (0, 0, {'name': 'Chloride', 'unit': 'mmol/L', 'low': 98, 'high': 107, 'normal_range': '98-107', 'is_heading': False}), (0, 0, {'name': 'Bicarbonate', 'unit': 'mmol/L', 'low': 22, 'high': 29, 'normal_range': '22-29', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_troponin" model="product.product">
+        <field name="name">Troponin I</field>
+        <field name="default_code">BIO-008</field>
+        <field name="hms_code">BIO-008</field>
+        <field name="type">service</field>
+        <field name="list_price">1200</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Troponin I', 'unit': 'ng/mL', 'low': 0, 'high': 0.04, 'normal_range': '&lt; 0.04', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_tsh" model="product.product">
+        <field name="name">TSH</field>
+        <field name="default_code">HOR-001</field>
+        <field name="hms_code">HOR-001</field>
+        <field name="type">service</field>
+        <field name="list_price">800</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">24</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'TSH', 'unit': 'µIU/mL', 'low': 0.4, 'high': 4.0, 'normal_range': '0.4-4.0', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_hbsag" model="product.product">
+        <field name="name">HBsAg (Screening)</field>
+        <field name="default_code">SER-001</field>
+        <field name="hms_code">SER-001</field>
+        <field name="type">service</field>
+        <field name="list_price">400</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_blood_plain"/>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'HBsAg', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Non-reactive', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_urine_re" model="product.product">
+        <field name="name">Urine R/E</field>
+        <field name="default_code">URI-001</field>
+        <field name="hms_code">URI-001</field>
+        <field name="type">service</field>
+        <field name="list_price">200</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_urine"/>
+        <field name="report_delay_hours">4</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Physical', 'unit': '', 'low': 0, 'high': 0, 'normal_range': '', 'is_heading': True}), (0, 0, {'name': 'Colour', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Straw', 'is_heading': False}), (0, 0, {'name': 'Appearance', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Clear', 'is_heading': False}), (0, 0, {'name': 'Chemical', 'unit': '', 'low': 0, 'high': 0, 'normal_range': '', 'is_heading': True}), (0, 0, {'name': 'Albumin', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Nil', 'is_heading': False}), (0, 0, {'name': 'Sugar', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Nil', 'is_heading': False}), (0, 0, {'name': 'Microscopic', 'unit': '', 'low': 0, 'high': 0, 'normal_range': '', 'is_heading': True}), (0, 0, {'name': 'Pus Cells', 'unit': '/HPF', 'low': 0, 'high': 5, 'normal_range': '0-5', 'is_heading': False}), (0, 0, {'name': 'RBC', 'unit': '/HPF', 'low': 0, 'high': 2, 'normal_range': '0-2', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_stool_re" model="product.product">
+        <field name="name">Stool R/E</field>
+        <field name="default_code">STO-001</field>
+        <field name="hms_code">STO-001</field>
+        <field name="type">service</field>
+        <field name="list_price">200</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_pathology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">parameters</field>
+        <field name="sample_required">True</field>
+        <field name="sample_type_id" ref="sample_stool"/>
+        <field name="report_delay_hours">4</field>
+        <field name="lab_parameter_ids" eval="[(0, 0, {'name': 'Consistency', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Formed', 'is_heading': False}), (0, 0, {'name': 'Ova / Parasite', 'unit': '', 'low': 0, 'high': 0, 'normal_range': 'Not found', 'is_heading': False})]"/>
+    </record>
+    <record id="demo_test_xray_chest" model="product.product">
+        <field name="name">X-Ray Chest P/A View</field>
+        <field name="default_code">RAD-001</field>
+        <field name="hms_code">RAD-001</field>
+        <field name="type">service</field>
+        <field name="list_price">500</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_radiology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">text</field>
+        <field name="sample_required">False</field>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_report_template">&lt;p&gt;&lt;b&gt;Findings:&lt;/b&gt; Lung fields are clear. Cardiac shadow is normal in size. Both domes of diaphragm and CP angles are normal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Impression:&lt;/b&gt; Normal study.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_test_usg_abdomen" model="product.product">
+        <field name="name">USG of Whole Abdomen</field>
+        <field name="default_code">RAD-002</field>
+        <field name="hms_code">RAD-002</field>
+        <field name="type">service</field>
+        <field name="list_price">1500</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_radiology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">text</field>
+        <field name="sample_required">False</field>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_report_template">&lt;p&gt;&lt;b&gt;Findings:&lt;/b&gt; Liver: normal in size and echotexture. Gall bladder: normal. Kidneys: normal in size, no calculus. Urinary bladder: normal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Impression:&lt;/b&gt; Normal study.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_test_ct_brain" model="product.product">
+        <field name="name">CT Scan of Brain (Plain)</field>
+        <field name="default_code">RAD-003</field>
+        <field name="hms_code">RAD-003</field>
+        <field name="type">service</field>
+        <field name="list_price">4000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_radiology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">text</field>
+        <field name="sample_required">False</field>
+        <field name="report_delay_hours">6</field>
+        <field name="lab_report_template">&lt;p&gt;&lt;b&gt;Findings:&lt;/b&gt; No intracranial haemorrhage, infarct or space occupying lesion. Ventricles and sulci are normal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Impression:&lt;/b&gt; Normal study.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_test_ecg" model="product.product">
+        <field name="name">ECG (12 Lead)</field>
+        <field name="default_code">CAR-001</field>
+        <field name="hms_code">CAR-001</field>
+        <field name="type">service</field>
+        <field name="list_price">300</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_cardiology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">text</field>
+        <field name="sample_required">False</field>
+        <field name="report_delay_hours">1</field>
+        <field name="lab_report_template">&lt;p&gt;&lt;b&gt;Findings:&lt;/b&gt; Rhythm: sinus. Rate: 78 bpm. Axis: normal. No ST-T changes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Impression:&lt;/b&gt; Normal study.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_test_echo" model="product.product">
+        <field name="name">Echocardiography (2D &amp; Doppler)</field>
+        <field name="default_code">CAR-002</field>
+        <field name="hms_code">CAR-002</field>
+        <field name="type">service</field>
+        <field name="list_price">2500</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">investigation</field>
+        <field name="hms_department_id" ref="dept_cardiology"/>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="is_lab_test">True</field>
+        <field name="lab_report_type">text</field>
+        <field name="sample_required">False</field>
+        <field name="report_delay_hours">2</field>
+        <field name="lab_report_template">&lt;p&gt;&lt;b&gt;Findings:&lt;/b&gt; Normal chamber dimensions. LVEF 60%. No regional wall motion abnormality. Valves normal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Impression:&lt;/b&gt; Normal study.&lt;/p&gt;</field>
+    </record>
+</odoo>

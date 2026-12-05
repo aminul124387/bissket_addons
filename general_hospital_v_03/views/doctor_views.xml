@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- shared commission rule list -->
+    <record id="view_hms_commission_rule_list" model="ir.ui.view">
+        <field name="name">hms.commission.rule.list</field>
+        <field name="model">hms.commission.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="role"/>
+                <field name="category"/>
+                <field name="department_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="compute_type"/>
+                <field name="value"/>
+                <field name="base"/>
+                <field name="max_amount" optional="hide"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_doctor_form" model="ir.ui.view">
+        <field name="name">hms.doctor.form</field>
+        <field name="model">hms.doctor</field>
+        <field name="arch" type="xml">
+            <form string="Doctor" class="o_hms_form">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_appointments" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="appointment_count" widget="statinfo" string="Appointments"/>
+                        </button>
+                        <button name="action_view_commissions" type="object" class="oe_stat_button" icon="fa-percent">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="commission_due" widget="monetary"/></span>
+                                <span class="o_stat_text">Commission Payable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Doctor Name"/>
+                        <h1><field name="name" placeholder="Dr. ..." required="1"/></h1>
+                        <h4><field name="designation" placeholder="Designation"/></h4>
+                        <div class="text-muted"><field name="code" readonly="1"/></div>
+                    </div>
+                    <group>
+                        <group string="Profile">
+                            <field name="doctor_type"/>
+                            <field name="department_id"/>
+                            <field name="degree"/>
+                            <field name="bmdc_no"/>
+                            <field name="gender"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Contact &amp; Fees">
+                            <field name="mobile" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="room_no"/>
+                            <field name="consultation_fee"/>
+                            <field name="followup_fee"/>
+                            <field name="report_fee"/>
+                            <field name="visit_fee"/>
+                            <field name="fee_currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Commission Rules" name="commission">
+                            <div class="alert alert-info small mb-2" role="alert">
+                                <i title="Info Circle" class="fa fa-info-circle"/> <b>Referring</b> rules pay the doctor for patients they refer
+                                (investigation, admission, ICU, CCU...). <b>Consultant</b> rules share fees for the doctor's own
+                                services (OPD consultation, IPD visit). The most specific rule wins: item &gt; department &gt; category.
+                            </div>
+                            <field name="commission_rule_ids" context="{'default_doctor_id': id}"/>
+                        </page>
+                        <page string="Schedule" name="schedule">
+                            <field name="schedule_ids">
+                                <list editable="bottom">
+                                    <field name="weekday"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                    <field name="max_patients"/>
+                                    <field name="room_no"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Linked Brokers" name="brokers">
+                            <field name="broker_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_doctor_list" model="ir.ui.view">
+        <field name="name">hms.doctor.list</field>
+        <field name="model">hms.doctor</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'inactive'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="designation"/>
+                <field name="department_id"/>
+                <field name="doctor_type" widget="badge"/>
+                <field name="mobile"/>
+                <field name="consultation_fee"/>
+                <field name="commission_due" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+                <field name="fee_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_doctor_kanban" model="ir.ui.view">
+        <field name="name">hms.doctor.kanban</field>
+        <field name="model">hms.doctor</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hms_kanban">
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="me-2"><field name="image_128" widget="image" class="o_image_64_cover"/></aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="designation" class="text-muted"/>
+                            <div><i title="Hospital" class="fa fa-hospital-o me-1"/><field name="department_id"/></div>
+                            <div><i title="Money" class="fa fa-money me-1"/><field name="consultation_fee" widget="monetary"/></div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hms_doctor_search" model="ir.ui.view">
+        <field name="name">hms.doctor.search</field>
+        <field name="model">hms.doctor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('mobile', 'ilike', self)]"/>
+                <field name="department_id"/>
+                <filter name="active_doctors" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="referring" string="Outside / Referring" domain="[('doctor_type', '=', 'outside')]"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'doctor_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_doctor" model="ir.actions.act_window">
+        <field name="name">Doctors</field>
+        <field name="res_model">hms.doctor</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_active_doctors': 1}</field>
+    </record>
+
+    <!-- Broker -->
+    <record id="view_hms_broker_form" model="ir.ui.view">
+        <field name="name">hms.broker.form</field>
+        <field name="model">hms.broker</field>
+        <field name="arch" type="xml">
+            <form string="Broker" class="o_hms_form">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_commissions" type="object" class="oe_stat_button" icon="fa-percent">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="commission_due" widget="monetary"/></span>
+                                <span class="o_stat_text">Commission Payable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Broker / Referral Name"/>
+                        <h1><field name="name" required="1"/></h1>
+                        <div class="text-muted"><field name="code" readonly="1"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="broker_type"/>
+                            <field name="mobile" widget="phone"/>
+                            <field name="street" placeholder="Address"/>
+                        </group>
+                        <group>
+                            <field name="doctor_ids" widget="many2many_tags"/>
+                            <field name="company_currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Commission Rules" name="commission">
+                            <div class="alert alert-info small mb-2" role="alert">
+                                <i title="Info Circle" class="fa fa-info-circle"/> Set the broker percentage per category: Investigation, Admission,
+                                ICU, CCU, Cabin, Procedure... Use <b>Net</b> base so that bill discounts reduce the commission.
+                            </div>
+                            <field name="commission_rule_ids" context="{'default_broker_id': id, 'default_role': 'referral'}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_broker_list" model="ir.ui.view">
+        <field name="name">hms.broker.list</field>
+        <field name="model">hms.broker</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="broker_type" widget="badge"/>
+                <field name="mobile"/>
+                <field name="commission_due"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_broker" model="ir.actions.act_window">
+        <field name="name">Brokers / Referrals</field>
+        <field name="res_model">hms.broker</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Commission ledger -->
+    <record id="view_hms_commission_list" model="ir.ui.view">
+        <field name="name">hms.commission.list</field>
+        <field name="model">hms.commission</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state == 'cancelled'" decoration-success="state == 'paid'"
+                  decoration-danger="amount &lt; 0">
+                <header>
+                    <button name="action_create_vendor_bill" type="object" string="Create Payment Bill" icon="fa-file-text"
+                            class="btn-primary" groups="general_hospital_v_03.group_hms_manager"/>
+                </header>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="beneficiary_type" widget="badge"/>
+                <field name="role" optional="show"/>
+                <field name="bill_id"/>
+                <field name="patient_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="category" widget="badge"/>
+                <field name="base_amount" sum="Total"/>
+                <field name="rate_display"/>
+                <field name="amount" sum="Total"/>
+                <field name="move_id" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'confirmed'"
+                       decoration-info="state == 'billed'" decoration-success="state == 'paid'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_commission_form" model="ir.ui.view">
+        <field name="name">hms.commission.form</field>
+        <field name="model">hms.commission</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="beneficiary_type"/>
+                            <field name="role"/>
+                            <field name="date"/>
+                            <field name="bill_id"/>
+                            <field name="patient_id"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="category"/>
+                            <field name="base_amount"/>
+                            <field name="rate_display"/>
+                            <field name="amount"/>
+                            <field name="move_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_commission_pivot" model="ir.ui.view">
+        <field name="name">hms.commission.pivot</field>
+        <field name="model">hms.commission</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="partner_id" type="row"/>
+                <field name="category" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_hms_commission_search" model="ir.ui.view">
+        <field name="name">hms.commission.search</field>
+        <field name="model">hms.commission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="bill_id"/>
+                <field name="patient_id"/>
+                <filter name="payable" string="Payable" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="billed" string="Billed" domain="[('state', '=', 'billed')]"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="doctors" string="Doctors" domain="[('beneficiary_type', '=', 'doctor')]"/>
+                <filter name="brokers" string="Brokers" domain="[('beneficiary_type', '=', 'broker')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Beneficiary" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_commission" model="ir.actions.act_window">
+        <field name="name">Commissions</field>
+        <field name="res_model">hms.commission</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'search_default_payable': 1, 'search_default_group_partner': 1}</field>
+    </record>
+</odoo>

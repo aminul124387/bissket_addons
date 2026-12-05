@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_madrasha" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.madrasha</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Madrasha" string="Madrasha" name="al_ishra_madrasha"
+                     groups="al_ishra_madrasha.group_madrasha_manager">
+                    <block title="Calendar" name="madrasha_calendar">
+                        <setting string="Week Start" help="First day of the week for the 'This Week' dashboard filter">
+                            <field name="madrasha_week_start"/>
+                        </setting>
+                        <setting string="Weekly Holiday" help="Day off used when planning attendance">
+                            <field name="madrasha_weekly_off"/>
+                        </setting>
+                    </block>
+                    <block title="Printing" name="madrasha_printing">
+                        <setting string="Motto" help="Printed on ID cards">
+                            <field name="madrasha_motto"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_madrasha_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'al_ishra_madrasha', 'bin_size': False}</field>
+    </record>
+</odoo>

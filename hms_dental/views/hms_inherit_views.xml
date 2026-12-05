@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Patient: dental cases button, allergies and medical alerts -->
+    <record id="view_hms_patient_form_dental" model="ir.ui.view">
+        <field name="name">hms.patient.form.dental</field>
+        <field name="model">hms.patient</field>
+        <field name="inherit_id" ref="general_hospital_v_03.view_hms_patient_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_dental_cases" type="object" class="oe_stat_button" icon="fa-user-md">
+                    <field name="dental_case_count" widget="statinfo" string="Dental Cases"/>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='medical']" position="after">
+                <page string="Allergies &amp; Alerts" name="medical_alerts">
+                    <group>
+                        <group string="Allergies">
+                            <field name="allergy_ids" widget="many2many_tags" nolabel="1" colspan="2"/>
+                        </group>
+                        <group string="Medical Alerts (shown on dental cases)">
+                            <field name="alert_diabetes"/>
+                            <field name="alert_hypertension"/>
+                            <field name="alert_heart"/>
+                            <field name="alert_bleeding"/>
+                            <field name="alert_anticoagulant"/>
+                            <field name="alert_pregnant"/>
+                            <field name="alert_asthma"/>
+                            <field name="alert_hepatitis"/>
+                            <field name="alert_smoker"/>
+                        </group>
+                    </group>
+                    <field name="alert_other" placeholder="Other medical notes (operations, regular medicines...)"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Doctor: dentist flag -->
+    <record id="view_hms_doctor_form_dental" model="ir.ui.view">
+        <field name="name">hms.doctor.form.dental</field>
+        <field name="model">hms.doctor</field>
+        <field name="inherit_id" ref="general_hospital_v_03.view_hms_doctor_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="is_dentist"/>
+                <field name="dental_specialty" invisible="not is_dentist"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Appointment: open the dental case -->
+    <record id="view_hms_appointment_form_dental" model="ir.ui.view">
+        <field name="name">hms.appointment.form.dental</field>
+        <field name="model">hms.appointment</field>
+        <field name="inherit_id" ref="general_hospital_v_03.view_hms_appointment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_prescription']" position="before">
+                <button name="action_dental_case" type="object" string="Dental Case" icon="fa-user-md" class="btn-primary"
+                        invisible="not is_dental or state in ('draft', 'cancelled', 'no_show')"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_dental_case" type="object" class="oe_stat_button" icon="fa-user-md"
+                        invisible="not dental_case_ids">
+                    <div class="o_stat_info"><span class="o_stat_text">Dental Case</span></div>
+                </button>
+                <field name="is_dental" invisible="1"/>
+                <field name="dental_case_ids" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Prescription: link to the dental case -->
+    <record id="view_hms_prescription_form_dental" model="ir.ui.view">
+        <field name="name">hms.prescription.form.dental</field>
+        <field name="model">hms.prescription</field>
+        <field name="inherit_id" ref="general_hospital_v_03.view_hms_prescription_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='appointment_id']" position="before">
+                <field name="dental_case_id" readonly="1" invisible="not dental_case_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Bill: link to the dental case -->
+    <record id="view_hms_bill_form_dental" model="ir.ui.view">
+        <field name="name">hms.bill.form.dental</field>
+        <field name="model">hms.bill</field>
+        <field name="inherit_id" ref="general_hospital_v_03.view_hms_bill_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='admission_id']" position="after">
+                <field name="dental_case_id" invisible="not dental_case_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

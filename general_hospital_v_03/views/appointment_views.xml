@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_appointment_form" model="ir.ui.view">
+        <field name="name">hms.appointment.form</field>
+        <field name="model">hms.appointment</field>
+        <field name="arch" type="xml">
+            <form string="Appointment" class="o_hms_form">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Collect Fee" icon="fa-check-circle"
+                            class="btn-primary o_hms_btn_confirm" invisible="state != 'draft'"/>
+                    <button name="action_check_in" type="object" string="Check In" icon="fa-sign-in"
+                            class="btn-info" invisible="state != 'confirmed'"/>
+                    <button name="action_start" type="object" string="Start Consultation" icon="fa-user-md"
+                            class="btn-warning" invisible="state not in ('confirmed', 'checked_in')"/>
+                    <button name="action_prescription" type="object" string="Prescription" icon="fa-file-text-o"
+                            class="btn-success" invisible="state not in ('confirmed', 'checked_in', 'in_consultation', 'done')"/>
+                    <button name="action_done" type="object" string="Done" icon="fa-check" class="btn-success"
+                            invisible="state != 'in_consultation'"/>
+                    <button name="action_print_slip" type="object" string="Serial Slip" icon="fa-ticket"
+                            class="btn-secondary o_hms_btn_print" invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_no_show" type="object" string="No Show" icon="fa-user-times"
+                            class="btn-outline-secondary" invisible="state not in ('draft', 'confirmed', 'checked_in')"/>
+                    <button name="action_cancel" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"
+                            invisible="state in ('done', 'cancelled', 'no_show')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,checked_in,in_consultation,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bill" type="object" class="oe_stat_button" icon="fa-money" invisible="not bill_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="payment_status" readonly="1"/></span>
+                                <span class="o_stat_text">OPD Bill</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2 invisible="not serial_no" class="text-primary">Serial # <field name="serial_no" readonly="1" class="d-inline"/></h2>
+                    </div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_id" readonly="state != 'draft'" options="{'no_quick_create': True}"/>
+                            <field name="patient_mobile" widget="phone"/>
+                            <field name="patient_age"/>
+                            <field name="patient_gender"/>
+                        </group>
+                        <group string="Doctor">
+                            <field name="doctor_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="appointment_datetime" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="visit_type" readonly="state != 'draft'" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Fee">
+                            <field name="fee" readonly="state != 'draft'"/>
+                            <field name="discount_value" readonly="state != 'draft'"/>
+                            <field name="discount_reason" readonly="state != 'draft'" invisible="not discount_value"
+                                   required="discount_value"/>
+                            <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                            <field name="amount_due" invisible="not bill_id" decoration-danger="amount_due &gt; 0"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Referral">
+                            <field name="referred_by_id" readonly="state != 'draft'"/>
+                            <field name="broker_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Vitals &amp; Complaint" name="vitals">
+                            <group>
+                                <group>
+                                    <field name="vitals_bp"/>
+                                    <field name="vitals_pulse"/>
+                                    <field name="vitals_temp"/>
+                                </group>
+                                <group>
+                                    <field name="vitals_weight"/>
+                                    <field name="vitals_spo2"/>
+                                </group>
+                            </group>
+                            <field name="chief_complaint" placeholder="Chief complaints..."/>
+                        </page>
+                        <page string="Prescriptions" name="prescriptions">
+                            <field name="prescription_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="diagnosis"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_appointment_list" model="ir.ui.view">
+        <field name="name">hms.appointment.list</field>
+        <field name="model">hms.appointment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancelled', 'no_show')" decoration-success="state == 'done'"
+                  decoration-warning="state == 'in_consultation'">
+                <field name="appointment_datetime"/>
+                <field name="serial_no"/>
+                <field name="name" optional="show"/>
+                <field name="patient_id"/>
+                <field name="patient_mobile" optional="hide"/>
+                <field name="doctor_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="visit_type" widget="badge"/>
+                <field name="fee" sum="Total"/>
+                <field name="payment_status" widget="badge" optional="show" decoration-success="payment_status == 'paid'"
+                       decoration-danger="payment_status == 'unpaid'"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'confirmed')"
+                       decoration-warning="state in ('checked_in', 'in_consultation')" decoration-success="state == 'done'"/>
+                <button name="action_check_in" type="object" icon="fa-sign-in" title="Check in" invisible="state != 'confirmed'"/>
+                <button name="action_prescription" type="object" icon="fa-file-text-o" title="Prescription"
+                        invisible="state not in ('checked_in', 'in_consultation')"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_appointment_calendar" model="ir.ui.view">
+        <field name="name">hms.appointment.calendar</field>
+        <field name="model">hms.appointment</field>
+        <field name="arch" type="xml">
+            <calendar date_start="appointment_datetime" color="doctor_id" mode="week" quick_create="0" event_open_popup="1">
+                <field name="patient_id"/>
+                <field name="doctor_id" filters="1"/>
+                <field name="serial_no"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_hms_appointment_kanban" model="ir.ui.view">
+        <field name="name">hms.appointment.kanban</field>
+        <field name="model">hms.appointment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_hms_kanban" quick_create="false" group_create="false"
+                    records_draggable="false">
+                <field name="color"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="patient_id" class="fw-bold"/>
+                            <span class="badge text-bg-primary">#<field name="serial_no"/></span>
+                        </div>
+                        <div class="text-muted"><i title="User Md" class="fa fa-user-md me-1"/><field name="doctor_id"/></div>
+                        <div class="small"><i title="Clock" class="fa fa-clock-o me-1"/><field name="appointment_datetime"/></div>
+                        <field name="visit_type" widget="badge"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hms_appointment_search" model="ir.ui.view">
+        <field name="name">hms.appointment.search</field>
+        <field name="model">hms.appointment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
+                <field name="doctor_id"/>
+                <field name="department_id"/>
+                <field name="name"/>
+                <filter name="today" string="Today" domain="[('appointment_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="this_week" string="This Week"
+                        domain="[('appointment_date', '&gt;=', (context_today() - relativedelta(weekday=0, weeks=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="date" string="Date" date="appointment_datetime"/>
+                <separator/>
+                <filter name="waiting" string="Waiting" domain="[('state', 'in', ('confirmed', 'checked_in'))]"/>
+                <filter name="in_consult" string="In Consultation" domain="[('state', '=', 'in_consultation')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="my_appointments" string="My Appointments" domain="[('doctor_id.user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_doctor" string="Doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'appointment_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_appointment" model="ir.actions.act_window">
+        <field name="name">Appointments</field>
+        <field name="res_model">hms.appointment</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+    <record id="action_hms_appointment_mine" model="ir.actions.act_window">
+        <field name="name">My Patients Today</field>
+        <field name="res_model">hms.appointment</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_today': 1, 'search_default_my_appointments': 1}</field>
+    </record>
+</odoo>

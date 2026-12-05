@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sign-in page: split layout with hospital slogan -->
+    <template id="hms_login_layout" inherit_id="web.login_layout" name="Hospital Login Layout">
+        <xpath expr="//t[@t-set='body_classname']" position="replace">
+            <t t-set="body_classname" t-value="'o_hms_login'"/>
+        </xpath>
+        <xpath expr="//div[hasclass('container')]" position="replace">
+            <div class="o_hms_login_wrap">
+                <section class="o_hms_login_brand">
+                    <div class="o_hms_login_brand_inner">
+                        <div class="o_hms_login_logo">
+                            <img t-attf-src="/web/binary/company_logo{{ '?dbname='+db if db else '' }}" alt="Logo"/>
+                        </div>
+                        <h1>Caring for Life,<br/>Every Moment.</h1>
+                        <p class="o_hms_login_slogan">Compassionate care · Modern diagnostics · 24/7 emergency</p>
+                        <ul class="o_hms_login_points">
+                            <li><i title="Stethoscope" class="fa fa-stethoscope"/> OPD, Investigation &amp; Digital Lab</li>
+                            <li><i title="Bed" class="fa fa-bed"/> Admission, Cabin, ICU &amp; CCU</li>
+                            <li><i title="Medkit" class="fa fa-medkit"/> Pharmacy &amp; Blood Bank</li>
+                            <li><i title="Line Chart" class="fa fa-line-chart"/> Real-time Income Dashboard</li>
+                        </ul>
+                    </div>
+                    <div class="o_hms_login_pulse" aria-hidden="true">
+                        <svg viewBox="0 0 600 80" preserveAspectRatio="none">
+                            <polyline points="0,40 150,40 180,10 210,70 240,40 330,40 350,25 370,55 390,40 600,40"/>
+                        </svg>
+                    </div>
+                </section>
+                <section class="o_hms_login_panel">
+                    <div t-attf-class="card border-0 o_database_list o_hms_login_card {{login_card_classes}}">
+                        <div class="card-body">
+                            <div class="text-center mb-4">
+                                <div class="o_hms_login_icon"><i title="Heartbeat" class="fa fa-heartbeat"/></div>
+                                <h3 class="mb-1">Welcome back</h3>
+                                <div class="text-muted small">Sign in to the Hospital Management System</div>
+                            </div>
+                            <t t-out="0"/>
+                            <div class="text-center small mt-4 pt-3 border-top" t-if="not disable_footer">
+                                <t t-if="not disable_database_manager">
+                                    <a class="border-end pe-2 me-1" href="/web/database/manager">Manage Databases</a>
+                                </t>
+                                <span class="text-muted">Secure staff &amp; patient access</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Patient portal -->
+    <template id="portal_my_home_hospital" inherit_id="portal.portal_my_home" name="Portal: Hospital">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/general_hospital_v_03/static/description/icon.png'"/>
+                <t t-set="title">My Hospital Records</t>
+                <t t-set="text">Appointments, lab reports, prescriptions and bills</t>
+                <t t-set="url" t-value="'/my/hospital'"/>
+                <t t-set="placeholder_count" t-value="'hms_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_hospital" name="My Hospital Records">
+        <t t-call="portal.portal_layout">
+            <div class="container py-3">
+                <h3><i title="Heartbeat" class="fa fa-heartbeat text-danger"/> <t t-out="patient.name"/> <small class="text-muted" t-out="patient.code"/></h3>
+                <div class="row g-2 my-3">
+                    <div class="col-6 col-md-3"><div class="card p-2 text-center"><small>Total Billed</small><strong t-field="patient.total_billed"/></div></div>
+                    <div class="col-6 col-md-3"><div class="card p-2 text-center"><small>Paid</small><strong t-field="patient.total_paid"/></div></div>
+                    <div class="col-6 col-md-3"><div class="card p-2 text-center"><small>Due</small><strong class="text-danger" t-field="patient.total_due"/></div></div>
+                    <div class="col-6 col-md-3"><div class="card p-2 text-center"><small>Visits</small><strong t-out="len(patient.appointment_ids)"/></div></div>
+                </div>
+
+                <h5>Lab Reports</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Test</th><th>Lab No</th><th/></tr></thead>
+                    <tr t-foreach="lab_tests" t-as="t">
+                        <td t-field="t.verified_datetime"/><td t-field="t.product_id.name"/><td t-field="t.name"/>
+                        <td><a t-attf-href="/my/hospital/lab/{{t.id}}" target="_blank" class="btn btn-sm btn-primary"><i title="Download" class="fa fa-download"/> Report</a></td>
+                    </tr>
+                    <tr t-if="not lab_tests"><td colspan="4" class="text-muted">No reports yet.</td></tr>
+                </table>
+
+                <h5>Appointments</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Serial</th><th>Status</th></tr></thead>
+                    <tr t-foreach="appointments" t-as="a">
+                        <td t-field="a.appointment_datetime"/><td t-field="a.doctor_id.name"/><td t-field="a.serial_no"/><td t-field="a.state"/>
+                    </tr>
+                </table>
+
+                <h5>Prescriptions</h5>
+                <table class="table table-sm">
+                    <tr t-foreach="prescriptions" t-as="p">
+                        <td t-field="p.date"/><td t-field="p.doctor_id.name"/><td t-out="p.diagnosis or ''"/>
+                        <td><a t-attf-href="/my/hospital/prescription/{{p.id}}" target="_blank" class="btn btn-sm btn-secondary"><i title="File Pdf" class="fa fa-file-pdf-o"/> PDF</a></td>
+                    </tr>
+                </table>
+
+                <h5>Bills</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Bill</th><th class="text-end">Payable</th><th class="text-end">Due</th><th/></tr></thead>
+                    <tr t-foreach="bills" t-as="b">
+                        <td t-field="b.date"/><td t-field="b.name"/><td class="text-end" t-field="b.amount_patient"/>
+                        <td class="text-end" t-field="b.amount_due"/>
+                        <td><a t-attf-href="/my/hospital/bill/{{b.id}}" target="_blank" class="btn btn-sm btn-secondary"><i title="File Pdf" class="fa fa-file-pdf-o"/> PDF</a></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

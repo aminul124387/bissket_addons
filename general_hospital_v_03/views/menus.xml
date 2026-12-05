@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_hms_dashboard" model="ir.actions.client">
+        <field name="name">Hospital Dashboard</field>
+        <field name="tag">hms_dashboard</field>
+    </record>
+    <record id="action_hms_pharmacy_pos" model="ir.actions.client">
+        <field name="name">Pharmacy POS</field>
+        <field name="tag">hms_pharmacy_pos</field>
+        <field name="target">fullscreen</field>
+    </record>
+
+    <menuitem id="menu_hms_root" name="Hospital" sequence="1" web_icon="general_hospital_v_03,static/description/icon.png"
+              groups="group_hms_user" action="action_hms_dashboard"/>
+
+    <menuitem id="menu_hms_dashboard" name="Dashboard" parent="menu_hms_root" action="action_hms_dashboard" sequence="1"/>
+
+    <menuitem id="menu_hms_reception" name="Reception" parent="menu_hms_root" sequence="10"/>
+    <menuitem id="menu_hms_patient" name="Patients" parent="menu_hms_reception" action="action_hms_patient" sequence="1"/>
+    <menuitem id="menu_hms_reception_appt" name="Appointments" parent="menu_hms_reception" action="action_hms_appointment" sequence="2"/>
+    <menuitem id="menu_hms_reception_inv" name="Investigation Bills" parent="menu_hms_reception" action="action_hms_bill_investigation" sequence="3"/>
+    <menuitem id="menu_hms_reception_ticket" name="OPD Service / Ticket" parent="menu_hms_reception" action="action_hms_bill_opd_service" sequence="4"/>
+    <menuitem id="menu_hms_reception_emergency" name="Emergency Admission" parent="menu_hms_reception" action="action_hms_admission_emergency" sequence="5"/>
+
+    <menuitem id="menu_hms_opd" name="OPD" parent="menu_hms_root" sequence="20"/>
+    <menuitem id="menu_hms_opd_appt" name="Appointments" parent="menu_hms_opd" action="action_hms_appointment" sequence="1"/>
+    <menuitem id="menu_hms_opd_mine" name="My Patients Today" parent="menu_hms_opd" action="action_hms_appointment_mine" sequence="2"
+              groups="group_hms_doctor"/>
+    <menuitem id="menu_hms_prescription" name="Prescriptions" parent="menu_hms_opd" action="action_hms_prescription" sequence="3"/>
+
+    <menuitem id="menu_hms_ipd" name="IPD" parent="menu_hms_root" sequence="30"/>
+    <menuitem id="menu_hms_admission" name="Admissions" parent="menu_hms_ipd" action="action_hms_admission" sequence="1"/>
+    <menuitem id="menu_hms_bed_board" name="Bed Board" parent="menu_hms_ipd" action="action_hms_bed_board" sequence="2"/>
+    <menuitem id="menu_hms_bed_history" name="Transfer History" parent="menu_hms_ipd" action="action_hms_bed_allocation" sequence="3"/>
+    <menuitem id="menu_hms_ipd_bills" name="IPD Final Bills" parent="menu_hms_ipd" action="action_hms_bill_ipd" sequence="4"/>
+
+    <menuitem id="menu_hms_lab" name="Laboratory" parent="menu_hms_root" sequence="40"/>
+    <menuitem id="menu_hms_sample_collection" name="Sample / Blood Collection" parent="menu_hms_lab" action="action_hms_sample_collection" sequence="1"/>
+    <menuitem id="menu_hms_samples" name="Samples (Lab Receive)" parent="menu_hms_lab" action="action_hms_lab_sample" sequence="2"/>
+    <menuitem id="menu_hms_lab_worklist" name="Lab Worklist" parent="menu_hms_lab" action="action_hms_lab_test" sequence="3"/>
+    <menuitem id="menu_hms_report_delivery" name="Report Delivery" parent="menu_hms_lab" action="action_hms_report_delivery" sequence="4"/>
+
+    <menuitem id="menu_hms_pharmacy" name="Pharmacy" parent="menu_hms_root" sequence="50"/>
+    <menuitem id="menu_hms_pos" name="Pharmacy POS" parent="menu_hms_pharmacy" action="action_hms_pharmacy_pos" sequence="1"/>
+    <menuitem id="menu_hms_pharmacy_sales" name="Pharmacy Sales" parent="menu_hms_pharmacy" action="action_hms_bill_pharmacy" sequence="2"/>
+    <menuitem id="menu_hms_medicines" name="Medicines" parent="menu_hms_pharmacy" action="action_hms_medicines" sequence="3"/>
+    <menuitem id="menu_hms_requisition" name="Store Requisitions" parent="menu_hms_pharmacy" action="action_hms_requisition" sequence="4"/>
+    <menuitem id="menu_hms_po_approve" name="Purchases to Approve" parent="menu_hms_pharmacy" action="action_hms_purchase_to_approve" sequence="5"
+              groups="group_hms_manager"/>
+    <menuitem id="menu_hms_po" name="Purchase Orders" parent="menu_hms_pharmacy" action="action_hms_purchase" sequence="6"
+              groups="purchase.group_purchase_user"/>
+
+    <menuitem id="menu_hms_blood" name="Blood Bank" parent="menu_hms_root" sequence="60"/>
+    <menuitem id="menu_hms_blood_donation" name="Blood Collection" parent="menu_hms_blood" action="action_hms_blood_donation" sequence="1"/>
+    <menuitem id="menu_hms_blood_stock" name="Blood Stock" parent="menu_hms_blood" action="action_hms_blood_bag" sequence="2"/>
+    <menuitem id="menu_hms_blood_request" name="Requests / Issue" parent="menu_hms_blood" action="action_hms_blood_request" sequence="3"/>
+    <menuitem id="menu_hms_blood_donor" name="Donors" parent="menu_hms_blood" action="action_hms_blood_donor" sequence="4"/>
+
+    <menuitem id="menu_hms_billing" name="Billing" parent="menu_hms_root" sequence="70"/>
+    <menuitem id="menu_hms_all_bills" name="All Bills" parent="menu_hms_billing" action="action_hms_bill" sequence="1"/>
+    <menuitem id="menu_hms_due_bills" name="Due Bills" parent="menu_hms_billing" action="action_hms_bill_due" sequence="2"/>
+    <menuitem id="menu_hms_discount_approval" name="Discount Approvals" parent="menu_hms_billing" action="action_hms_bill_approval" sequence="3"
+              groups="group_hms_manager"/>
+    <menuitem id="menu_hms_collections" name="Collections &amp; Refunds" parent="menu_hms_billing" action="action_hms_payments" sequence="4"/>
+    <menuitem id="menu_hms_commission" name="Commissions" parent="menu_hms_billing" action="action_hms_commission" sequence="5"
+              groups="group_hms_manager"/>
+    <menuitem id="menu_hms_commission_payout" name="Commission Payout" parent="menu_hms_billing" action="action_hms_commission_payout" sequence="6"
+              groups="group_hms_manager"/>
+
+    <menuitem id="menu_hms_services" name="Services" parent="menu_hms_root" sequence="80"/>
+    <menuitem id="menu_hms_amb_tracking" name="Ambulance Tracking" parent="menu_hms_services" action="action_hms_ambulance_tracking" sequence="0"/>
+    <menuitem id="menu_hms_amb_trip" name="Ambulance Trips" parent="menu_hms_services" action="action_hms_ambulance_trip" sequence="1"/>
+    <menuitem id="menu_hms_amb_expense" name="Ambulance Expenses" parent="menu_hms_services" action="action_hms_ambulance_expense" sequence="2"/>
+    <menuitem id="menu_hms_amb_driver" name="Ambulance Drivers" parent="menu_hms_services" action="action_hms_ambulance_driver" sequence="3"/>
+    <menuitem id="menu_hms_optic" name="Eye Prescriptions" parent="menu_hms_services" action="action_hms_optic" sequence="3"/>
+    <menuitem id="menu_hms_optic_sales" name="Optics Sales" parent="menu_hms_services" action="action_hms_bill_optic" sequence="4"/>
+    <menuitem id="menu_hms_linen" name="Linen Stock" parent="menu_hms_services" action="action_hms_linen_item" sequence="5"/>
+    <menuitem id="menu_hms_linen_move" name="Laundry &amp; Linen" parent="menu_hms_services" action="action_hms_linen_move" sequence="6"/>
+
+    <menuitem id="menu_hms_reports" name="Reports" parent="menu_hms_root" sequence="90"/>
+    <menuitem id="menu_hms_report_collection" name="Doctor / Broker Collection" parent="menu_hms_reports" action="action_hms_collection_report" sequence="1"/>
+    <menuitem id="menu_hms_report_cash" name="Cash Collection" parent="menu_hms_reports" action="action_hms_cash_collection" sequence="2"/>
+    <menuitem id="menu_hms_report_bills" name="Bill Analysis" parent="menu_hms_reports" action="action_hms_bill" sequence="3"/>
+
+    <menuitem id="menu_hms_config" name="Configuration" parent="menu_hms_root" sequence="100" groups="group_hms_admin"/>
+    <menuitem id="menu_hms_settings" name="Settings" parent="menu_hms_config" action="action_hms_settings" sequence="1"/>
+    <menuitem id="menu_hms_doctor" name="Doctors" parent="menu_hms_config" action="action_hms_doctor" sequence="2"/>
+    <menuitem id="menu_hms_broker" name="Brokers / Referrals" parent="menu_hms_config" action="action_hms_broker" sequence="3"/>
+    <menuitem id="menu_hms_department" name="Departments" parent="menu_hms_config" action="action_hms_department" sequence="4"/>
+    <menuitem id="menu_hms_ward" name="Wards / Cabins / ICU / CCU" parent="menu_hms_config" action="action_hms_ward" sequence="5"/>
+    <menuitem id="menu_hms_service_items" name="Services &amp; Tests" parent="menu_hms_config" action="action_hms_service_items" sequence="6"/>
+    <menuitem id="menu_hms_lab_tests_cfg" name="Investigation Tests" parent="menu_hms_config" action="action_hms_lab_tests_config" sequence="7"/>
+    <menuitem id="menu_hms_package" name="Admission Packages" parent="menu_hms_config" action="action_hms_package" sequence="8"/>
+    <menuitem id="menu_hms_discount_cat" name="Discount Categories" parent="menu_hms_config" action="action_hms_discount_category" sequence="9"/>
+    <menuitem id="menu_hms_corporate" name="Corporate Clients" parent="menu_hms_config" action="action_hms_corporate" sequence="10"/>
+    <menuitem id="menu_hms_insurance" name="Insurance Plans" parent="menu_hms_config" action="action_hms_insurance_plan" sequence="11"/>
+    <menuitem id="menu_hms_ambulance" name="Ambulances" parent="menu_hms_config" action="action_hms_ambulance" sequence="12"/>
+    
+    <menuitem id="menu_hms_cfg_medical" name="Medical Masters" parent="menu_hms_config" sequence="20"/>
+    <menuitem id="menu_hms_sample_type" name="Sample Types" parent="menu_hms_cfg_medical" action="action_hms_sample_type" sequence="1"/>
+    <menuitem id="menu_hms_disease" name="Diseases / ICD" parent="menu_hms_cfg_medical" action="action_hms_disease" sequence="2"/>
+    <menuitem id="menu_hms_dose_unit" name="Dose Units" parent="menu_hms_cfg_medical" action="action_hms_dose_unit" sequence="3"/>
+    <menuitem id="menu_hms_drug_route" name="Drug Routes" parent="menu_hms_cfg_medical" action="action_hms_drug_route" sequence="4"/>
+    <menuitem id="menu_hms_dose_freq" name="Dose Frequencies" parent="menu_hms_cfg_medical" action="action_hms_dose_frequency" sequence="5"/>
+</odoo>

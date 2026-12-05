@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_admission_list" model="ir.ui.view">
+        <field name="name">madrasha.admission.list</field>
+        <field name="model">madrasha.admission</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'rejected'" decoration-success="state == 'enrolled'">
+                <field name="name"/>
+                <field name="application_date"/>
+                <field name="student_name"/>
+                <field name="student_type_id"/>
+                <field name="class_id"/>
+                <field name="guardian_phone"/>
+                <field name="admission_test_marks" optional="show"/>
+                <field name="fee_amount" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="invoice_payment_state" optional="show" widget="badge"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'approved'" decoration-success="state == 'enrolled'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_madrasha_admission_kanban" model="ir.ui.view">
+        <field name="name">madrasha.admission.kanban</field>
+        <field name="model">madrasha.admission</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" quick_create="false" group_create="false"
+                    records_draggable="false">
+                <templates>
+                    <t t-name="card">
+                        <field name="student_name" class="fw-bold"/>
+                        <field name="name" class="text-muted small"/>
+                        <span><i class="fa fa-graduation-cap me-1" title="Class"/><field name="class_id"/></span>
+                        <span><i class="fa fa-phone me-1" title="Phone"/><field name="guardian_phone"/></span>
+                        <footer>
+                            <field name="application_date"/>
+                            <field name="student_type_id" class="ms-auto badge text-bg-light"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_madrasha_admission_form" model="ir.ui.view">
+        <field name="name">madrasha.admission.form</field>
+        <field name="model">madrasha.admission</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state not in ('draft', 'submitted')" groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                    <button name="action_enroll" type="object" string="Enrol Student" class="btn-primary"
+                            invisible="state != 'approved'" groups="al_ishra_madrasha.group_madrasha_accountant"
+                            confirm="Create the student record and the admission fee invoice?"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('draft', 'submitted', 'approved')" groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('submitted', 'approved', 'rejected')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,enrolled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_student" type="object" class="oe_stat_button" icon="fa-user"
+                                invisible="not student_id" string="Student"/>
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_id" string="Admission Invoice"
+                                groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="student_name" placeholder="Applicant name" readonly="state == 'enrolled'"/></h2>
+                        <field name="name_bn" placeholder="Name in Bangla / Arabic"/>
+                    </div>
+                    <group>
+                        <group string="Requested Admission">
+                            <field name="application_date"/>
+                            <field name="student_type_id" readonly="state == 'enrolled'"/>
+                            <field name="class_id" readonly="state == 'enrolled'"/>
+                            <field name="section_id" readonly="state == 'enrolled'"/>
+                            <field name="academic_year_id"/>
+                            <field name="residential_status"/>
+                        </group>
+                        <group string="Applicant">
+                            <field name="gender"/>
+                            <field name="date_of_birth"/>
+                            <field name="blood_group"/>
+                            <field name="birth_cert_no"/>
+                            <field name="previous_institute"/>
+                            <field name="previous_class"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Guardian" name="guardian">
+                            <group>
+                                <group>
+                                    <field name="father_name"/>
+                                    <field name="father_phone" widget="phone"/>
+                                    <field name="father_occupation"/>
+                                    <field name="mother_name"/>
+                                    <field name="mother_phone" widget="phone"/>
+                                </group>
+                                <group>
+                                    <field name="guardian_name"/>
+                                    <field name="guardian_relation"/>
+                                    <field name="guardian_phone" widget="phone"/>
+                                    <field name="guardian_email" widget="email"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="present_address"/>
+                                <field name="permanent_address"/>
+                            </group>
+                        </page>
+                        <page string="Assessment &amp; Fee" name="assessment">
+                            <group>
+                                <group string="Admission Test">
+                                    <field name="admission_test_marks"/>
+                                    <field name="interview_note"/>
+                                    <field name="reject_reason" invisible="state != 'rejected'"/>
+                                </group>
+                                <group string="Admission Fee" groups="al_ishra_madrasha.group_madrasha_accountant">
+                                    <field name="fee_type_id" readonly="state == 'enrolled'"/>
+                                    <field name="fee_amount" readonly="state == 'enrolled'"/>
+                                    <field name="invoice_id"/>
+                                    <field name="invoice_payment_state"/>
+                                    <field name="student_id"/>
+                                    <field name="company_id" invisible="1"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_madrasha_admission_search" model="ir.ui.view">
+        <field name="name">madrasha.admission.search</field>
+        <field name="model">madrasha.admission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_name"/>
+                <field name="name"/>
+                <field name="guardian_phone"/>
+                <field name="class_id"/>
+                <field name="student_type_id"/>
+                <filter string="To Review" name="to_review" domain="[('state', 'in', ('draft', 'submitted'))]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Enrolled" name="enrolled" domain="[('state', '=', 'enrolled')]"/>
+                <separator/>
+                <filter string="Applied Today" name="application_date_today" domain="[('application_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Applied This Week" name="application_date_week" domain="[('application_date', '&gt;=', (context_today() + relativedelta(weeks=-1, days=1, weekday=5)).strftime('%Y-%m-%d')), ('application_date', '&lt;=', (context_today() + relativedelta(weekday=4)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Applied This Month" name="application_date_month" domain="[('application_date', '&gt;=', context_today().strftime('%Y-%m-01')), ('application_date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <filter string="Applied Date" name="filter_application_date" date="application_date"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Student Type" name="group_type" context="{'group_by': 'student_type_id'}"/>
+                    <filter string="Class" name="group_class" context="{'group_by': 'class_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_madrasha_admission" model="ir.actions.act_window">
+        <field name="name">Admissions</field>
+        <field name="res_model">madrasha.admission</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a new admission application</p>
+            <p>Submit, approve and enrol: enrolment creates the student and the admission fee invoice.</p>
+        </field>
+    </record>
+</odoo>

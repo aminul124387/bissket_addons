@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_money_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <t t-set="paid" t-value="o.amount_total - o.amount_residual"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 11pt;">
+                        <div style="text-align:center; border-bottom: 2px solid #0B6E4F; padding-bottom: 6px;">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:55px;" alt="Logo"/>
+                            <h3 style="margin:4px 0; color:#0B6E4F;" t-out="company.name"/>
+                            <div style="font-size:9pt;"><t t-out="company.street or ''"/> <t t-out="company.city or ''"/>
+                                <t t-if="company.phone"> | <t t-out="company.phone"/></t></div>
+                            <div style="display:inline-block; margin-top:6px; padding:2px 16px; background:#0B6E4F; color:#fff; border-radius:12px;">
+                                MONEY RECEIPT
+                            </div>
+                        </div>
+                        <table style="width:100%; margin-top:10px; font-size:10pt;">
+                            <tr>
+                                <td><b>Receipt No:</b> <t t-out="o.name"/></td>
+                                <td style="text-align:right;"><b>Date:</b> <t t-out="o.invoice_date" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Student:</b> <t t-out="o.student_id.name or o.partner_id.name"/></td>
+                                <td style="text-align:right;"><b>Reg. No:</b> <t t-out="o.student_id.registration_no or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Class:</b> <t t-out="o.madrasha_class_id.name or ''"/>
+                                    <t t-if="o.student_id.roll_no"> | <b>Roll:</b> <t t-out="o.student_id.roll_no"/></t></td>
+                                <td style="text-align:right;"><b>Fee:</b>
+                                    <t t-out="dict(o._fields['madrasha_fee_category'].selection).get(o.madrasha_fee_category, '')"/>
+                                    <t t-if="o.fee_month"> (<t t-out="o.fee_month.strftime('%B %Y')"/>)</t></td>
+                            </tr>
+                        </table>
+                        <table class="table table-sm" style="width:100%; margin-top:10px; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background:#e8f4ef;">
+                                    <th style="text-align:left; padding:4px;">#</th>
+                                    <th style="text-align:left; padding:4px;">Description</th>
+                                    <th style="text-align:right; padding:4px;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')" t-as="line">
+                                    <td style="padding:4px;" t-out="line_index + 1"/>
+                                    <td style="padding:4px;" t-out="line.name"/>
+                                    <td style="padding:4px; text-align:right;" t-out="line.price_total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table style="width:55%; margin-left:45%; font-size:10.5pt;">
+                            <tr><td>Total</td><td style="text-align:right;" t-out="o.amount_total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></tr>
+                            <tr><td><b>Paid</b></td><td style="text-align:right;"><b t-out="paid" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr>
+                            <tr><td>Due</td><td style="text-align:right; color:#b3261e;" t-out="o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></tr>
+                        </table>
+                        <t t-set="payments" t-value="o._madrasha_payments()"/>
+                        <div t-if="payments" style="margin-top:8px; font-size:9pt;">
+                            <b>Payments received</b>
+                            <div t-foreach="payments" t-as="p">
+                                <t t-out="p['date']" t-options="{'widget': 'date'}"/> - <t t-out="p['journal_name']"/>
+                                (<t t-out="p['ref']"/>):
+                                <t t-out="p['amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                            </div>
+                        </div>
+                        <div style="margin-top:6px; font-size:9.5pt;">
+                            <b>In words:</b> <t t-out="o.currency_id.amount_to_text(paid)"/>
+                        </div>
+                        <div style="margin-top:8px; text-align:center;">
+                            <span t-if="o.payment_state in ('paid', 'in_payment')" style="border:2px solid #0B6E4F; color:#0B6E4F; padding:2px 14px; font-weight:bold;">PAID</span>
+                            <span t-elif="o.payment_state == 'partial'" style="border:2px solid #C9A227; color:#C9A227; padding:2px 14px; font-weight:bold;">PARTIALLY PAID</span>
+                            <span t-else="" style="border:2px solid #b3261e; color:#b3261e; padding:2px 14px; font-weight:bold;">UNPAID</span>
+                        </div>
+                        <table style="width:100%; margin-top:40px; font-size:9.5pt; text-align:center;">
+                            <tr>
+                                <td style="width:50%;"><div style="border-top:1px solid #555; width:70%; margin:auto;">Guardian</div></td>
+                                <td style="width:50%;"><div style="border-top:1px solid #555; width:70%; margin:auto;">Accountant / Cashier</div></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

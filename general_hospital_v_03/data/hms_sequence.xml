@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_hms_patient" model="ir.sequence">
+            <field name="name">Patient ID</field>
+            <field name="code">hms.patient</field>
+            <field name="prefix">P-%(y)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_doctor" model="ir.sequence">
+            <field name="name">Doctor Code</field>
+            <field name="code">hms.doctor</field>
+            <field name="prefix">DR-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_broker" model="ir.sequence">
+            <field name="name">Broker Code</field>
+            <field name="code">hms.broker</field>
+            <field name="prefix">BRK-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_bill" model="ir.sequence">
+            <field name="name">Hospital Bill</field>
+            <field name="code">hms.bill</field>
+            <field name="prefix">BIL/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_bill_opd" model="ir.sequence">
+            <field name="name">OPD Bill</field>
+            <field name="code">hms.bill.opd</field>
+            <field name="prefix">OPD/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_bill_investigation" model="ir.sequence">
+            <field name="name">Investigation Bill</field>
+            <field name="code">hms.bill.investigation</field>
+            <field name="prefix">INV/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_bill_admission" model="ir.sequence">
+            <field name="name">IPD Final Bill</field>
+            <field name="code">hms.bill.admission</field>
+            <field name="prefix">IPD/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_bill_pharmacy" model="ir.sequence">
+            <field name="name">Pharmacy Sale</field>
+            <field name="code">hms.bill.pharmacy</field>
+            <field name="prefix">PH/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_appointment" model="ir.sequence">
+            <field name="name">Appointment</field>
+            <field name="code">hms.appointment</field>
+            <field name="prefix">APT/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_admission" model="ir.sequence">
+            <field name="name">Admission</field>
+            <field name="code">hms.admission</field>
+            <field name="prefix">ADM/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_lab_test" model="ir.sequence">
+            <field name="name">Lab No</field>
+            <field name="code">hms.lab.test</field>
+            <field name="prefix">LAB%(y)s%(month)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_lab_sample" model="ir.sequence">
+            <field name="name">Sample No</field>
+            <field name="code">hms.lab.sample</field>
+            <field name="prefix">S%(y)s%(month)s%(day)s</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_prescription" model="ir.sequence">
+            <field name="name">Prescription</field>
+            <field name="code">hms.prescription</field>
+            <field name="prefix">RX/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_blood_donor" model="ir.sequence">
+            <field name="name">Blood Donor</field>
+            <field name="code">hms.blood.donor</field>
+            <field name="prefix">BD-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_blood_donation" model="ir.sequence">
+            <field name="name">Blood Donation</field>
+            <field name="code">hms.blood.donation</field>
+            <field name="prefix">DON/%(y)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_blood_request" model="ir.sequence">
+            <field name="name">Blood Request</field>
+            <field name="code">hms.blood.request</field>
+            <field name="prefix">BR/%(y)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_requisition" model="ir.sequence">
+            <field name="name">Requisition</field>
+            <field name="code">hms.requisition</field>
+            <field name="prefix">REQ/%(y)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_optic_prescription" model="ir.sequence">
+            <field name="name">Eye Prescription</field>
+            <field name="code">hms.optic.prescription</field>
+            <field name="prefix">EYE/%(y)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hms_ambulance_trip" model="ir.sequence">
+            <field name="name">Ambulance Trip</field>
+            <field name="code">hms.ambulance.trip</field>
+            <field name="prefix">AMB/%(y)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

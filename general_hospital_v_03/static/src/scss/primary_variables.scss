@@ -1,0 +1,33 @@
+// Hospital palette, following om_theme_lite: plum for primary buttons, teal for actions/links,
+// calmer greys and tag colours. Prepended so Odoo's derived variables recompute from these.
+$o-hms-primary: #714b67 !default;
+$o-hms-action: #017e84 !default;
+
+$o-community-color: $o-hms-primary !default;
+$o-brand-odoo: $o-hms-primary !default;
+$o-brand-primary: $o-hms-primary !default;
+$o-action: $o-hms-action !default;
+$o-main-link-color: $o-hms-action !default;
+
+$o-gray-100: #f7f8fa !default;
+$o-gray-200: #eceef2 !default;
+$o-gray-300: #dfe3e9 !default;
+$o-gray-400: #c6ccd6 !default;
+$o-gray-500: #9aa3b0 !default;
+$o-gray-600: #6b7480 !default;
+$o-gray-700: #4b535e !default;
+$o-gray-800: #333a44 !default;
+$o-gray-900: #1f242c !default;
+
+$o-success: #16a34a !default;
+$o-info: #0284c7 !default;
+$o-warning: #d97706 !default;
+$o-danger: #dc2626 !default;
+
+$o-colors: #9a948d, #bf5a52, #bd7a45, #b99a4b,
+           #6f8fae, #8d7595, #b07a61,
+           #5f968f, #5c688c, #ad6c83,
+           #6f9469, #8a7dad !default;
+
+$o-border-radius: 0.375rem !default;
+$o-border-radius-lg: 0.625rem !default;

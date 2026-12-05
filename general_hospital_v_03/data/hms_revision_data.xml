@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Reasons offered when an admission, investigation bill or lab order is revised or cancelled.
+         Remarks are always required as well. -->
+    <record id="cancel_reason_patient_request" model="hms.cancel.reason">
+        <field name="name">Patient / attendant request</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="cancel_reason_doctor_advice" model="hms.cancel.reason">
+        <field name="name">Doctor changed the advice</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="cancel_reason_wrong_entry" model="hms.cancel.reason">
+        <field name="name">Wrong entry (test / patient / doctor)</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="cancel_reason_duplicate" model="hms.cancel.reason">
+        <field name="name">Duplicate entry</field>
+        <field name="action">cancel</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="cancel_reason_price" model="hms.cancel.reason">
+        <field name="name">Price / discount correction</field>
+        <field name="applies_to">investigation</field>
+        <field name="action">revise</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="cancel_reason_sample" model="hms.cancel.reason">
+        <field name="name">Sample could not be collected</field>
+        <field name="applies_to">lab</field>
+        <field name="action">cancel</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="cancel_reason_test_unavailable" model="hms.cancel.reason">
+        <field name="name">Test / machine not available</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="cancel_reason_referred" model="hms.cancel.reason">
+        <field name="name">Referred to another hospital</field>
+        <field name="applies_to">admission</field>
+        <field name="action">cancel</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="cancel_reason_left" model="hms.cancel.reason">
+        <field name="name">Patient left / did not arrive</field>
+        <field name="action">cancel</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="cancel_reason_ward_change" model="hms.cancel.reason">
+        <field name="name">Consultant / department change</field>
+        <field name="applies_to">admission</field>
+        <field name="action">revise</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="cancel_reason_other" model="hms.cancel.reason">
+        <field name="name">Other (see remarks)</field>
+        <field name="sequence">99</field>
+    </record>
+</odoo>

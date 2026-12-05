@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="general_hospital_v_03.HmsPharmacyPos">
+        <div class="o_hms_pos">
+            <!-- top bar -->
+            <header class="o_hms_pos_top">
+                <div class="o_hms_pos_brand"><i class="fa fa-medkit"/> Super POS <small>Pharmacy</small></div>
+                <div class="btn-group">
+                    <button t-attf-class="btn btn-sm {{ state.tab === 'sale' ? 'btn-light' : 'btn-outline-light' }}"
+                            t-on-click="() => this.state.tab = 'sale'"><i class="fa fa-shopping-cart"/> Sale</button>
+                    <button t-attf-class="btn btn-sm {{ state.tab === 'returns' ? 'btn-light' : 'btn-outline-light' }}"
+                            t-on-click="openReturns"><i class="fa fa-undo"/> Returns</button>
+                </div>
+                <div class="o_hms_pos_session" t-if="state.summary">
+                    <i class="fa fa-user-circle"/> My sales today: <strong t-esc="money(state.summary.total)"/>
+                    (<t t-esc="state.summary.count"/>)
+                    <t t-foreach="state.summary.by_method" t-as="m" t-key="m.label">
+                        · <t t-esc="m.label"/> <t t-esc="money(m.value)"/>
+                    </t>
+                </div>
+                <button class="btn btn-sm btn-danger" t-on-click="close"><i class="fa fa-sign-out"/> Close</button>
+            </header>
+
+            <div class="o_hms_pos_body">
+                <!-- LEFT: products or returns -->
+                <section class="o_hms_pos_left">
+                    <t t-if="state.tab === 'sale'">
+                        <div class="o_hms_pos_search">
+                            <i class="fa fa-barcode"/>
+                            <input t-ref="search" class="form-control" placeholder="Scan barcode or search medicine / generic…"
+                                   t-on-keyup="onSearchKey" autofocus="autofocus"/>
+                        </div>
+                        <div class="o_hms_pos_products">
+                            <t t-foreach="state.products" t-as="p" t-key="p.id">
+                                <div class="o_hms_pos_product" t-on-click="() => this.addProduct(p)">
+                                    <div class="o_hms_pos_pname" t-esc="p.name"/>
+                                    <div class="o_hms_pos_generic"><t t-esc="p.generic"/> <t t-esc="p.strength"/></div>
+                                    <div class="d-flex justify-content-between align-items-end mt-auto">
+                                        <strong class="o_hms_pos_price" t-esc="money(p.price)"/>
+                                        <span t-if="p.qty_available !== null"
+                                              t-attf-class="badge {{ p.qty_available > 10 ? 'text-bg-success' : p.qty_available > 0 ? 'text-bg-warning' : 'text-bg-danger' }}">
+                                            <t t-esc="p.qty_available"/> <t t-esc="p.uom"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!state.products.length" class="text-muted p-4">No medicine found.</div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="p-3 overflow-auto h-100">
+                            <t t-if="state.patient and state.patient.admission">
+                                <h5><i class="fa fa-bed text-warning"/> Medicines on admission <t t-esc="state.patient.admission.name"/></h5>
+                                <table class="table table-sm bg-white">
+                                    <thead><tr><th>Date</th><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th/></tr></thead>
+                                    <tr t-foreach="state.admissionMedicines" t-as="c" t-key="c.id">
+                                        <td t-esc="c.date"/><td t-esc="c.name"/><td class="text-end" t-esc="c.qty"/>
+                                        <td class="text-end" t-esc="money(c.price)"/>
+                                        <td class="text-end"><button class="btn btn-sm btn-warning" t-on-click="() => this.returnAdmissionMedicine(c)">
+                                            <i class="fa fa-reply"/> Return</button></td>
+                                    </tr>
+                                    <tr t-if="!state.admissionMedicines.length"><td colspan="5" class="text-muted">No medicine charged.</td></tr>
+                                </table>
+                            </t>
+                            <div class="d-flex gap-2 align-items-center mb-2">
+                                <h5 class="mb-0 me-auto"><i class="fa fa-receipt fa-file-text-o"/> Pharmacy sales</h5>
+                                <input class="form-control form-control-sm w-auto" placeholder="Bill no / patient, Enter"
+                                       t-on-keyup="onSalesKey"/>
+                            </div>
+                            <t t-foreach="state.recentSales" t-as="s" t-key="s.id">
+                                <div class="card mb-2">
+                                    <div class="card-header d-flex justify-content-between py-1">
+                                        <span><strong t-esc="s.name"/> · <t t-esc="s.patient"/></span>
+                                        <span>Total <t t-esc="money(s.total)"/></span>
+                                    </div>
+                                    <ul class="list-group list-group-flush">
+                                        <li t-foreach="s.lines" t-as="l" t-key="l.id" class="list-group-item d-flex justify-content-between py-1">
+                                            <span t-att-class="l.state === 'cancelled' ? 'text-decoration-line-through text-muted' : ''">
+                                                <t t-esc="l.name"/> × <t t-esc="l.qty"/></span>
+                                            <button t-if="l.state !== 'cancelled'" class="btn btn-sm btn-outline-danger"
+                                                    t-on-click="() => this.returnSaleLine(s, l)"><i class="fa fa-undo"/> Return &amp; Refund</button>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </t>
+                            <div t-if="!state.recentSales.length" class="text-muted">No sales.</div>
+                        </div>
+                    </t>
+                </section>
+
+                <!-- RIGHT: patient, cart, payment -->
+                <aside class="o_hms_pos_right">
+                    <div class="o_hms_pos_patient">
+                        <t t-if="state.patient">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong t-esc="state.patient.name"/> <small class="text-muted" t-esc="state.patient.code"/>
+                                    <div class="small text-muted"><t t-esc="state.patient.mobile"/> · <t t-esc="state.patient.age"/>
+                                        <span t-if="state.patient.due" class="text-danger"> · Due <t t-esc="money(state.patient.due)"/></span></div>
+                                    <div t-if="state.patient.admission" class="badge text-bg-warning mt-1">
+                                        <i class="fa fa-bed"/> Admitted <t t-esc="state.patient.admission.name"/> · <t t-esc="state.patient.admission.bed"/>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-link text-danger" t-on-click="clearPatient" title="Remove patient"><i class="fa fa-times"/></button>
+                            </div>
+                            <div t-if="state.prescriptions.length" class="o_hms_pos_rx">
+                                <t t-foreach="state.prescriptions" t-as="rx" t-key="rx.id">
+                                    <button t-attf-class="btn btn-sm {{ state.prescriptionId === rx.id ? 'btn-primary' : 'btn-outline-primary' }}"
+                                            t-on-click="() => this.loadPrescription(rx)" t-att-title="rx.doctor">
+                                        <i class="fa fa-file-text-o"/> <t t-esc="rx.name"/> · <t t-esc="rx.date"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="position-relative">
+                                <input class="form-control" placeholder="Patient name / ID / mobile, or RX/… + Enter (walk-in if empty)"
+                                       t-on-keyup="onPatientKey"/>
+                                <div t-if="state.patients.length" class="o_hms_pos_dropdown">
+                                    <t t-foreach="state.patients" t-as="pt" t-key="pt.id">
+                                        <div class="o_hms_pos_dd_item" t-on-click="() => this.selectPatient(pt)">
+                                            <strong t-esc="pt.name"/> <small t-esc="pt.code"/> <small class="text-muted" t-esc="pt.mobile"/>
+                                            <span t-if="pt.admission" class="badge text-bg-warning ms-1">IPD</span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="o_hms_pos_cart">
+                        <t t-foreach="state.cart" t-as="l" t-key="l.product_id">
+                            <div class="o_hms_pos_line">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold" t-esc="l.name"/>
+                                    <div class="small text-muted"><t t-esc="money(l.price)"/> <t t-if="l.dosage">· <t t-esc="l.dosage"/></t>
+                                        <span t-if="l.stock !== null and l.stock &lt; l.qty" class="text-danger"> · stock <t t-esc="l.stock"/></span></div>
+                                </div>
+                                <div class="o_hms_pos_qty">
+                                    <button class="btn btn-sm btn-light" t-on-click="() => this.changeQty(l, -1)"><i class="fa fa-minus"/></button>
+                                    <input type="number" min="0" class="form-control form-control-sm" t-att-value="l.qty" t-on-change="(ev) => this.setQty(l, ev)"/>
+                                    <button class="btn btn-sm btn-light" t-on-click="() => this.changeQty(l, 1)"><i class="fa fa-plus"/></button>
+                                </div>
+                                <strong class="o_hms_pos_lt" t-esc="money(l.qty * l.price)"/>
+                                <button class="btn btn-sm btn-link text-danger" t-on-click="() => this.removeLine(l)"><i class="fa fa-trash"/></button>
+                            </div>
+                        </t>
+                        <div t-if="!state.cart.length" class="o_hms_pos_empty"><i class="fa fa-shopping-basket"/><div>Scan or click a medicine</div></div>
+                    </div>
+
+                    <div class="o_hms_pos_pay">
+                        <div t-if="state.patient and state.patient.admission" class="btn-group w-100 mb-2">
+                            <button t-attf-class="btn btn-sm {{ state.mode === 'sale' ? 'btn-success' : 'btn-outline-success' }}"
+                                    t-on-click="() => this.state.mode = 'sale'"><i class="fa fa-money"/> Cash Sale</button>
+                            <button t-attf-class="btn btn-sm {{ state.mode === 'admission' ? 'btn-warning' : 'btn-outline-warning' }}"
+                                    t-on-click="() => this.state.mode = 'admission'"><i class="fa fa-bed"/> Add to Admission Bill</button>
+                        </div>
+                        <div class="d-flex gap-2 mb-2" t-if="state.mode === 'sale'">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Disc %</span>
+                                <input type="number" min="0" max="100" class="form-control" t-model="state.discount"/>
+                            </div>
+                            <input t-if="hasDiscount" class="form-control form-control-sm" placeholder="Reason" t-model="state.discountReason"/>
+                        </div>
+                        <div class="o_hms_pos_totals">
+                            <div><span>Subtotal</span><span t-esc="money(subtotal)"/></div>
+                            <div t-if="discountAmount and state.mode === 'sale'"><span>Discount</span><span>- <t t-esc="money(discountAmount)"/></span></div>
+                            <div class="o_hms_pos_grand"><span>Total</span><span t-esc="money(state.mode === 'sale' ? total : subtotal)"/></div>
+                        </div>
+                        <t t-if="state.mode === 'sale'">
+                            <div class="o_hms_pos_methods">
+                                <t t-foreach="methods" t-as="m" t-key="m.key">
+                                    <button t-attf-class="btn {{ state.method === m.key ? 'btn-primary' : 'btn-light' }}"
+                                            t-on-click="() => this.state.method = m.key"><i t-attf-class="fa {{ m.icon }}"/> <t t-esc="m.label"/></button>
+                                </t>
+                            </div>
+                            <div class="d-flex gap-2 mt-2">
+                                <input t-if="state.method === 'cash'" type="number" class="form-control" placeholder="Tendered" t-model="state.tendered"/>
+                                <input t-else="" class="form-control" placeholder="Card last 4 / MFS TrxID" t-model="state.reference"/>
+                                <div t-if="state.method === 'cash' and change" class="o_hms_pos_change">Change <strong t-esc="money(change)"/></div>
+                            </div>
+                        </t>
+                        <div class="d-flex gap-2 mt-2">
+                            <button class="btn btn-outline-secondary" t-on-click="clearCart" title="Clear"><i class="fa fa-eraser"/></button>
+                            <button class="btn btn-outline-secondary" t-on-click="printLast" t-att-disabled="!(state.lastResult and state.lastResult.bill_id)"
+                                    title="Print last receipt"><i class="fa fa-print"/></button>
+                            <button class="btn btn-success btn-lg flex-grow-1 o_hms_pos_checkout" t-on-click="checkout" t-att-disabled="state.busy">
+                                <i t-attf-class="fa {{ state.busy ? 'fa-circle-o-notch fa-spin' : state.mode === 'admission' ? 'fa-bed' : 'fa-check' }}"/>
+                                <t t-if="state.mode === 'admission'"> Charge to Admission</t><t t-else=""> Pay &amp; Complete</t>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </t>
+</templates>

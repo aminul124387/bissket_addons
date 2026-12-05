@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_bill_form" model="ir.ui.view">
+        <field name="name">hms.bill.form</field>
+        <field name="model">hms.bill</field>
+        <field name="arch" type="xml">
+            <form string="Bill" class="o_hms_form">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Post" icon="fa-check-circle"
+                            class="btn-primary o_hms_btn_confirm" invisible="state != 'draft'"/>
+                    <button name="action_approve_discount" type="object" string="Approve Discount" icon="fa-thumbs-up"
+                            class="btn-success" invisible="state != 'to_approve'"
+                            groups="general_hospital_v_03.group_hms_manager"/>
+                    <button name="action_reject_discount" type="object" string="Reject Discount" icon="fa-thumbs-down"
+                            class="btn-danger" invisible="state != 'to_approve'"
+                            groups="general_hospital_v_03.group_hms_manager"/>
+                    <button name="action_register_payment" type="object" string="Collect Payment" icon="fa-money"
+                            class="btn-success o_hms_btn_pay" invisible="state != 'confirmed' or amount_due &lt;= 0"/>
+                    <button name="action_print_bill" type="object" string="Print" icon="fa-print"
+                            class="btn-secondary o_hms_btn_print" invisible="state == 'draft'"/>
+                    <button name="action_print_stickers" type="object" string="Stickers" icon="fa-barcode"
+                            class="btn-secondary" invisible="state == 'draft' or not lab_test_count"/>
+                    <button name="action_open_revise_wizard" type="object" string="Revise" icon="fa-pencil-square-o"
+                            class="btn-outline-primary" invisible="state != 'confirmed' or bill_type != 'investigation'"/>
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel / Refund" icon="fa-undo"
+                            class="btn-outline-danger" invisible="state == 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-book"
+                                invisible="not move_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Journal</span><span class="o_stat_text">Entries</span></div>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-credit-card"
+                                invisible="not payment_count">
+                            <field name="payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                        <button name="action_view_lab_tests" type="object" class="oe_stat_button" icon="fa-flask"
+                                invisible="not lab_test_count">
+                            <field name="lab_test_count" widget="statinfo" string="Lab Orders"/>
+                        </button>
+                        <button name="action_view_commissions" type="object" class="oe_stat_button" icon="fa-percent"
+                                invisible="not commission_total" groups="general_hospital_v_03.group_hms_manager">
+                            <field name="commission_total" widget="statinfo" string="Commission"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Paid" bg_color="text-bg-success"
+                            invisible="payment_status != 'paid' or state != 'confirmed'"/>
+                    <widget name="web_ribbon" title="Revised" bg_color="text-bg-info" invisible="state != 'cancelled' or not revision_ids"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled' or revision_ids"/>
+                    <widget name="web_ribbon" title="Needs Approval" bg_color="text-bg-warning" invisible="state != 'to_approve'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="bill_type" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                    </div>
+                    <div class="alert alert-info py-2" role="alert" invisible="not revised_from_id and not revision_ids">
+                        <span invisible="not revised_from_id">Revision R<field name="revision_no" class="d-inline"/> of
+                            <field name="revised_from_id" readonly="1" class="d-inline"/>. </span>
+                        <span invisible="not revision_ids">This bill was revised as
+                            <field name="revision_ids" widget="many2many_tags" readonly="1" class="d-inline"/>; use the revised bill.</span>
+                    </div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_id" readonly="state != 'draft'" options="{'no_quick_create': True}"/>
+                            <field name="patient_code"/>
+                            <field name="patient_mobile" widget="phone"/>
+                            <field name="patient_age"/>
+                            <field name="admission_id" readonly="state != 'draft'" invisible="bill_type not in ('investigation', 'admission', 'pharmacy', 'blood')"/>
+                            <field name="prescription_id" readonly="state != 'draft'"
+                                   invisible="bill_type not in ('investigation', 'pharmacy', 'opd_service')"/>
+                            <field name="optic_prescription_id" invisible="bill_type != 'optic'"/>
+                        </group>
+                        <group string="Doctor &amp; Referral">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="doctor_id" readonly="state != 'draft'"/>
+                            <field name="referred_by_id" readonly="state != 'draft'"/>
+                            <field name="broker_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="delivery_date" invisible="bill_type != 'investigation'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'" context="{'default_bill_id': id}">
+                                <list editable="bottom" decoration-muted="state == 'cancelled'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="category" optional="show"/>
+                                    <field name="department_id" optional="hide"/>
+                                    <field name="doctor_id" optional="hide"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="discount_percent" optional="show" readonly="1"/>
+                                    <field name="amount_gross" sum="Gross"/>
+                                    <field name="amount_bill_discount" optional="show"/>
+                                    <field name="amount_net" sum="Net"/>
+                                    <field name="state" widget="badge" optional="hide"
+                                           decoration-danger="state == 'cancelled'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="Discount" name="discount">
+                                    <field name="discount_category_id" readonly="state != 'draft'"/>
+                                    <label for="discount_value"/>
+                                    <div class="o_row">
+                                        <field name="discount_value" readonly="state != 'draft'"/>
+                                        <field name="discount_type" readonly="state != 'draft'" nolabel="1"/>
+                                    </div>
+                                    <field name="discount_reason" readonly="state != 'draft'"
+                                           required="discount_value and not discount_category_id"/>
+                                    <field name="discount_approved_by" invisible="not discount_approved_by"/>
+                                    <field name="corporate_id" readonly="state != 'draft'"/>
+                                    <field name="insurance_policy_id" readonly="state != 'draft'"/>
+                                </group>
+                                <group class="oe_subtotal_footer" name="totals">
+                                    <field name="amount_gross"/>
+                                    <field name="amount_line_discount" invisible="not amount_line_discount"/>
+                                    <field name="amount_bill_discount" invisible="not amount_bill_discount"/>
+                                    <field name="amount_net" class="fw-bold"/>
+                                    <field name="amount_insurance" invisible="not amount_insurance"/>
+                                    <field name="amount_patient" class="oe_subtotal_footer_separator"/>
+                                    <field name="amount_advance" invisible="not amount_advance" string="Advance Adjusted"/>
+                                    <field name="amount_paid" decoration-success="1"/>
+                                    <field name="amount_refunded" invisible="not amount_refunded"/>
+                                    <field name="amount_due" class="oe_subtotal_footer_separator" decoration-danger="amount_due &gt; 0"/>
+                                    <field name="payment_status" widget="badge" decoration-success="payment_status == 'paid'"
+                                           decoration-warning="payment_status == 'partial'" decoration-danger="payment_status == 'unpaid'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Payments" name="payments" invisible="not payment_count">
+                            <field name="payment_ids" readonly="1">
+                                <list decoration-danger="payment_type == 'outbound'">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="payment_type" string="Type"/>
+                                    <field name="hms_method"/>
+                                    <field name="hms_reference"/>
+                                    <field name="journal_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="create_uid" string="Collected By"/>
+                                    <button name="action_print_money_receipt" type="object" icon="fa-print" title="Money Receipt"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Accounting" name="accounting" groups="account.group_account_invoice">
+                            <group>
+                                <field name="move_id"/>
+                                <field name="insurance_move_id" invisible="not insurance_move_id"/>
+                                <field name="refund_move_ids" widget="many2many_tags" invisible="not refund_move_ids"/>
+                                <field name="picking_ids" widget="many2many_tags" invisible="not picking_ids"/>
+                                <field name="user_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="payment_count" invisible="1"/>
+                                <field name="lab_test_count" invisible="1"/>
+                            </group>
+                        </page>
+                        <page string="Cancellation" name="cancel" invisible="not cancel_reason">
+                            <group>
+                                <field name="cancel_reason_id"/>
+                                <field name="cancel_reason" string="Remarks"/>
+                                <field name="cancel_date"/>
+                                <field name="cancelled_by"/>
+                            </group>
+                        </page>
+                        <page string="Revisions &amp; Remarks" name="revisions" invisible="not revision_log_ids">
+                            <field name="revision_log_ids" readonly="1">
+                                <list decoration-danger="action == 'cancel'" decoration-warning="action == 'partial_cancel'"
+                                      decoration-info="action == 'revise'">
+                                    <field name="date"/>
+                                    <field name="action" widget="badge"/>
+                                    <field name="revision_no" string="Rev."/>
+                                    <field name="reason_id"/>
+                                    <field name="remarks"/>
+                                    <field name="changes"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_list" model="ir.ui.view">
+        <field name="name">hms.bill.list</field>
+        <field name="model">hms.bill</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-warning="state == 'to_approve'"
+                  decoration-danger="state == 'confirmed' and amount_due &gt; 0">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="bill_type" widget="badge"/>
+                <field name="patient_id"/>
+                <field name="doctor_id" optional="show"/>
+                <field name="referred_by_id" optional="hide"/>
+                <field name="broker_id" optional="hide"/>
+                <field name="department_id" optional="hide"/>
+                <field name="amount_gross" sum="Total" optional="hide"/>
+                <field name="amount_discount" sum="Total" optional="show"/>
+                <field name="amount_patient" sum="Total"/>
+                <field name="amount_paid" sum="Total"/>
+                <field name="amount_due" sum="Total"/>
+                <field name="payment_status" widget="badge" decoration-success="payment_status == 'paid'"
+                       decoration-warning="payment_status == 'partial'" decoration-danger="payment_status == 'unpaid'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'to_approve'"
+                       decoration-success="state == 'confirmed'"/>
+                <field name="user_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_search" model="ir.ui.view">
+        <field name="name">hms.bill.search</field>
+        <field name="model">hms.bill</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="barcode_search" string="Barcode"/>
+                <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
+                <field name="doctor_id"/>
+                <field name="referred_by_id"/>
+                <field name="broker_id"/>
+                <field name="department_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_approve" string="Waiting Discount Approval" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="due" string="With Due" domain="[('state', '=', 'confirmed'), ('amount_due', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="opd" string="OPD" domain="[('bill_type', 'in', ('opd', 'opd_service'))]"/>
+                <filter name="investigation" string="Investigation" domain="[('bill_type', '=', 'investigation')]"/>
+                <filter name="ipd" string="IPD" domain="[('bill_type', '=', 'admission')]"/>
+                <filter name="pharmacy" string="Pharmacy" domain="[('bill_type', '=', 'pharmacy')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <filter name="mine" string="My Bills" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_type" string="Bill Type" context="{'group_by': 'bill_type'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_doctor" string="Doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_user" string="Billed By" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_pivot" model="ir.ui.view">
+        <field name="name">hms.bill.pivot</field>
+        <field name="model">hms.bill</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="date" interval="day" type="row"/>
+                <field name="bill_type" type="col"/>
+                <field name="amount_patient" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_graph" model="ir.ui.view">
+        <field name="name">hms.bill.graph</field>
+        <field name="model">hms.bill</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="date" interval="day"/>
+                <field name="bill_type"/>
+                <field name="amount_net" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_hms_bill" model="ir.actions.act_window">
+        <field name="name">All Bills</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+    <record id="action_hms_bill_investigation" model="ir.actions.act_window">
+        <field name="name">Investigation Bills</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="domain">[('bill_type', '=', 'investigation')]</field>
+        <field name="context">{'default_bill_type': 'investigation'}</field>
+    </record>
+    <record id="action_hms_bill_opd_service" model="ir.actions.act_window">
+        <field name="name">OPD Service / Ticket</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('bill_type', '=', 'opd_service')]</field>
+        <field name="context">{'default_bill_type': 'opd_service'}</field>
+    </record>
+    <record id="action_hms_bill_pharmacy" model="ir.actions.act_window">
+        <field name="name">Pharmacy Sales</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('bill_type', '=', 'pharmacy')]</field>
+        <field name="context">{'default_bill_type': 'pharmacy'}</field>
+    </record>
+    <record id="action_hms_bill_ipd" model="ir.actions.act_window">
+        <field name="name">IPD Final Bills</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('bill_type', '=', 'admission')]</field>
+        <field name="context">{'default_bill_type': 'admission'}</field>
+    </record>
+    <record id="action_hms_bill_optic" model="ir.actions.act_window">
+        <field name="name">Optics Sales</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('bill_type', '=', 'optic')]</field>
+        <field name="context">{'default_bill_type': 'optic'}</field>
+    </record>
+    <record id="action_hms_bill_approval" model="ir.actions.act_window">
+        <field name="name">Discount Approvals</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'to_approve')]</field>
+    </record>
+    <record id="action_hms_bill_due" model="ir.actions.act_window">
+        <field name="name">Due Bills</field>
+        <field name="res_model">hms.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'confirmed'), ('amount_due', '&gt;', 0)]</field>
+    </record>
+
+    <!-- account.payment: hospital fields + money receipt -->
+    <record id="view_account_payment_form_hms" model="ir.ui.view">
+        <field name="name">account.payment.form.hms</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_print_money_receipt" type="object" string="Money Receipt" icon="fa-print"
+                        class="btn-secondary" invisible="not hms_patient_id"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <group string="Hospital" invisible="not hms_patient_id">
+                    <group>
+                        <field name="hms_patient_id" readonly="1"/>
+                        <field name="hms_bill_id" readonly="1"/>
+                        <field name="hms_admission_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="hms_method" readonly="1"/>
+                        <field name="hms_reference" readonly="1"/>
+                        <field name="hms_is_advance" readonly="1"/>
+                        <field name="hms_is_refund" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_account_payment_search_hms" model="ir.ui.view">
+        <field name="name">account.payment.search.hms</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="hms_patient_id"/>
+                <filter name="hospital" string="Hospital Collections" domain="[('hms_patient_id', '!=', False)]"/>
+                <filter name="group_hms_method" string="Collection Method" context="{'group_by': 'hms_method'}"/>
+                <filter name="group_hms_type" string="Bill Type" context="{'group_by': 'hms_bill_type'}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_hms_payments" model="ir.actions.act_window">
+        <field name="name">Collections &amp; Refunds</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('hms_patient_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>

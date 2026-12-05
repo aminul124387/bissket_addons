@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Academic year -->
+    <record id="view_madrasha_academic_year_list" model="ir.ui.view">
+        <field name="name">madrasha.academic.year.list</field>
+        <field name="model">madrasha.academic.year</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="is_current" widget="boolean_toggle"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_madrasha_academic_year" model="ir.actions.act_window">
+        <field name="name">Academic Years</field>
+        <field name="res_model">madrasha.academic.year</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Student type -->
+    <record id="view_madrasha_student_type_list" model="ir.ui.view">
+        <field name="name">madrasha.student.type.list</field>
+        <field name="model">madrasha.student.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_hifz"/>
+                <field name="student_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_student_type_form" model="ir.ui.view">
+        <field name="name">madrasha.student.type.form</field>
+        <field name="model">madrasha.student.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="is_hifz"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                            <field name="student_count"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description..."/>
+                    <field name="class_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="class_teacher_id"/>
+                            <field name="student_count"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_madrasha_student_type" model="ir.actions.act_window">
+        <field name="name">Student Types</field>
+        <field name="res_model">madrasha.student.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Class -->
+    <record id="view_madrasha_class_list" model="ir.ui.view">
+        <field name="name">madrasha.class.list</field>
+        <field name="model">madrasha.class</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="student_type_id"/>
+                <field name="class_teacher_id"/>
+                <field name="room"/>
+                <field name="capacity"/>
+                <field name="student_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_class_form" model="ir.ui.view">
+        <field name="name">madrasha.class.form</field>
+        <field name="model">madrasha.class</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_students" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Hifz Class A"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="student_type_id"/>
+                            <field name="code"/>
+                            <field name="class_teacher_id"/>
+                        </group>
+                        <group>
+                            <field name="room"/>
+                            <field name="capacity"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sections" name="sections">
+                            <field name="section_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="teacher_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Subjects (Kitab)" name="subjects">
+                            <field name="subject_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="subject_category"/>
+                                    <field name="teacher_ids" widget="many2many_tags"/>
+                                    <field name="full_marks"/>
+                                    <field name="pass_marks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Students" name="students">
+                            <field name="student_ids" readonly="1">
+                                <list>
+                                    <field name="roll_no"/>
+                                    <field name="registration_no"/>
+                                    <field name="name"/>
+                                    <field name="section_id"/>
+                                    <field name="guardian_phone"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_madrasha_class_search" model="ir.ui.view">
+        <field name="name">madrasha.class.search</field>
+        <field name="model">madrasha.class</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="student_type_id"/>
+                <field name="class_teacher_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Student Type" name="group_type" context="{'group_by': 'student_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_madrasha_class" model="ir.actions.act_window">
+        <field name="name">Classes</field>
+        <field name="res_model">madrasha.class</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_type': 1}</field>
+    </record>
+
+    <!-- Subject -->
+    <record id="view_madrasha_subject_list" model="ir.ui.view">
+        <field name="name">madrasha.subject.list</field>
+        <field name="model">madrasha.subject</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="subject_category"/>
+                <field name="class_ids" widget="many2many_tags"/>
+                <field name="teacher_ids" widget="many2many_tags"/>
+                <field name="full_marks"/>
+                <field name="pass_marks"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_subject_form" model="ir.ui.view">
+        <field name="name">madrasha.subject.form</field>
+        <field name="model">madrasha.subject</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Tafsir Jalalain"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="subject_category"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="full_marks"/>
+                            <field name="pass_marks"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="class_ids" widget="many2many_tags"/>
+                        <field name="teacher_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_madrasha_subject_search" model="ir.ui.view">
+        <field name="name">madrasha.subject.search</field>
+        <field name="model">madrasha.subject</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="class_ids"/>
+                <field name="teacher_ids"/>
+                <group>
+                    <filter string="Category" name="group_category" context="{'group_by': 'subject_category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_madrasha_subject" model="ir.actions.act_window">
+        <field name="name">Subjects (Kitab)</field>
+        <field name="res_model">madrasha.subject</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Grade -->
+    <record id="view_madrasha_grade_list" model="ir.ui.view">
+        <field name="name">madrasha.grade.list</field>
+        <field name="model">madrasha.grade</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="remark"/>
+                <field name="min_percent"/>
+                <field name="max_percent"/>
+                <field name="gpa"/>
+                <field name="is_fail"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_madrasha_grade" model="ir.actions.act_window">
+        <field name="name">Grade Scale</field>
+        <field name="res_model">madrasha.grade</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Holidays -->
+    <record id="view_madrasha_holiday_list" model="ir.ui.view">
+        <field name="name">madrasha.holiday.list</field>
+        <field name="model">madrasha.holiday</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-success="is_closure">
+                <field name="name"/>
+                <field name="holiday_type"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="hijri_label"/>
+                <field name="is_closure"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_holiday_calendar" model="ir.ui.view">
+        <field name="name">madrasha.holiday.calendar</field>
+        <field name="model">madrasha.holiday</field>
+        <field name="arch" type="xml">
+            <calendar string="Holidays" date_start="date_start" date_stop="date_end" color="holiday_type"
+                      mode="year" quick_create="0">
+                <field name="name"/>
+                <field name="hijri_label"/>
+                <field name="is_closure"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_madrasha_holiday_form" model="ir.ui.view">
+        <field name="name">madrasha.holiday.form</field>
+        <field name="model">madrasha.holiday</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="holiday_type"/>
+                            <field name="hijri_label"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="is_closure"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_madrasha_holiday" model="ir.actions.act_window">
+        <field name="name">Holidays &amp; Observances</field>
+        <field name="res_model">madrasha.holiday</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+</odoo>

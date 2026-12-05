@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Demo ambulances and drivers: fictional people and vehicles. -->
+<odoo>
+    <record id="demo_ambulance_service" model="product.product">
+        <field name="name">Ambulance Service</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">ambulance</field>
+    </record>
+
+    <record id="demo_driver_jamal" model="hms.ambulance.driver">
+        <field name="name">Md. Jamal Hossain</field>
+        <field name="code">DRV-01</field>
+        <field name="phone">01711-000101</field>
+        <field name="license_no">DK0000001L</field>
+        <field name="license_type">professional</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(years=2)).strftime('%Y-%m-%d')"/>
+        <field name="blood_group">o+</field>
+        <field name="emergency_contact">Rokeya Begum (wife)</field>
+        <field name="emergency_phone">01711-000102</field>
+    </record>
+    <record id="demo_driver_shafiq" model="hms.ambulance.driver">
+        <field name="name">Shafiqul Islam</field>
+        <field name="code">DRV-02</field>
+        <field name="phone">01811-000201</field>
+        <field name="license_no">DK0000002L</field>
+        <field name="license_type">professional</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(months=14)).strftime('%Y-%m-%d')"/>
+        <field name="blood_group">b+</field>
+    </record>
+    <record id="demo_driver_babul" model="hms.ambulance.driver">
+        <field name="name">Babul Mia</field>
+        <field name="code">DRV-03</field>
+        <field name="phone">01911-000301</field>
+        <field name="license_no">DK0000003L</field>
+        <field name="license_type">heavy</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(months=8)).strftime('%Y-%m-%d')"/>
+        <field name="blood_group">a+</field>
+    </record>
+    <record id="demo_driver_kamrul" model="hms.ambulance.driver">
+        <field name="name">Kamrul Hasan</field>
+        <field name="code">DRV-04</field>
+        <field name="phone">01611-000401</field>
+        <field name="license_no">DK0000004L</field>
+        <field name="license_type">professional</field>
+        <field name="license_expiry" eval="(DateTime.today() - relativedelta(days=20)).strftime('%Y-%m-%d')"/>
+        <field name="state">off_duty</field>
+        <field name="note">License renewal pending.</field>
+    </record>
+
+    <record id="demo_ambulance_1" model="hms.ambulance">
+        <field name="name">Ambulance 1 (AC)</field>
+        <field name="vehicle_no">Dhaka Metro-Cha 11-0001</field>
+        <field name="ambulance_type">ac</field>
+        <field name="driver_id" ref="demo_driver_jamal"/>
+        <field name="product_id" ref="demo_ambulance_service"/>
+        <field name="base_fare">800</field>
+        <field name="per_km_rate">40</field>
+        <field name="odometer">45210</field>
+    </record>
+    <record id="demo_ambulance_2" model="hms.ambulance">
+        <field name="name">Ambulance 2 (ICU)</field>
+        <field name="vehicle_no">Dhaka Metro-Cha 11-0002</field>
+        <field name="ambulance_type">icu</field>
+        <field name="driver_id" ref="demo_driver_shafiq"/>
+        <field name="product_id" ref="demo_ambulance_service"/>
+        <field name="base_fare">2500</field>
+        <field name="per_km_rate">80</field>
+        <field name="odometer">23110</field>
+    </record>
+    <record id="demo_ambulance_3" model="hms.ambulance">
+        <field name="name">Ambulance 3 (Basic)</field>
+        <field name="vehicle_no">Dhaka Metro-Cha 11-0003</field>
+        <field name="ambulance_type">basic</field>
+        <field name="driver_id" ref="demo_driver_babul"/>
+        <field name="product_id" ref="demo_ambulance_service"/>
+        <field name="base_fare">500</field>
+        <field name="per_km_rate">25</field>
+        <field name="odometer">81050</field>
+    </record>
+    <record id="demo_driver_jamal" model="hms.ambulance.driver"><field name="ambulance_id" ref="demo_ambulance_1"/></record>
+    <record id="demo_driver_shafiq" model="hms.ambulance.driver"><field name="ambulance_id" ref="demo_ambulance_2"/></record>
+    <record id="demo_driver_babul" model="hms.ambulance.driver"><field name="ambulance_id" ref="demo_ambulance_3"/></record>
+
+    <!-- one trip on the road, so the tracking board shows something -->
+    <record id="demo_trip_1" model="hms.ambulance.trip">
+        <field name="trip_type">emergency</field>
+        <field name="priority">2</field>
+        <field name="ambulance_id" ref="demo_ambulance_2"/>
+        <field name="patient_id" ref="demo_patient_karim"/>
+        <field name="caller_name">Son of patient</field>
+        <field name="caller_phone">01700-123456</field>
+        <field name="pickup">House 12, Road 5, Mirpur 10, Dhaka</field>
+        <field name="destination">Barakah General Hospital</field>
+        <field name="helper_name">Paramedic Nasima</field>
+    </record>
+    <function model="hms.ambulance.trip" name="action_start" eval="[[ref('demo_trip_1')]]"/>
+    <function model="hms.ambulance.trip" name="action_reach_pickup" eval="[[ref('demo_trip_1')]]"/>
+    <function model="hms.ambulance.trip" name="action_patient_on_board" eval="[[ref('demo_trip_1')]]"/>
+    <record id="demo_trip_1_loc" model="hms.ambulance.trip.log">
+        <field name="trip_id" ref="demo_trip_1"/>
+        <field name="status">location</field>
+        <field name="location">Mirpur Road, near Shyamoli</field>
+        <field name="latitude">23.7746</field>
+        <field name="longitude">90.3657</field>
+        <field name="note">Patient stable, about 15 minutes away</field>
+    </record>
+</odoo>

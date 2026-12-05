@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Admission (IPD) demo set: OT / ward services, admission packages, then admissions and extra investigation
+     bills pushed through the real workflow (admit, transfer, charges, advance, final bill, discharge, refund,
+     revise and cancel with remarks). Demo databases only. -->
+<odoo>
+    <!-- ===================== IPD / OT services ===================== -->
+    <record id="demo_svc_ot_charge" model="product.product">
+        <field name="name">Operation Theatre Charge</field>
+        <field name="type">service</field>
+        <field name="list_price">8000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_surgeon_fee" model="product.product">
+        <field name="name">Surgeon Fee</field>
+        <field name="type">service</field>
+        <field name="list_price">15000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_anaesthesia" model="product.product">
+        <field name="name">Anaesthesia Fee</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_oxygen" model="product.product">
+        <field name="name">Oxygen (per hour)</field>
+        <field name="type">service</field>
+        <field name="list_price">150</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">admission</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_nebulization" model="product.product">
+        <field name="name">Nebulization</field>
+        <field name="type">service</field>
+        <field name="list_price">200</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">admission</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_dressing" model="product.product">
+        <field name="name">Wound Dressing</field>
+        <field name="type">service</field>
+        <field name="list_price">500</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_svc_monitor" model="product.product">
+        <field name="name">Cardiac Monitor (per day)</field>
+        <field name="type">service</field>
+        <field name="list_price">1500</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">icu</field>
+        <field name="hms_daily_charge">True</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+
+    <!-- ===================== packages ===================== -->
+    <record id="demo_pkg_item_nvd" model="product.product">
+        <field name="name">Normal Delivery Package</field>
+        <field name="type">service</field>
+        <field name="list_price">25000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_pkg_nvd" model="hms.package">
+        <field name="name">Normal Delivery (2 days cabin)</field>
+        <field name="product_id" ref="demo_pkg_item_nvd"/>
+        <field name="price">25000</field>
+        <field name="category">procedure</field>
+        <field name="included_bed_days">2</field>
+        <field name="ward_type">cabin</field>
+        <field name="description">Delivery, labour room, 2 cabin days and one consultant visit per day.</field>
+    </record>
+    <record id="demo_pkg_nvd_visit" model="hms.package.line">
+        <field name="package_id" ref="demo_pkg_nvd"/>
+        <field name="product_id" ref="product_doctor_visit"/>
+        <field name="quantity">2</field>
+    </record>
+    <record id="demo_pkg_item_appendix" model="product.product">
+        <field name="name">Laparoscopic Appendectomy Package</field>
+        <field name="type">service</field>
+        <field name="list_price">55000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_pkg_appendix" model="hms.package">
+        <field name="name">Laparoscopic Appendectomy (3 days)</field>
+        <field name="product_id" ref="demo_pkg_item_appendix"/>
+        <field name="price">55000</field>
+        <field name="category">procedure</field>
+        <field name="included_bed_days">3</field>
+        <field name="description">Surgery, OT, anaesthesia, 3 bed days in any ward, dressings.</field>
+    </record>
+    <record id="demo_pkg_appendix_ot" model="hms.package.line">
+        <field name="package_id" ref="demo_pkg_appendix"/>
+        <field name="product_id" ref="demo_svc_ot_charge"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="demo_pkg_appendix_surgeon" model="hms.package.line">
+        <field name="package_id" ref="demo_pkg_appendix"/>
+        <field name="product_id" ref="demo_svc_surgeon_fee"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="demo_pkg_appendix_anaesthesia" model="hms.package.line">
+        <field name="package_id" ref="demo_pkg_appendix"/>
+        <field name="product_id" ref="demo_svc_anaesthesia"/>
+        <field name="quantity">1</field>
+    </record>
+    <record id="demo_pkg_appendix_dressing" model="hms.package.line">
+        <field name="package_id" ref="demo_pkg_appendix"/>
+        <field name="product_id" ref="demo_svc_dressing"/>
+        <field name="quantity">2</field>
+    </record>
+    <record id="demo_pkg_item_csection" model="product.product">
+        <field name="name">Caesarean Section Package</field>
+        <field name="type">service</field>
+        <field name="list_price">60000</field>
+        <field name="sale_ok">True</field>
+        <field name="is_hms_service">True</field>
+        <field name="hms_category">procedure</field>
+        <field name="categ_id" ref="product_category_hospital"/>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="demo_pkg_csection" model="hms.package">
+        <field name="name">Caesarean Section (4 days cabin)</field>
+        <field name="product_id" ref="demo_pkg_item_csection"/>
+        <field name="price">60000</field>
+        <field name="category">procedure</field>
+        <field name="included_bed_days">4</field>
+        <field name="ward_type">cabin</field>
+    </record>
+
+    <!-- admissions, extra investigation bills, revisions and cancellations (real workflow) -->
+    <function model="hms.demo.data" name="create_admission_demo"/>
+</odoo>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- product category for hospital services -->
+        <record id="product_category_hospital" model="product.category">
+            <field name="name">Hospital Services</field>
+        </record>
+        <record id="product_category_medicine" model="product.category">
+            <field name="name">Medicines</field>
+        </record>
+
+        <!-- items used automatically -->
+        <record id="product_consultation" model="product.product">
+            <field name="name">Doctor Consultation Fee</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">opd</field>
+            <field name="list_price">0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_registration" model="product.product">
+            <field name="name">Patient Registration Fee</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">other</field>
+            <field name="list_price">50</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_admission_fee" model="product.product">
+            <field name="name">Admission Fee</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">admission</field>
+            <field name="list_price">500</field>
+            <field name="auto_add_on_admission" eval="True"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_service_charge" model="product.product">
+            <field name="name">Nursing &amp; Service Charge (per day)</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">admission</field>
+            <field name="list_price">300</field>
+            <field name="auto_add_on_admission" eval="True"/>
+            <field name="hms_daily_charge" eval="True"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_doctor_visit" model="product.product">
+            <field name="name">Consultant IPD Visit</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">admission</field>
+            <field name="list_price">1000</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_blood_whole" model="product.product">
+            <field name="name">Blood Bag - Whole Blood (Screened)</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="product_category_hospital"/>
+            <field name="is_hms_service" eval="True"/>
+            <field name="hms_category">blood</field>
+            <field name="list_price">1500</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+
+        <record id="patient_walk_in" model="hms.patient">
+            <field name="name">Walk-in Customer</field>
+            <field name="gender">other</field>
+        </record>
+
+        <!-- sample types -->
+        <record id="sample_blood_edta" model="hms.sample.type"><field name="name">Blood (EDTA)</field><field name="container">Purple top EDTA tube</field><field name="sequence">1</field></record>
+        <record id="sample_blood_plain" model="hms.sample.type"><field name="name">Blood (Serum)</field><field name="container">Red top plain tube</field><field name="sequence">2</field></record>
+        <record id="sample_blood_fluoride" model="hms.sample.type"><field name="name">Blood (Fluoride)</field><field name="container">Grey top tube</field><field name="sequence">3</field></record>
+        <record id="sample_blood_citrate" model="hms.sample.type"><field name="name">Blood (Citrate)</field><field name="container">Blue top tube</field><field name="sequence">4</field></record>
+        <record id="sample_urine" model="hms.sample.type"><field name="name">Urine</field><field name="container">Sterile urine container</field><field name="sequence">5</field></record>
+        <record id="sample_stool" model="hms.sample.type"><field name="name">Stool</field><field name="container">Stool container</field><field name="sequence">6</field></record>
+        <record id="sample_swab" model="hms.sample.type"><field name="name">Swab</field><field name="container">Swab with transport medium</field><field name="sequence">7</field></record>
+
+        <!-- medication masters -->
+        <record id="dose_unit_mg" model="hms.dose.unit"><field name="name">mg</field></record>
+        <record id="dose_unit_ml" model="hms.dose.unit"><field name="name">ml</field></record>
+        <record id="dose_unit_tab" model="hms.dose.unit"><field name="name">Tablet</field></record>
+        <record id="dose_unit_cap" model="hms.dose.unit"><field name="name">Capsule</field></record>
+        <record id="dose_unit_drop" model="hms.dose.unit"><field name="name">Drop</field></record>
+        <record id="dose_unit_puff" model="hms.dose.unit"><field name="name">Puff</field></record>
+        <record id="route_oral" model="hms.drug.route"><field name="name">Oral</field><field name="code">PO</field></record>
+        <record id="route_iv" model="hms.drug.route"><field name="name">Intravenous</field><field name="code">IV</field></record>
+        <record id="route_im" model="hms.drug.route"><field name="name">Intramuscular</field><field name="code">IM</field></record>
+        <record id="route_sc" model="hms.drug.route"><field name="name">Subcutaneous</field><field name="code">SC</field></record>
+        <record id="route_topical" model="hms.drug.route"><field name="name">Topical</field></record>
+        <record id="route_inhal" model="hms.drug.route"><field name="name">Inhalation</field></record>
+        <record id="freq_101" model="hms.dose.frequency"><field name="name">1+0+1</field><field name="description">Morning and night</field><field name="times_per_day">2</field><field name="sequence">1</field></record>
+        <record id="freq_111" model="hms.dose.frequency"><field name="name">1+1+1</field><field name="description">Three times daily</field><field name="times_per_day">3</field><field name="sequence">2</field></record>
+        <record id="freq_001" model="hms.dose.frequency"><field name="name">0+0+1</field><field name="description">At night</field><field name="times_per_day">1</field><field name="sequence">3</field></record>
+        <record id="freq_100" model="hms.dose.frequency"><field name="name">1+0+0</field><field name="description">Morning</field><field name="times_per_day">1</field><field name="sequence">4</field></record>
+        <record id="freq_sos" model="hms.dose.frequency"><field name="name">SOS</field><field name="description">When needed</field><field name="times_per_day">1</field><field name="sequence">5</field></record>
+
+        <!-- discount categories -->
+        <record id="discount_staff" model="hms.discount.category"><field name="name">Staff / Family</field><field name="max_percent">50</field><field name="requires_approval" eval="False"/></record>
+        <record id="discount_poor" model="hms.discount.category"><field name="name">Poor Fund</field><field name="max_percent">100</field></record>
+        <record id="discount_doctor" model="hms.discount.category"><field name="name">Doctor Request</field><field name="max_percent">30</field></record>
+        <record id="discount_management" model="hms.discount.category"><field name="name">Management Approval</field><field name="max_percent">80</field></record>
+
+        <!-- blood components -->
+        <record id="component_whole" model="hms.blood.component.choice"><field name="name">Whole Blood</field><field name="code">whole</field><field name="product_id" ref="product_blood_whole"/></record>
+        <record id="component_prbc" model="hms.blood.component.choice"><field name="name">Packed Red Cells</field><field name="code">prbc</field><field name="product_id" ref="product_blood_whole"/></record>
+        <record id="component_ffp" model="hms.blood.component.choice"><field name="name">Fresh Frozen Plasma</field><field name="code">ffp</field><field name="product_id" ref="product_blood_whole"/></record>
+        <record id="component_platelet" model="hms.blood.component.choice"><field name="name">Platelet Concentrate</field><field name="code">platelet</field><field name="product_id" ref="product_blood_whole"/></record>
+
+        <!-- core departments -->
+        <record id="dept_medicine" model="hms.department"><field name="name">Medicine</field><field name="code">MED</field></record>
+        <record id="dept_surgery" model="hms.department"><field name="name">Surgery</field><field name="code">SUR</field></record>
+        <record id="dept_gynae" model="hms.department"><field name="name">Gynae &amp; Obs</field><field name="code">GYN</field></record>
+        <record id="dept_paediatrics" model="hms.department"><field name="name">Paediatrics</field><field name="code">PED</field></record>
+        <record id="dept_cardiology" model="hms.department"><field name="name">Cardiology</field><field name="code">CAR</field></record>
+        <record id="dept_pathology" model="hms.department"><field name="name">Pathology</field><field name="code">PATH</field><field name="department_type">diagnostic</field></record>
+        <record id="dept_radiology" model="hms.department"><field name="name">Radiology &amp; Imaging</field><field name="code">RAD</field><field name="department_type">diagnostic</field></record>
+        <record id="dept_emergency" model="hms.department"><field name="name">Emergency</field><field name="code">EMR</field></record>
+        <record id="dept_icu" model="hms.department"><field name="name">ICU / CCU</field><field name="code">ICU</field><field name="department_type">ward</field></record>
+        <record id="dept_pharmacy" model="hms.department"><field name="name">Pharmacy</field><field name="code">PHA</field><field name="department_type">support</field></record>
+    </data>
+
+    <record id="cron_expire_blood_bags" model="ir.cron">
+        <field name="name">Hospital: expire blood bags</field>
+        <field name="model_id" ref="model_hms_blood_bag"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire_bags()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

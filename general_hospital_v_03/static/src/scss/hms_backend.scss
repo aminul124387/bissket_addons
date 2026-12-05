@@ -1,0 +1,69 @@
+// ---------------------------------------------------------------- buttons
+// Every hospital action carries an icon; colour tells the kind of step.
+.o_hms_form .o_form_statusbar .o_statusbar_buttons,
+.o_list_renderer, .modal-footer {
+    .btn {
+        // shape only: colours and hover colours are Odoo's standard button colours
+        border-radius: 8px;
+        font-weight: 500;
+        .fa { margin-right: .35rem; }
+    }
+}
+.o_hms_form .o_form_statusbar .o_statusbar_buttons .btn-secondary {
+    &.o_hms_btn_lab { border-left: 3px solid #0284c7; }
+    &.o_hms_btn_ipd { border-left: 3px solid #d97706; }
+    &.o_hms_btn_print { border-left: 3px solid #6b7480; }
+}
+
+// ---------------------------------------------------------------- form polish
+.o_hms_form {
+    .o_form_sheet_bg .o_form_sheet {
+        border-radius: 14px;
+        border: 1px solid $o-gray-200;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .06);
+    }
+    .o_group .o_horizontal_separator, .o_inner_group > div > .o_horizontal_separator {
+        color: $o-hms-primary;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: .78rem;
+        letter-spacing: .04em;
+        border-bottom: 2px solid rgba($o-hms-primary, .15);
+    }
+    .oe_title h1 { font-weight: 700; }
+    .oe_button_box .oe_stat_button {
+        border-radius: 10px;
+        .fa { color: $o-hms-action; }
+    }
+    .o_notebook .nav-tabs .nav-link.active { border-top: 3px solid $o-hms-action; font-weight: 600; }
+}
+.o_hms_mini_kpis .o_hms_kpi_mini {
+    border-radius: 10px;
+    padding: .55rem .8rem;
+    display: flex;
+    flex-direction: column;
+    > span { font-size: .75rem; color: $o-gray-600; text-transform: uppercase; letter-spacing: .03em; }
+    .o_field_widget { font-size: 1.15rem; font-weight: 700; }
+}
+.o_hms_rx_symbol { font-family: serif; font-size: 2rem; color: $o-hms-primary; margin: 0; }
+.o_hms_eye_table td, .o_hms_eye_table th { vertical-align: middle; }
+
+// ---------------------------------------------------------------- kanban
+.o_hms_kanban .o_kanban_record { border-radius: 12px; }
+.o_hms_bed_board .o_kanban_record {
+    border-radius: 12px;
+    border-left: 5px solid $o-gray-400;
+    &.o_hms_bed_available { border-left-color: #16a34a; }
+    &.o_hms_bed_occupied { border-left-color: #dc2626; background: rgba(#dc2626, .03); }
+    &.o_hms_bed_cleaning, &.o_hms_bed_reserved { border-left-color: #d97706; }
+    &.o_hms_bed_maintenance { border-left-color: #6b7480; opacity: .8; }
+}
+
+
+// Ambulance tracking board
+.o_hms_amb_board {
+    .o_hms_amb { border-left: 4px solid $success; }
+    .o_hms_amb_on_trip { border-left-color: $danger; }
+    .o_hms_amb_maintenance { border-left-color: $gray-500; }
+    .o_hms_amb_trip { background: rgba($danger, 0.07); }
+}

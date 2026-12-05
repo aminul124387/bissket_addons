@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= INSURANCE ================= -->
+    <record id="view_hms_insurance_plan_form" model="ir.ui.view">
+        <field name="name">hms.insurance.plan.form</field>
+        <field name="model">hms.insurance.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="insurance_company_id" context="{'default_is_insurance_company': True, 'default_is_company': True}"/>
+                        <field name="max_per_bill"/>
+                    </group>
+                    <field name="coverage_ids">
+                        <list editable="bottom">
+                            <field name="category"/>
+                            <field name="percent"/>
+                        </list>
+                    </field>
+                    <field name="notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_insurance_plan" model="ir.actions.act_window">
+        <field name="name">Insurance Plans</field>
+        <field name="res_model">hms.insurance.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_hms_corporate" model="ir.actions.act_window">
+        <field name="name">Corporate Clients</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_hms_corporate', '=', True)]</field>
+        <field name="context">{'default_is_hms_corporate': True, 'default_is_company': True}</field>
+    </record>
+    <record id="view_partner_form_hms" model="ir.ui.view">
+        <field name="name">res.partner.form.hms</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hospital" name="hospital">
+                    <group>
+                        <field name="is_hms_corporate"/>
+                        <field name="is_insurance_company"/>
+                    </group>
+                    <field name="hms_corporate_discount_ids" invisible="not is_hms_corporate">
+                        <list editable="bottom">
+                            <field name="category"/>
+                            <field name="discount_percent"/>
+                            <field name="valid_until"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ================= REQUISITION ================= -->
+    <record id="view_hms_requisition_form" model="ir.ui.view">
+        <field name="name">hms.requisition.form</field>
+        <field name="model">hms.requisition</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" icon="fa-paper-plane" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" icon="fa-thumbs-up" class="btn-success" invisible="state != 'submitted'"
+                            groups="general_hospital_v_03.group_hms_manager"/>
+                    <button name="action_issue" type="object" string="Issue from Store" icon="fa-truck" class="btn-info" invisible="state != 'approved'"/>
+                    <button name="action_create_rfq" type="object" string="Create Purchase RFQ" icon="fa-shopping-cart" class="btn-warning"
+                            invisible="state not in ('submitted', 'approved')"/>
+                    <button name="action_reject" type="object" string="Reject" icon="fa-times" class="btn-outline-danger"
+                            invisible="state not in ('submitted', 'approved')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="requested_by"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="approved_by"/>
+                            <field name="picking_id"/>
+                            <field name="purchase_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state in ('issued', 'rejected')">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="available_qty"/>
+                            <field name="issued_qty"/>
+                            <field name="uom_id"/>
+                        </list>
+                    </field>
+                    <field name="note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_requisition_list" model="ir.ui.view">
+        <field name="name">hms.requisition.list</field>
+        <field name="model">hms.requisition</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="department_id"/>
+                <field name="requested_by"/>
+                <field name="state" widget="badge" decoration-warning="state == 'submitted'" decoration-success="state == 'issued'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_requisition" model="ir.actions.act_window">
+        <field name="name">Store Requisitions</field>
+        <field name="res_model">hms.requisition</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- purchase approval -->
+    <record id="view_purchase_order_form_hms" model="ir.ui.view">
+        <field name="name">purchase.order.form.hms</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="hms_requisition_id" invisible="not hms_requisition_id"/>
+                <field name="hms_approved_by" invisible="not hms_approved_by"/>
+                <field name="hms_needs_approval" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_hms_purchase_to_approve" model="ir.actions.act_window">
+        <field name="name">Purchases to Approve</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'to approve')]</field>
+    </record>
+    <record id="action_hms_purchase" model="ir.actions.act_window">
+        <field name="name">Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= OPTICS ================= -->
+    <record id="view_hms_optic_form" model="ir.ui.view">
+        <field name="name">hms.optic.prescription.form</field>
+        <field name="model">hms.optic.prescription</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_bill" type="object" string="Create Sale" icon="fa-shopping-cart" class="btn-primary"/>
+                    <button name="action_ordered" type="object" string="Ordered" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_ready" type="object" string="Ready" class="btn-info" invisible="state != 'ordered'"/>
+                    <button name="action_delivered" type="object" string="Delivered" icon="fa-check" class="btn-success" invisible="state != 'ready'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="doctor_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="lens_type"/>
+                            <field name="lens_coating"/>
+                            <field name="frame"/>
+                            <field name="delivery_date"/>
+                        </group>
+                    </group>
+                    <table class="table table-sm table-bordered text-center o_hms_eye_table">
+                        <thead><tr><th/><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>VA</th></tr></thead>
+                        <tbody>
+                            <tr><th>Right (RE)</th><td><field name="re_sph" nolabel="1"/></td><td><field name="re_cyl" nolabel="1"/></td>
+                                <td><field name="re_axis" nolabel="1"/></td><td><field name="re_add" nolabel="1"/></td><td><field name="re_va" nolabel="1"/></td></tr>
+                            <tr><th>Left (LE)</th><td><field name="le_sph" nolabel="1"/></td><td><field name="le_cyl" nolabel="1"/></td>
+                                <td><field name="le_axis" nolabel="1"/></td><td><field name="le_add" nolabel="1"/></td><td><field name="le_va" nolabel="1"/></td></tr>
+                        </tbody>
+                    </table>
+                    <group><field name="pd"/></group>
+                    <field name="bill_ids" readonly="1">
+                        <list><field name="name"/><field name="amount_patient"/><field name="amount_due"/><field name="currency_id" column_invisible="1"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_optic" model="ir.actions.act_window">
+        <field name="name">Eye Prescriptions</field>
+        <field name="res_model">hms.optic.prescription</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= AMBULANCE ================= -->
+
+
+
+
+
+
+
+    <!-- ================= LINEN ================= -->
+    <record id="view_hms_linen_item_list" model="ir.ui.view">
+        <field name="name">hms.linen.item.list</field>
+        <field name="model">hms.linen.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="in_store &lt; par_level">
+                <field name="name"/>
+                <field name="par_level"/>
+                <field name="in_store"/>
+                <field name="in_wards"/>
+                <field name="in_laundry"/>
+                <field name="damaged"/>
+                <field name="total_qty"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_linen_item" model="ir.actions.act_window">
+        <field name="name">Linen Stock</field>
+        <field name="res_model">hms.linen.item</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_linen_move_list" model="ir.ui.view">
+        <field name="name">hms.linen.move.list</field>
+        <field name="model">hms.linen.move</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-success="state == 'done'">
+                <header>
+                    <button name="action_done" type="object" string="Validate" icon="fa-check" class="btn-primary"/>
+                </header>
+                <field name="date"/>
+                <field name="item_id"/>
+                <field name="move_type"/>
+                <field name="ward_id"/>
+                <field name="qty"/>
+                <field name="user_id"/>
+                <field name="note"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_linen_move" model="ir.actions.act_window">
+        <field name="name">Laundry &amp; Linen Movements</field>
+        <field name="res_model">hms.linen.move</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ================= CONFIG ================= -->
+    <record id="view_hms_department_list" model="ir.ui.view">
+        <field name="name">hms.department.list</field>
+        <field name="model">hms.department</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="department_type"/>
+                <field name="parent_id"/>
+                <field name="head_doctor_id"/>
+                <field name="location_id" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">hms.department</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_discount_category_list" model="ir.ui.view">
+        <field name="name">hms.discount.category.list</field>
+        <field name="model">hms.discount.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="max_percent"/>
+                <field name="requires_approval"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_discount_category" model="ir.actions.act_window">
+        <field name="name">Discount Categories</field>
+        <field name="res_model">hms.discount.category</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_hms_dose_unit" model="ir.actions.act_window">
+        <field name="name">Dose Units</field>
+        <field name="res_model">hms.dose.unit</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_dose_unit_list" model="ir.ui.view">
+        <field name="name">hms.dose.unit.list</field>
+        <field name="model">hms.dose.unit</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="active" widget="boolean_toggle"/></list></field>
+    </record>
+    <record id="action_hms_drug_route" model="ir.actions.act_window">
+        <field name="name">Drug Routes</field>
+        <field name="res_model">hms.drug.route</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_drug_route_list" model="ir.ui.view">
+        <field name="name">hms.drug.route.list</field>
+        <field name="model">hms.drug.route</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="code"/><field name="active" widget="boolean_toggle"/></list></field>
+    </record>
+    <record id="action_hms_dose_frequency" model="ir.actions.act_window">
+        <field name="name">Dose Frequencies</field>
+        <field name="res_model">hms.dose.frequency</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_dose_frequency_list" model="ir.ui.view">
+        <field name="name">hms.dose.frequency.list</field>
+        <field name="model">hms.dose.frequency</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/>
+            <field name="description"/><field name="times_per_day"/><field name="active" widget="boolean_toggle"/></list></field>
+    </record>
+
+    <record id="view_users_form_hms" model="ir.ui.view">
+        <field name="name">res.users.form.hms</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hospital" name="hospital">
+                    <group><field name="hms_discount_limit"/></group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_hms" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.hms</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority">20</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Hospital" string="Hospital" name="general_hospital_v_03" groups="general_hospital_v_03.group_hms_admin">
+                    <block title="Payment Journals" name="hms_journals">
+                        <setting string="Collection Journals" help="Journals used when the cashier collects by each method">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_cash_journal_id" class="col-lg-4"/><field name="hms_cash_journal_id"/></div>
+                                <div class="row"><label for="hms_card_journal_id" class="col-lg-4"/><field name="hms_card_journal_id"/></div>
+                                <div class="row"><label for="hms_mfs_journal_id" class="col-lg-4"/><field name="hms_mfs_journal_id"/></div>
+                                <div class="row"><label for="hms_bank_journal_id" class="col-lg-4"/><field name="hms_bank_journal_id"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Accounting" help="Invoices, commission bills and discount account">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_sale_journal_id" class="col-lg-4"/><field name="hms_sale_journal_id"/></div>
+                                <div class="row"><label for="hms_commission_journal_id" class="col-lg-4"/><field name="hms_commission_journal_id"/></div>
+                                <div class="row"><label for="hms_commission_account_id" class="col-lg-4"/><field name="hms_commission_account_id"/></div>
+                                <div class="row"><label for="hms_discount_account_id" class="col-lg-4"/><field name="hms_discount_account_id"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Discount Control" name="hms_discount">
+                        <setting string="Discount Limits" help="Above the cashier limit a manager must approve">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_discount_limit" class="col-lg-6"/><field name="hms_discount_limit"/></div>
+                                <div class="row"><label for="hms_doctor_ref_max_discount" class="col-lg-6"/><field name="hms_doctor_ref_max_discount"/></div>
+                                <div class="row"><label for="hms_max_discount" class="col-lg-6"/><field name="hms_max_discount"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="OPD &amp; IPD" name="hms_rules">
+                        <setting string="OPD" help="Consultation item and follow-up window">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_consultation_product_id" class="col-lg-6"/><field name="hms_consultation_product_id"/></div>
+                                <div class="row"><label for="hms_registration_product_id" class="col-lg-6"/><field name="hms_registration_product_id"/></div>
+                                <div class="row"><label for="hms_followup_days" class="col-lg-6"/><field name="hms_followup_days"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Bed Charges" help="A started day is charged after the grace hours">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_bed_grace_hours" class="col-lg-6"/><field name="hms_bed_grace_hours"/></div>
+                                <div class="row"><label for="hms_bed_cleaning" class="col-lg-6"/><field name="hms_bed_cleaning"/></div>
+                                <div class="row"><label for="hms_allow_discharge_with_due" class="col-lg-6"/><field name="hms_allow_discharge_with_due"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Lab &amp; Pharmacy">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_block_report_on_due" class="col-lg-6"/><field name="hms_block_report_on_due"/></div>
+                                <div class="row"><label for="hms_online_report" class="col-lg-6"/><field name="hms_online_report"/></div>
+                                <div class="row" invisible="not hms_online_report"><label for="hms_online_report_url" class="col-lg-6"/><field name="hms_online_report_url" placeholder="https://reports.yourhospital.com"/></div>
+                                <div class="row" invisible="not hms_online_report"><label for="hms_online_report_minutes" class="col-lg-6"/><field name="hms_online_report_minutes"/></div>
+                                <div class="row"><label for="hms_pharmacy_location_id" class="col-lg-6"/><field name="hms_pharmacy_location_id"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Purchase Approval" help="Purchase orders wait for a hospital manager">
+                            <div class="content-group">
+                                <div class="row"><label for="hms_purchase_approval" class="col-lg-6"/><field name="hms_purchase_approval"/></div>
+                                <div class="row"><label for="hms_purchase_approval_amount" class="col-lg-6"/><field name="hms_purchase_approval_amount"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Report Footer">
+                            <field name="hms_report_footer"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_hms_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'general_hospital_v_03', 'bin_size': False}</field>
+    </record>
+</odoo>

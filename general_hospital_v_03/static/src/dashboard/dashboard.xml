@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="general_hospital_v_03.HmsDashboard">
+        <div class="o_hms_dashboard o_action h-100 overflow-auto">
+            <t t-set="d" t-value="state.data"/>
+            <!-- header & filters -->
+            <div class="o_hms_dash_header">
+                <div>
+                    <h2 class="mb-0"><i class="fa fa-heartbeat text-danger me-2"/>Hospital Dashboard</h2>
+                    <div class="text-muted small" t-if="d">
+                        <t t-esc="d.period.from"/> → <t t-esc="d.period.to"/>
+                        <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin ms-2"/>
+                    </div>
+                </div>
+                <div class="o_hms_dash_filters">
+                    <div class="btn-group" role="group">
+                        <t t-foreach="periods" t-as="p" t-key="p.key">
+                            <button t-attf-class="btn btn-sm {{ state.period === p.key ? 'btn-primary' : 'btn-light' }}"
+                                    t-on-click="() => this.setPeriod(p.key)" t-esc="p.label"/>
+                        </t>
+                    </div>
+                    <t t-if="state.period === 'custom'">
+                        <input type="date" class="form-control form-control-sm" t-att-value="state.dateFrom"
+                               t-on-change="(ev) => this.onCustomDate('dateFrom', ev)"/>
+                        <input type="date" class="form-control form-control-sm" t-att-value="state.dateTo"
+                               t-on-change="(ev) => this.onCustomDate('dateTo', ev)"/>
+                    </t>
+                    <select class="form-select form-select-sm" t-on-change="onDepartment">
+                        <option value="">All Departments</option>
+                        <t t-if="d">
+                            <t t-foreach="d.department_options" t-as="dep" t-key="dep.id">
+                                <option t-att-value="dep.id" t-att-selected="state.departmentId == dep.id" t-esc="dep.name"/>
+                            </t>
+                        </t>
+                    </select>
+                    <button class="btn btn-sm btn-light" t-on-click="refresh" title="Refresh"><i class="fa fa-refresh"/></button>
+                </div>
+            </div>
+
+            <!-- quick actions -->
+            <div class="o_hms_quick">
+                <button class="btn btn-primary o_hms_q o_hms_q_patient" t-on-click="newPatient"><i class="fa fa-user-plus"/> New Patient</button>
+                <button class="btn btn-primary o_hms_q o_hms_q_opd" t-on-click="newAppointment"><i class="fa fa-calendar-plus-o"/> Appointment</button>
+                <button class="btn btn-primary o_hms_q o_hms_q_lab" t-on-click="newInvestigation"><i class="fa fa-flask"/> Investigation</button>
+                <button class="btn btn-primary o_hms_q o_hms_q_ipd" t-on-click="newAdmission"><i class="fa fa-bed"/> Admission</button>
+                <button class="btn btn-primary o_hms_q o_hms_q_pos" t-on-click="openPos"><i class="fa fa-medkit"/> Pharmacy POS</button>
+            </div>
+
+            <t t-if="d">
+                <!-- KPI cards -->
+                <div class="o_hms_kpis">
+                    <div class="o_hms_kpi o_hms_kpi_income" t-on-click="openCollections">
+                        <i class="fa fa-money"/><div><span>Today's Income</span><strong t-esc="money(d.kpi.income_today)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_income2" t-on-click="openCollections">
+                        <i class="fa fa-line-chart"/><div><span>Collected (Period)</span><strong t-esc="money(d.kpi.income_period)"/>
+                            <small>Billed <t t-esc="money(d.kpi.billed_period)"/></small></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_patient" t-on-click="openPatients">
+                        <i class="fa fa-users"/><div><span>Patients</span><strong t-esc="d.kpi.patients_total"/>
+                            <small>+<t t-esc="d.kpi.patients_new"/> new</small></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_doctor" t-on-click="openDoctors">
+                        <i class="fa fa-user-md"/><div><span>Doctors</span><strong t-esc="d.kpi.doctors"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_opd" t-on-click="openOpd">
+                        <i class="fa fa-stethoscope"/><div><span>OPD</span><strong t-esc="d.kpi.opd_count"/>
+                            <small t-esc="money(d.kpi.opd_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_ipd" t-on-click="openIpd">
+                        <i class="fa fa-bed"/><div><span>IPD (Now)</span><strong t-esc="d.kpi.ipd_current"/>
+                            <small><t t-esc="d.kpi.admissions"/> admitted · <t t-esc="d.kpi.discharges"/> discharged</small></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_lab" t-on-click="openLab">
+                        <i class="fa fa-flask"/><div><span>Investigation</span><strong t-esc="d.kpi.investigation_count"/>
+                            <small t-esc="money(d.kpi.investigation_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_adm" t-on-click="openIpd">
+                        <i class="fa fa-hospital-o"/><div><span>Admission Income</span><strong t-esc="money(d.kpi.admission_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_icu" t-on-click="() => this.openBeds(['icu', 'nicu', 'picu', 'hdu'])">
+                        <i class="fa fa-heartbeat"/><div><span>ICU</span><strong><t t-esc="d.icu.occupied"/>/<t t-esc="d.icu.total"/></strong>
+                            <small t-esc="money(d.kpi.icu_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_ccu" t-on-click="() => this.openBeds(['ccu'])">
+                        <i class="fa fa-heart"/><div><span>CCU</span><strong><t t-esc="d.ccu.occupied"/>/<t t-esc="d.ccu.total"/></strong>
+                            <small t-esc="money(d.kpi.ccu_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_pharm">
+                        <i class="fa fa-medkit"/><div><span>Pharmacy</span><strong t-esc="money(d.kpi.pharmacy_income)"/></div>
+                    </div>
+                    <div class="o_hms_kpi o_hms_kpi_due" t-on-click="openDue">
+                        <i class="fa fa-exclamation-triangle"/><div><span>Total Due</span><strong t-esc="money(d.kpi.due_total)"/>
+                            <small>Commission payable <t t-esc="money(d.kpi.commission_payable)"/></small></div>
+                    </div>
+                </div>
+
+                <!-- charts -->
+                <div class="o_hms_grid">
+                    <div class="o_hms_card o_hms_span2">
+                        <div class="o_hms_card_title"><i class="fa fa-area-chart"/> Income Trend</div>
+                        <div class="o_hms_chart"><canvas t-ref="trend"/></div>
+                    </div>
+                    <div class="o_hms_card">
+                        <div class="o_hms_card_title"><i class="fa fa-pie-chart"/> Income by Service</div>
+                        <div class="o_hms_chart"><canvas t-ref="byType"/></div>
+                    </div>
+                    <div class="o_hms_card">
+                        <div class="o_hms_card_title"><i class="fa fa-bar-chart"/> Department-wise Income</div>
+                        <div class="o_hms_chart"><canvas t-ref="byDept"/></div>
+                    </div>
+                    <div class="o_hms_card">
+                        <div class="o_hms_card_title"><i class="fa fa-bed"/> Bed Occupancy</div>
+                        <div class="o_hms_occ">
+                            <t t-foreach="[['All Beds', d.beds, ['general','cabin','icu','ccu','hdu','nicu','picu','emergency','isolation','recovery']], ['Cabin', d.cabin, ['cabin']], ['ICU', d.icu, ['icu','nicu','picu','hdu']], ['CCU', d.ccu, ['ccu']]]" t-as="w" t-key="w[0]">
+                                <div class="o_hms_occ_item" t-on-click="() => this.openBeds(w[2])">
+                                    <div class="o_hms_ring" t-attf-style="--p: {{ w[1].rate }};"><span><t t-esc="w[1].rate"/>%</span></div>
+                                    <div class="fw-bold" t-esc="w[0]"/>
+                                    <div class="small text-muted"><t t-esc="w[1].occupied"/> occupied · <t t-esc="w[1].available"/> free</div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="o_hms_card">
+                        <div class="o_hms_card_title"><i class="fa fa-flask"/> Lab Pipeline</div>
+                        <div class="o_hms_pipeline" t-on-click="openLab">
+                            <div class="bg-danger-subtle"><strong t-esc="d.lab_pipeline.requested"/><span>Sample Pending</span></div>
+                            <div class="bg-warning-subtle"><strong t-esc="d.lab_pipeline.collected"/><span>Collected</span></div>
+                            <div class="bg-info-subtle"><strong t-esc="d.lab_pipeline.in_lab"/><span>In Lab</span></div>
+                            <div class="bg-success-subtle"><strong t-esc="d.lab_pipeline.result"/><span>To Verify</span></div>
+                        </div>
+                        <div class="o_hms_card_title mt-3"><i class="fa fa-user-md"/> Top Doctors (OPD)</div>
+                        <table class="table table-sm mb-0">
+                            <t t-foreach="d.top_doctors" t-as="doc" t-key="doc.id">
+                                <tr><td t-esc="doc.label"/><td class="text-end fw-bold" t-esc="doc.value"/></tr>
+                            </t>
+                            <tr t-if="!d.top_doctors.length"><td class="text-muted">No appointments in this period.</td></tr>
+                        </table>
+                    </div>
+                    <div class="o_hms_card o_hms_span2">
+                        <div class="o_hms_card_title"><i class="fa fa-procedures fa-bed"/> Currently Admitted</div>
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Admission</th><th>Patient</th><th>Bed</th><th>Type</th><th>Consultant</th><th>Since</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="d.recent_admissions" t-as="a" t-key="a.id">
+                                    <tr class="cursor-pointer" t-on-click="() => this.openAdmission(a.id)">
+                                        <td t-esc="a.name"/>
+                                        <td t-esc="a.patient_id and a.patient_id[1]"/>
+                                        <td t-esc="a.current_bed_id and a.current_bed_id[1]"/>
+                                        <td><span t-attf-class="badge {{ ['icu','ccu','nicu','picu','hdu'].includes(a.current_ward_type) ? 'text-bg-danger' : 'text-bg-secondary' }}" t-esc="a.current_ward_type or ''"/></td>
+                                        <td t-esc="a.doctor_id and a.doctor_id[1]"/>
+                                        <td t-esc="a.admission_datetime"/>
+                                    </tr>
+                                </t>
+                                <tr t-if="!d.recent_admissions.length"><td colspan="6" class="text-muted">No admitted patients.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

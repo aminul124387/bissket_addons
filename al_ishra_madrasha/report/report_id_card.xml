@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="id_card_style">
+        <style>
+            .aim-card { width: 54mm; height: 85mm; position: relative; overflow: hidden; font-family: Arial, sans-serif;
+                        page-break-after: always; background: #ffffff; text-align: center; color: #1f2d2a; }
+            .aim-card .aim-top { background: #0B6E4F; color: #fff; padding: 2.2mm 2mm 7mm 2mm; }
+            .aim-card .aim-top .aim-logo { height: 8mm; margin-bottom: 1mm; }
+            .aim-card .aim-top .aim-inst { font-size: 8.5pt; font-weight: bold; line-height: 1.1; }
+            .aim-card .aim-top .aim-motto { font-size: 6pt; color: #d6efe5; }
+            .aim-card .aim-photo { width: 21mm; height: 24mm; object-fit: cover; border: 1mm solid #fff;
+                                   border-radius: 2mm; margin-top: -6mm; background: #eee; }
+            .aim-card .aim-name { font-size: 9.5pt; font-weight: bold; margin-top: 1mm; color: #0B6E4F; }
+            .aim-card .aim-role { font-size: 7pt; background: #C9A227; color: #fff; display: inline-block;
+                                  padding: 0.3mm 2.5mm; border-radius: 2mm; margin: 0.8mm 0; }
+            .aim-card table { width: 100%; font-size: 6.6pt; margin-top: 0.6mm; text-align: left; }
+            .aim-card table td { padding: 0.25mm 2.5mm; vertical-align: top; }
+            .aim-card table td.k { color: #5c6b67; width: 40%; }
+            .aim-card .aim-qr { position: absolute; bottom: 5.2mm; right: 2.5mm; width: 13mm; height: 13mm; }
+            .aim-card .aim-bottom { position: absolute; bottom: 0; left: 0; right: 0; background: #0B6E4F;
+                                    color: #fff; font-size: 5.6pt; padding: 1mm; }
+        </style>
+    </template>
+
+    <template id="report_student_id_card">
+        <t t-call="web.html_container">
+            <t t-call="al_ishra_madrasha.id_card_style"/>
+            <t t-set="motto" t-value="docs.env['ir.config_parameter'].sudo().get_param('al_ishra_madrasha.motto')"/>
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="aim-card">
+                    <div class="aim-top">
+                        <img t-if="company.logo" class="aim-logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        <div class="aim-inst" t-out="company.name"/>
+                        <div class="aim-motto" t-if="motto" t-out="motto"/>
+                    </div>
+                    <img class="aim-photo" t-if="o.image_1920" t-att-src="image_data_uri(o.image_1920)" alt="Photo"/>
+                    <img class="aim-photo" t-else="" src="/base/static/img/avatar_grey.png" alt="Photo"/>
+                    <div class="aim-name" t-out="o.name"/>
+                    <div class="aim-role">STUDENT</div>
+                    <table>
+                        <tr><td class="k">Reg. No</td><td><b t-out="o.registration_no"/></td></tr>
+                        <tr><td class="k">Class</td><td><t t-out="o.class_id.name"/><t t-if="o.section_id"> (<t t-out="o.section_id.name"/>)</t></td></tr>
+                        <tr><td class="k">Roll</td><td t-out="o.roll_no"/></tr>
+                        <tr><td class="k">Department</td><td t-out="o.student_type_id.name"/></tr>
+                        <tr t-if="o.blood_group"><td class="k">Blood</td><td t-out="dict(o._fields['blood_group'].selection).get(o.blood_group)"/></tr>
+                        <tr><td class="k">Guardian</td><td t-out="o.guardian_phone or ''"/></tr>
+                        <tr t-if="o.academic_year_id"><td class="k">Session</td><td t-out="o.academic_year_id.name"/></tr>
+                    </table>
+                    <img class="aim-qr" t-attf-src="/report/barcode/QR/{{ o.registration_no }}?width=120&amp;height=120&amp;quiet=0" alt="QR"/>
+                    <div class="aim-bottom"><t t-out="company.phone or ''"/> <t t-if="company.website">| <t t-out="company.website"/></t></div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_teacher_id_card">
+        <t t-call="web.html_container">
+            <t t-call="al_ishra_madrasha.id_card_style"/>
+            <t t-set="motto" t-value="docs.env['ir.config_parameter'].sudo().get_param('al_ishra_madrasha.motto')"/>
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="aim-card">
+                    <div class="aim-top" style="background:#123B5E;">
+                        <img t-if="company.logo" class="aim-logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        <div class="aim-inst" t-out="company.name"/>
+                        <div class="aim-motto" t-if="motto" t-out="motto"/>
+                    </div>
+                    <img class="aim-photo" t-if="o.image_1920" t-att-src="image_data_uri(o.image_1920)" alt="Photo"/>
+                    <img class="aim-photo" t-else="" src="/base/static/img/avatar_grey.png" alt="Photo"/>
+                    <div class="aim-name" style="color:#123B5E;" t-out="o.name"/>
+                    <div class="aim-role">TEACHER</div>
+                    <table>
+                        <tr><td class="k">ID</td><td><b t-out="o.code"/></td></tr>
+                        <tr t-if="o.designation"><td class="k">Designation</td><td t-out="o.designation"/></tr>
+                        <tr t-if="o.blood_group"><td class="k">Blood</td><td t-out="dict(o._fields['blood_group'].selection).get(o.blood_group)"/></tr>
+                        <tr t-if="o.phone"><td class="k">Phone</td><td t-out="o.phone"/></tr>
+                        <tr t-if="o.joining_date"><td class="k">Joined</td><td t-out="o.joining_date" t-options="{'widget': 'date'}"/></tr>
+                    </table>
+                    <img class="aim-qr" t-attf-src="/report/barcode/QR/{{ o.code }}?width=120&amp;height=120&amp;quiet=0" alt="QR"/>
+                    <div class="aim-bottom" style="background:#123B5E;"><t t-out="company.phone or ''"/> <t t-if="company.website">| <t t-out="company.website"/></t></div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_dental_request_form" model="ir.ui.view">
+        <field name="name">hms.dental.request.form</field>
+        <field name="model">hms.dental.request</field>
+        <field name="arch" type="xml">
+            <form string="Dental Appointment Request">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Book" icon="fa-check-circle"
+                            class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_reject" type="object" string="Reject" class="btn-outline-danger" invisible="state != 'new'"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-outline-secondary"
+                            invisible="state != 'confirmed'" confirm="Cancel the request and its draft appointment?"/>
+                    <button name="action_reset" type="object" string="Back to New" class="btn-secondary"
+                            invisible="state not in ('rejected', 'cancelled') or appointment_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_appointment" type="object" class="oe_stat_button" icon="fa-calendar"
+                                invisible="not appointment_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Appointment</span></div>
+                        </button>
+                        <button name="action_open_case" type="object" class="oe_stat_button" icon="fa-user-md" invisible="not case_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Dental Case</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-info py-2" role="status" invisible="state != 'new' or is_new_patient">
+                        Registered patient found with this mobile: <field name="existing_patient_id" class="d-inline fw-bold"/>.
+                        The appointment is booked for this patient.
+                    </div>
+                    <div class="alert alert-warning py-2" role="status" invisible="state != 'new' or not is_new_patient">
+                        New patient: a patient record is created on confirmation.
+                    </div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_name" readonly="state != 'new'"/>
+                            <field name="mobile" widget="phone" readonly="state != 'new'"/>
+                            <field name="email" widget="email" readonly="state != 'new'"/>
+                            <field name="gender" readonly="state != 'new'"/>
+                            <field name="age" readonly="state != 'new'"/>
+                            <field name="patient_id" invisible="not patient_id"/>
+                            <field name="is_new_patient" invisible="1"/>
+                        </group>
+                        <group string="Appointment">
+                            <field name="dentist_id" readonly="state != 'new'" required="state == 'new'" options="{'no_create': True}"/>
+                            <field name="preferred_date" readonly="state != 'new'"/>
+                            <field name="time_slot" readonly="state != 'new'"/>
+                            <field name="appointment_datetime" readonly="state != 'new'"/>
+                            <field name="create_portal_user" readonly="state != 'new'"/>
+                            <field name="appointment_id" invisible="not appointment_id"/>
+                            <field name="case_id" invisible="not case_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="complaint" placeholder="Problem / reason for the visit" readonly="state != 'new'"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_dental_request_list" model="ir.ui.view">
+        <field name="name">hms.dental.request.list</field>
+        <field name="model">hms.dental.request</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'new'" decoration-muted="state in ('rejected', 'cancelled')">
+                <field name="name"/>
+                <field name="create_date" string="Received"/>
+                <field name="patient_name"/>
+                <field name="mobile"/>
+                <field name="preferred_date"/>
+                <field name="time_slot"/>
+                <field name="dentist_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_dental_request_search" model="ir.ui.view">
+        <field name="name">hms.dental.request.search</field>
+        <field name="model">hms.dental.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_name"/>
+                <field name="mobile"/>
+                <field name="dentist_id"/>
+                <filter name="new" string="To Confirm" domain="[('state', '=', 'new')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_preferred" string="Preferred Date" date="preferred_date"/>
+                <group>
+                    <filter name="group_date" string="Preferred Date" context="{'group_by': 'preferred_date:day'}"/>
+                    <filter name="group_dentist" string="Dentist" context="{'group_by': 'dentist_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hms_dental_request_calendar" model="ir.ui.view">
+        <field name="name">hms.dental.request.calendar</field>
+        <field name="model">hms.dental.request</field>
+        <field name="arch" type="xml">
+            <calendar date_start="preferred_date" color="dentist_id" mode="month" quick_create="0">
+                <field name="patient_name"/>
+                <field name="time_slot"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_hms_dental_request" model="ir.actions.act_window">
+        <field name="name">Online Requests</field>
+        <field name="res_model">hms.dental.request</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="context">{'search_default_new': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No appointment request yet</p>
+            <p>Patients request appointments on the public page <code>/dental/appointment</code>.
+               Confirm a request to register the patient, book the appointment and open the dental case.</p>
+        </field>
+    </record>
+
+    <record id="action_hms_dental_appointment" model="ir.actions.act_window">
+        <field name="name">Dental Appointments</field>
+        <field name="res_model">hms.appointment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doctor_id.is_dentist', '=', True)]</field>
+    </record>
+</odoo>

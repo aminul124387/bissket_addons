@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== PUBLIC APPOINTMENT REQUEST ===================== -->
+    <template id="dental_appointment_page" name="Dental Appointment Request">
+        <t t-call="portal.frontend_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="container py-4" style="max-width: 760px;">
+                <div class="text-center mb-4">
+                    <h2 class="mb-1">Book a Dental Appointment</h2>
+                    <p class="text-muted mb-0"><t t-out="company.name"/> · we call you back to confirm the time.</p>
+                </div>
+                <div t-if="error" class="alert alert-danger" style="white-space: pre-line;" t-out="error"/>
+                <form action="/dental/appointment/submit" method="post" class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="d-none" aria-hidden="true">
+                            <label for="website_url">Leave empty</label>
+                            <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label" for="patient_name">Patient name *</label>
+                                <input type="text" class="form-control" id="patient_name" name="patient_name" required="required"
+                                       maxlength="128" t-att-value="values.get('patient_name', '')"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="age">Age</label>
+                                <input type="number" class="form-control" id="age" name="age" min="0" max="120"
+                                       t-att-value="values.get('age', '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="mobile">Mobile *</label>
+                                <input type="tel" class="form-control" id="mobile" name="mobile" required="required"
+                                       maxlength="32" placeholder="01XXXXXXXXX" t-att-value="values.get('mobile', '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" maxlength="128"
+                                       t-att-value="values.get('email', '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label d-block">Gender</label>
+                                <t t-foreach="[('male', 'Male'), ('female', 'Female'), ('other', 'Other')]" t-as="g">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="gender" t-att-id="'g_' + g[0]" t-att-value="g[0]"
+                                               t-att-checked="(values.get('gender', 'male') == g[0]) and 'checked'"/>
+                                        <label class="form-check-label" t-att-for="'g_' + g[0]" t-out="g[1]"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="dentist_id">Dentist</label>
+                                <select class="form-select" id="dentist_id" name="dentist_id">
+                                    <option value="">Any available dentist</option>
+                                    <t t-foreach="dentists" t-as="d">
+                                        <option t-att-value="d.id" t-att-selected="str(d.id) == values.get('dentist_id') and 'selected'">
+                                            <t t-out="d.name"/><t t-if="d.dental_specialty"> - <t t-out="dict(d._fields['dental_specialty'].selection).get(d.dental_specialty)"/></t>
+                                            <t t-if="schedule_text(d)"> (<t t-out="schedule_text(d)"/>)</t>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="preferred_date">Preferred date *</label>
+                                <input type="date" class="form-control" id="preferred_date" name="preferred_date" required="required"
+                                       t-att-min="today" t-att-value="values.get('preferred_date', today)"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="time_slot">Preferred time</label>
+                                <select class="form-select" id="time_slot" name="time_slot">
+                                    <t t-foreach="time_slots" t-as="s">
+                                        <option t-att-value="s[0]" t-att-selected="values.get('time_slot', 'evening') == s[0] and 'selected'" t-out="s[1]"/>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="complaint">Problem / reason for the visit</label>
+                                <textarea class="form-control" id="complaint" name="complaint" rows="3" maxlength="2000"
+                                          placeholder="e.g. toothache in the lower left side, check-up, cleaning, braces..."
+                                          t-out="values.get('complaint', '')"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent p-3 text-end">
+                        <button type="submit" class="btn btn-primary px-4"><i class="fa fa-calendar-check-o me-1"/> Request Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="dental_appointment_thanks" name="Dental Appointment Request Sent">
+        <t t-call="portal.frontend_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="container py-5 text-center" style="max-width: 640px;">
+                <div style="font-size: 54px;" class="text-success"><i class="fa fa-check-circle"/></div>
+                <h3>Thank you, your request is received</h3>
+                <p t-if="req">Reference <strong t-out="req.name"/> for <strong t-out="req.patient_name"/>,
+                    preferred date <strong t-out="req.preferred_date"/>.</p>
+                <p class="text-muted">Our reception will call you to confirm the time<t t-if="req and req.email"> and send a confirmation email</t>.</p>
+                <a href="/dental/appointment" class="btn btn-secondary mt-2">Book another appointment</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== PATIENT PORTAL ===================== -->
+    <template id="portal_my_home_dental" inherit_id="portal.portal_my_home" name="Portal: Dental">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/hms_dental/static/description/icon.png'"/>
+                <t t-set="title">My Dental Treatment</t>
+                <t t-set="text">Tooth chart, treatment plan and prescriptions</t>
+                <t t-set="url" t-value="'/my/dental'"/>
+                <t t-set="placeholder_count" t-value="'hms_dental_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_dental" name="My Dental Cases">
+        <t t-call="portal.portal_layout">
+            <div class="container py-3">
+                <h3><t t-out="patient.name"/> <small class="text-muted" t-out="patient.code"/></h3>
+                <p><a href="/dental/appointment" class="btn btn-sm btn-primary"><i class="fa fa-calendar-plus-o me-1"/> Book a dental appointment</a></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Case</th><th>Date</th><th>Dentist</th><th>Status</th><th>Progress</th><th/></tr></thead>
+                    <tr t-foreach="cases" t-as="c">
+                        <td><a t-attf-href="/my/dental/{{c.id}}" t-out="c.name"/></td>
+                        <td><span t-field="c.date" t-options="{'widget': 'date'}"/></td>
+                        <td><span t-field="c.dentist_id.name"/></td>
+                        <td><span t-field="c.state"/></td>
+                        <td><t t-out="round(c.treatment_progress)"/>%</td>
+                        <td><a t-attf-href="/my/dental/{{c.id}}" class="btn btn-sm btn-secondary">Open</a></td>
+                    </tr>
+                    <tr t-if="not cases"><td colspan="6" class="text-muted">No dental treatment yet.</td></tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_dental_case" name="Dental Case">
+        <t t-call="portal.portal_layout">
+            <div class="container py-3">
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                    <h3 class="mb-0">Dental case <t t-out="case.name"/></h3>
+                    <span class="badge text-bg-secondary" t-field="case.state"/>
+                    <div class="ms-auto">
+                        <a t-attf-href="/my/dental/{{case.id}}/pdf/plan" target="_blank" class="btn btn-sm btn-secondary"><i class="fa fa-file-pdf-o"/> Treatment plan</a>
+                        <a t-attf-href="/my/dental/{{case.id}}/pdf/summary" target="_blank" class="btn btn-sm btn-secondary"><i class="fa fa-file-pdf-o"/> Case summary</a>
+                    </div>
+                </div>
+                <p class="mb-2">Dentist: <strong t-field="case.dentist_id.name"/> · Started <span t-field="case.date" t-options="{'widget': 'date'}"/>
+                    <t t-if="case.next_visit_date"> · Next visit <strong t-field="case.next_visit_date"/></t></p>
+                <div class="card mb-3"><div class="card-body">
+                    <h5>Tooth chart</h5>
+                    <t t-call="hms_dental.dental_static_chart"/>
+                </div></div>
+                <h5>Treatment plan</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Tooth</th><th>Treatment</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+                    <tr t-foreach="case.treatment_ids.filtered(lambda t: t.state != 'cancelled')" t-as="t">
+                        <td t-out="t.tooth_id.fdi_number or 'Mouth'"/>
+                        <td><span t-field="t.procedure_id.name"/> <small class="text-muted" t-if="t.surfaces">(<t t-out="t.surfaces"/>)</small></td>
+                        <td><span t-field="t.state"/></td>
+                        <td class="text-end"><span t-field="t.price"/></td>
+                    </tr>
+                    <tr><td colspan="3" class="text-end"><strong>Total</strong></td><td class="text-end"><strong t-field="case.amount_planned"/></td></tr>
+                    <tr t-if="case.amount_due"><td colspan="3" class="text-end text-danger">Due</td><td class="text-end text-danger"><span t-field="case.amount_due"/></td></tr>
+                </table>
+                <h5 t-if="case.prescription_ids.filtered(lambda p: p.state == 'done')">Prescriptions</h5>
+                <table class="table table-sm" t-if="case.prescription_ids.filtered(lambda p: p.state == 'done')">
+                    <tr t-foreach="case.prescription_ids.filtered(lambda p: p.state == 'done')" t-as="p">
+                        <td><span t-field="p.date"/></td><td><span t-field="p.doctor_id.name"/></td>
+                        <td><a t-attf-href="/my/hospital/prescription/{{p.id}}" target="_blank" class="btn btn-sm btn-secondary"><i class="fa fa-file-pdf-o"/> PDF</a></td>
+                    </tr>
+                </table>
+                <a href="/my/dental" class="btn btn-link px-0"><i class="fa fa-arrow-left"/> All dental cases</a>
+            </div>
+        </t>
+    </template>
+</odoo>

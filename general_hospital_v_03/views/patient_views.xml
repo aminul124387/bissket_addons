@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_patient_form" model="ir.ui.view">
+        <field name="name">hms.patient.form</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <form string="Patient" class="o_hms_form">
+                <header>
+                    <button name="action_new_appointment" type="object" string="Appointment" icon="fa-calendar-plus-o"
+                            class="btn-primary o_hms_btn_opd"/>
+                    <button name="action_new_investigation" type="object" string="Investigation" icon="fa-flask"
+                            class="btn-secondary o_hms_btn_lab"/>
+                    <button name="action_new_admission" type="object" string="Admit" icon="fa-bed"
+                            class="btn-secondary o_hms_btn_ipd" invisible="is_admitted"/>
+                    <button name="action_print_history" type="object" string="Full History (PDF)" icon="fa-file-pdf-o"
+                            class="btn-secondary o_hms_btn_print"/>
+                    <button name="action_print_card" type="object" string="Patient Card" icon="fa-id-card-o"
+                            class="btn-secondary o_hms_btn_print"/>
+                    <button name="action_grant_portal" type="object" string="Patient Login" icon="fa-user-plus"
+                            class="btn-secondary" invisible="portal_user_id"
+                            groups="general_hospital_v_03.group_hms_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_appointments" type="object" class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="appointment_count" widget="statinfo" string="OPD Visits"/>
+                        </button>
+                        <button name="action_view_admissions" type="object" class="oe_stat_button" icon="fa-bed">
+                            <field name="admission_count" widget="statinfo" string="Admissions"/>
+                        </button>
+                        <button name="action_view_lab_tests" type="object" class="oe_stat_button" icon="fa-flask">
+                            <field name="lab_test_count" widget="statinfo" string="Investigations"/>
+                        </button>
+                        <button name="action_view_prescriptions" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="prescription_count" widget="statinfo" string="Prescriptions"/>
+                        </button>
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="bill_count" widget="statinfo" string="Bills"/>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-exclamation-circle"
+                                invisible="not total_due">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value text-danger"><field name="total_due" widget="monetary"/></span>
+                                <span class="o_stat_text">Due</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Admitted" bg_color="text-bg-warning" invisible="not is_admitted"/>
+                    <widget name="web_ribbon" title="Deceased" bg_color="text-bg-dark" invisible="not deceased"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Patient Name"/>
+                        <h1><field name="name" placeholder="Full name" required="1"/></h1>
+                        <h3 class="text-muted"><field name="code" readonly="1"/></h3>
+                        <div invisible="not is_admitted" class="text-warning fw-bold">
+                            <i title="Bed" class="fa fa-bed"/> <field name="current_admission_id" readonly="1" class="d-inline"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Personal">
+                            <field name="gender" widget="radio" options="{'horizontal': true}"/>
+                            <field name="date_of_birth"/>
+                            <field name="age_years"/>
+                            <field name="age_display" invisible="not date_of_birth"/>
+                            <field name="blood_group"/>
+                            <field name="marital_status"/>
+                            <field name="guardian_name"/>
+                            <field name="nid"/>
+                        </group>
+                        <group string="Contact">
+                            <field name="mobile" widget="phone" placeholder="01XXXXXXXXX"/>
+                            <field name="email" widget="email"/>
+                            <field name="street" placeholder="Address"/>
+                            <field name="city"/>
+                            <field name="emergency_contact"/>
+                            <field name="emergency_phone" widget="phone"/>
+                            <field name="corporate_id"/>
+                            <field name="family_doctor_id"/>
+                            <field name="portal_user_id" invisible="not portal_user_id"/>
+                            <field name="is_admitted" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Billing History" name="billing">
+                            <div class="row g-2 mb-3 o_hms_mini_kpis">
+                                <div class="col-6 col-md-3"><div class="o_hms_kpi_mini bg-primary-subtle">
+                                    <span>Total Billed</span><field name="total_billed" widget="monetary"/></div></div>
+                                <div class="col-6 col-md-3"><div class="o_hms_kpi_mini bg-success-subtle">
+                                    <span>Paid</span><field name="total_paid" widget="monetary"/></div></div>
+                                <div class="col-6 col-md-3"><div class="o_hms_kpi_mini bg-info-subtle">
+                                    <span>Discount</span><field name="total_discount" widget="monetary"/></div></div>
+                                <div class="col-6 col-md-3"><div class="o_hms_kpi_mini bg-danger-subtle">
+                                    <span>Due</span><field name="total_due" widget="monetary"/></div></div>
+                            </div>
+                            <field name="bill_ids" readonly="1">
+                                <list decoration-danger="amount_due &gt; 0 and state == 'confirmed'"
+                                      decoration-muted="state == 'cancelled'" default_order="date desc">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="bill_type" widget="badge"/>
+                                    <field name="doctor_id" optional="show"/>
+                                    <field name="amount_gross" sum="Total"/>
+                                    <field name="amount_discount" sum="Total"/>
+                                    <field name="amount_patient" sum="Total"/>
+                                    <field name="amount_paid" sum="Total"/>
+                                    <field name="amount_due" sum="Total"/>
+                                    <field name="payment_status" widget="badge"
+                                           decoration-success="payment_status == 'paid'"
+                                           decoration-warning="payment_status == 'partial'"
+                                           decoration-danger="payment_status == 'unpaid'"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'draft'"
+                                           decoration-success="state == 'confirmed'" decoration-muted="state == 'cancelled'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <separator string="Payments &amp; Refunds"/>
+                            <field name="payment_ids" readonly="1">
+                                <list decoration-danger="payment_type == 'outbound'">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="payment_type" string="Type"/>
+                                    <field name="hms_method"/>
+                                    <field name="hms_bill_id"/>
+                                    <field name="hms_admission_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Medical" name="medical">
+                            <group>
+                                <field name="allergies"/>
+                                <field name="medical_history"/>
+                            </group>
+                            <field name="disease_ids">
+                                <list editable="bottom">
+                                    <field name="disease_id"/>
+                                    <field name="diagnosed_date"/>
+                                    <field name="doctor_id"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Vaccinations" name="vaccinations">
+                            <field name="vaccination_ids">
+                                <list editable="bottom">
+                                    <field name="vaccine_id"/>
+                                    <field name="dose_number"/>
+                                    <field name="date"/>
+                                    <field name="next_dose_date"/>
+                                    <field name="batch_no"/>
+                                    <field name="given_by"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Insurance" name="insurance">
+                            <field name="insurance_policy_ids">
+                                <list editable="bottom">
+                                    <field name="plan_id"/>
+                                    <field name="policy_no"/>
+                                    <field name="member_name"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <group>
+                                    <field name="mother_name"/>
+                                    <field name="religion"/>
+                                    <field name="occupation"/>
+                                </group>
+                                <group>
+                                    <field name="deceased"/>
+                                    <field name="date_of_death" invisible="not deceased"/>
+                                    <field name="cause_of_death" invisible="not deceased"/>
+                                </group>
+                            </group>
+                            <field name="notes" placeholder="General notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_patient_list" model="ir.ui.view">
+        <field name="name">hms.patient.list</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <list string="Patients">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="gender"/>
+                <field name="age_display" string="Age"/>
+                <field name="mobile"/>
+                <field name="blood_group" optional="show"/>
+                <field name="city" optional="hide"/>
+                <field name="corporate_id" optional="hide"/>
+                <field name="is_admitted" widget="boolean_toggle" readonly="1" optional="show" string="Admitted"/>
+                <field name="create_date" string="Registered" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_patient_kanban" model="ir.ui.view">
+        <field name="name">hms.patient.kanban</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hms_kanban">
+                <field name="is_admitted"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="me-2">
+                            <field name="image_128" widget="image" class="o_image_64_cover" alt="Patient"/>
+                        </aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted"><field name="code"/> · <field name="age_display"/> · <field name="gender"/></div>
+                            <div><i title="Phone" class="fa fa-phone me-1"/><field name="mobile"/></div>
+                            <div t-if="record.is_admitted.raw_value" class="badge text-bg-warning mt-1"><i title="Bed" class="fa fa-bed"/> Admitted</div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hms_patient_search" model="ir.ui.view">
+        <field name="name">hms.patient.search</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('mobile', 'ilike', self), ('nid', 'ilike', self)]"/>
+                <field name="corporate_id"/>
+                <filter name="male" string="Male" domain="[('gender', '=', 'male')]"/>
+                <filter name="female" string="Female" domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter name="registered" string="Registered" date="create_date"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                    <filter name="group_blood" string="Blood Group" context="{'group_by': 'blood_group'}"/>
+                    <filter name="group_corporate" string="Corporate" context="{'group_by': 'corporate_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="res_model">hms.patient</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register the first patient</p>
+            <p>Every appointment, investigation, admission and bill is linked to a patient.</p>
+        </field>
+    </record>
+
+    <!-- Disease master -->
+    <record id="view_hms_disease_list" model="ir.ui.view">
+        <field name="name">hms.disease.list</field>
+        <field name="model">hms.disease</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_disease" model="ir.actions.act_window">
+        <field name="name">Diseases / ICD</field>
+        <field name="res_model">hms.disease</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

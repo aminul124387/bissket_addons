@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_payment_wizard" model="ir.ui.view">
+        <field name="name">hms.payment.wizard.form</field>
+        <field name="model">hms.payment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Collect Payment">
+                <div class="alert alert-warning" role="alert" invisible="not is_refund">
+                    <i title="Undo" class="fa fa-undo"/> Refund of unused advance to the patient.
+                </div>
+                <group>
+                    <group>
+                        <field name="patient_id"/>
+                        <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                        <field name="admission_id" readonly="1" invisible="not admission_id"/>
+                        <field name="due_info" invisible="is_refund"/>
+                        <field name="is_refund" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="method" widget="radio"/>
+                        <field name="amount" class="fs-4 fw-bold"/>
+                        <field name="reference" invisible="method == 'cash'" required="method in ('card', 'mfs')"/>
+                        <field name="date"/>
+                        <field name="print_receipt"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" icon="fa-check" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Close" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_bill_cancel_wizard" model="ir.ui.view">
+        <field name="name">hms.bill.cancel.wizard.form</field>
+        <field name="model">hms.bill.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancel / Refund">
+                <group>
+                    <field name="bill_id" readonly="1"/>
+                    <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                    <field name="line_ids" widget="many2many_tags" invisible="mode != 'lines'" required="mode == 'lines'"/>
+                    <field name="reason_id" options="{'no_create': True}"/>
+                    <field name="reason" placeholder="Why is it cancelled? Who asked for it?"/>
+                    <field name="approved_by"/>
+                    <field name="amount_paid"/>
+                    <field name="refund_method" invisible="not amount_paid"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <div class="text-muted small">
+                    A credit note reverses the income in the journal, commissions are reversed, lab orders cancelled and
+                    medicine returned to stock.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm Cancellation" icon="fa-undo" class="btn-danger"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_bed_transfer_wizard" model="ir.ui.view">
+        <field name="name">hms.bed.transfer.wizard.form</field>
+        <field name="model">hms.bed.transfer.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Transfer Patient">
+                <group>
+                    <group string="From">
+                        <field name="admission_id" readonly="1"/>
+                        <field name="current_bed_id"/>
+                        <field name="current_ward_type"/>
+                    </group>
+                    <group string="To">
+                        <field name="target_ward_type" placeholder="Ward / Cabin / ICU / CCU..."/>
+                        <field name="ward_type" invisible="1"/>
+                        <field name="new_bed_id" options="{'no_create': True}"/>
+                        <field name="new_rate"/>
+                        <field name="transfer_datetime"/>
+                        <field name="reason" placeholder="e.g. Shifted to ICU for ventilation"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_transfer" type="object" string="Transfer" icon="fa-exchange" class="btn-warning"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_investigation_order_wizard" model="ir.ui.view">
+        <field name="name">hms.investigation.order.wizard.form</field>
+        <field name="model">hms.investigation.order.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Order Investigation">
+                <group>
+                    <field name="admission_id" readonly="1"/>
+                    <field name="patient_id" invisible="1"/>
+                    <field name="prescription_id"/>
+                    <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="doctor_id"/>
+                    <field name="billing_mode" widget="radio" options="{'horizontal': true}"/>
+                    <field name="is_urgent"/>
+                </group>
+                <footer>
+                    <button name="action_order" type="object" string="Order" icon="fa-flask" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_sample_collect_wizard" model="ir.ui.view">
+        <field name="name">hms.sample.collect.wizard.form</field>
+        <field name="model">hms.sample.collect.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Collect Sample">
+                <field name="test_ids" readonly="1">
+                    <list>
+                        <field name="name"/>
+                        <field name="patient_id"/>
+                        <field name="product_id"/>
+                        <field name="sample_type_id"/>
+                    </list>
+                </field>
+                <group>
+                    <field name="collection_site"/>
+                    <field name="fasting"/>
+                    <field name="note"/>
+                    <field name="print_labels"/>
+                </group>
+                <footer>
+                    <button name="action_collect" type="object" string="Collected" icon="fa-tint" class="btn-danger"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_medicine_return_wizard" model="ir.ui.view">
+        <field name="name">hms.medicine.return.wizard.form</field>
+        <field name="model">hms.medicine.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Return">
+                <group>
+                    <field name="charge_id" readonly="1"/>
+                    <field name="issued_qty"/>
+                    <field name="qty"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_return" type="object" string="Return" icon="fa-reply" class="btn-warning"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_medicine_return_wizard" model="ir.actions.act_window">
+        <field name="name">Return Item</field>
+        <field name="res_model">hms.medicine.return.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_hms_commission_payout_wizard" model="ir.ui.view">
+        <field name="name">hms.commission.payout.wizard.form</field>
+        <field name="model">hms.commission.payout.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Commission Payout">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="beneficiary_type" widget="radio"/>
+                        <field name="partner_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_bills" type="object" string="Create Payment Bills" icon="fa-file-text" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_commission_payout" model="ir.actions.act_window">
+        <field name="name">Commission Payout</field>
+        <field name="res_model">hms.commission.payout.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_hms_collection_report_wizard" model="ir.ui.view">
+        <field name="name">hms.collection.report.wizard.form</field>
+        <field name="model">hms.collection.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Doctor / Broker Collection Report">
+                <group>
+                    <group>
+                        <field name="report_for" widget="radio" options="{'horizontal': true}"/>
+                        <field name="doctor_ids" widget="many2many_tags" invisible="report_for != 'doctor'" placeholder="All doctors"/>
+                        <field name="broker_ids" widget="many2many_tags" invisible="report_for != 'broker'" placeholder="All brokers"/>
+                    </group>
+                    <group>
+                        <field name="period" widget="radio" options="{'horizontal': true}"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view" type="object" string="View" icon="fa-table" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print PDF" icon="fa-print" class="btn-secondary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_collection_report" model="ir.actions.act_window">
+        <field name="name">Doctor / Broker Collection</field>
+        <field name="res_model">hms.collection.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_hms_collection_report_line_list" model="ir.ui.view">
+        <field name="name">hms.collection.report.line.list</field>
+        <field name="model">hms.collection.report.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="name"/>
+                <field name="period_label"/>
+                <field name="patient_count" sum="Total"/>
+                <field name="bill_count" sum="Total"/>
+                <field name="gross" sum="Total"/>
+                <field name="discount" sum="Total"/>
+                <field name="net" sum="Total"/>
+                <field name="collected" sum="Total"/>
+                <field name="commission" sum="Total"/>
+                <field name="commission_paid" sum="Total"/>
+                <field name="commission_due" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_collection_report_line_pivot" model="ir.ui.view">
+        <field name="name">hms.collection.report.line.pivot</field>
+        <field name="model">hms.collection.report.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="name" type="row"/>
+                <field name="period_label" type="col"/>
+                <field name="net" type="measure"/>
+                <field name="commission" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_hms_collection_report_line_search" model="ir.ui.view">
+        <field name="name">hms.collection.report.line.search</field>
+        <field name="model">hms.collection.report.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="group_name" string="Doctor / Broker" context="{'group_by': 'name'}"/>
+                <filter name="group_period" string="Period" context="{'group_by': 'period_label'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hms_cash_collection_wizard" model="ir.ui.view">
+        <field name="name">hms.cash.collection.wizard.form</field>
+        <field name="model">hms.cash.collection.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cash Collection Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="user_ids" widget="many2many_tags" placeholder="All cashiers"/>
+                        <field name="bill_type"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" icon="fa-print" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_hms_cash_collection" model="ir.actions.act_window">
+        <field name="name">Cash Collection</field>
+        <field name="res_model">hms.cash.collection.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

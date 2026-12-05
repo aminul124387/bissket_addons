@@ -1,0 +1,130 @@
+$aim-green: #0b6e4f;
+$aim-gold: #c9a227;
+
+.aim-dash {
+    background: #f3f6f4;
+    padding: 0 0 24px 0;
+
+    .cursor-pointer { cursor: pointer; }
+
+    .aim-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        color: #fff;
+        background: linear-gradient(120deg, $aim-green 0%, #128a65 60%, #0f5d74 100%);
+        h2 { color: #fff; margin: 0; font-weight: 700; }
+        .aim-salam { font-size: 1.1rem; opacity: 0.9; }
+        .aim-dates { display: flex; flex-wrap: wrap; gap: 18px; opacity: 0.92; margin-top: 4px; }
+        .aim-clock { font-size: 2.4rem; font-weight: 700; letter-spacing: 1px; }
+    }
+
+    .aim-filters {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        background: #fff;
+        border-bottom: 1px solid #e3e8e5;
+        .form-select { width: auto; min-width: 150px; }
+        .aim-date { width: 150px; }
+    }
+
+    .aim-body { padding: 12px 24px; transition: opacity 0.2s; }
+    .aim-range { margin-bottom: 10px; }
+
+    .aim-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .aim-kpi {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 12px;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: transform 0.15s;
+        &:hover { transform: translateY(-2px); }
+        > .fa { font-size: 2rem; opacity: 0.85; width: 36px; text-align: center; }
+        .aim-kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+        .aim-kpi-label { font-size: 0.82rem; opacity: 0.92; }
+        &.aim-green { background: $aim-green; }
+        &.aim-teal { background: #138d75; }
+        &.aim-blue { background: #1f6fb2; }
+        &.aim-red { background: #c0392b; }
+        &.aim-navy { background: #123b5e; }
+        &.aim-gold { background: $aim-gold; }
+        &.aim-orange { background: #d35400; }
+    }
+
+    .aim-title { color: $aim-green; font-weight: 700; margin: 6px 0 10px; }
+
+    .aim-types {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .aim-type {
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 14px;
+        border-left: 5px solid $aim-green;
+        cursor: pointer;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        .aim-type-name { font-weight: 700; }
+        .aim-type-stats { display: flex; gap: 12px; font-size: 0.85rem; color: #5c6b67; }
+        .aim-progress { height: 6px; margin: 6px 0; }
+    }
+
+    .aim-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        height: 100%;
+    }
+    .aim-table { margin-bottom: 0; th { color: #5c6b67; font-weight: 600; font-size: 0.82rem; } }
+
+    .aim-notice {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        background: #f6faf8;
+        border-left: 4px solid $aim-green;
+        cursor: pointer;
+        &.aim-notice-important { border-left-color: $aim-gold; background: #fffaf0; }
+        &.aim-notice-urgent { border-left-color: #c0392b; background: #fdf1f0; }
+    }
+    .aim-holiday { padding: 6px 0; border-bottom: 1px dashed #e3e8e5; &:last-child { border-bottom: 0; } }
+
+    .aim-trend {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 190px;
+        overflow-x: auto;
+        .aim-trend-col { flex: 1 0 26px; display: flex; flex-direction: column; align-items: center; height: 100%; }
+        .aim-trend-value { font-size: 0.7rem; color: #5c6b67; }
+        .aim-trend-bar-wrap { flex: 1; width: 70%; display: flex; align-items: flex-end; }
+        .aim-trend-bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            &.aim-good { background: $aim-green; }
+            &.aim-mid { background: $aim-gold; }
+            &.aim-low { background: #c0392b; }
+            &.aim-empty { background: #e3e8e5; height: 2px !important; }
+        }
+        .aim-trend-label { font-size: 0.66rem; color: #8a9893; white-space: nowrap; margin-top: 2px; }
+    }
+}

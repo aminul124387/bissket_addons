@@ -1,0 +1,612 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== DRIVERS ===================== -->
+    <record id="view_hms_ambulance_driver_form" model="ir.ui.view">
+        <field name="name">hms.ambulance.driver.form</field>
+        <field name="model">hms.ambulance.driver</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_set_available" type="object" string="On Duty" icon="fa-check" class="btn-success"
+                            invisible="state in ('available', 'on_trip')"/>
+                    <button name="action_set_off_duty" type="object" string="Off Duty" icon="fa-moon-o"
+                            invisible="state != 'available'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="available,on_trip,off_duty"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_trips" type="object" class="oe_stat_button" icon="fa-ambulance">
+                            <field name="trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-road" disabled="1">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="total_km" digits="[16, 0]"/></span>
+                                <span class="o_stat_text">km driven</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="License Expired" bg_color="text-bg-danger" invisible="not license_expired"/>
+                    <field name="license_expired" invisible="1"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_1920'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Driver's full name"/></h1>
+                        <field name="code" placeholder="Employee ID"/>
+                    </div>
+                    <group>
+                        <group string="Contact">
+                            <field name="phone" widget="phone"/>
+                            <field name="phone2" widget="phone"/>
+                            <field name="address"/>
+                            <field name="emergency_contact"/>
+                            <field name="emergency_phone" widget="phone"/>
+                        </group>
+                        <group string="Driving License">
+                            <field name="license_no"/>
+                            <field name="license_type"/>
+                            <field name="license_expiry" decoration-danger="license_expired"/>
+                        </group>
+                        <group string="Personal">
+                            <field name="nid"/>
+                            <field name="date_of_birth"/>
+                            <field name="blood_group"/>
+                            <field name="joining_date"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="ambulance_id"/>
+                            <field name="current_trip_id" invisible="not current_trip_id"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Trips" name="trips">
+                            <field name="trip_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="booked_datetime"/>
+                                    <field name="ambulance_id"/>
+                                    <field name="patient_id"/>
+                                    <field name="pickup"/>
+                                    <field name="destination"/>
+                                    <field name="distance_km" sum="km"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_driver_list" model="ir.ui.view">
+        <field name="name">hms.ambulance.driver.list</field>
+        <field name="model">hms.ambulance.driver</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="license_no"/>
+                <field name="license_expiry" decoration-danger="license_expired"/>
+                <field name="license_expired" column_invisible="1"/>
+                <field name="ambulance_id"/>
+                <field name="trip_count" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'"
+                       decoration-danger="state == 'on_trip'" decoration-muted="state in ('off_duty', 'leave')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_driver_kanban" model="ir.ui.view">
+        <field name="name">hms.ambulance.driver.kanban</field>
+        <field name="model">hms.ambulance.driver</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="id"/>
+                <field name="state"/>
+                <field name="license_expired"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_1920" widget="image" options="{'img_class': 'object-fit-cover'}" alt="Photo"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div><i class="fa fa-phone me-1" title="Phone"/><field name="phone"/></div>
+                            <div class="small text-muted"><i class="fa fa-id-card-o me-1" title="License"/><field name="license_no"/>
+                                <span t-if="record.license_expired.raw_value" class="badge text-bg-danger ms-1">Expired</span></div>
+                            <div class="small" t-if="record.ambulance_id.raw_value"><i class="fa fa-ambulance me-1" title="Ambulance"/><field name="ambulance_id"/></div>
+                            <field name="state" widget="badge" decoration-success="state == 'available'"
+                                   decoration-danger="state == 'on_trip'" decoration-muted="state in ('off_duty', 'leave')"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_driver_search" model="ir.ui.view">
+        <field name="name">hms.ambulance.driver.search</field>
+        <field name="model">hms.ambulance.driver</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('phone', 'ilike', self), ('license_no', 'ilike', self)]"/>
+                <field name="ambulance_id"/>
+                <filter name="available" string="Available" domain="[('state', '=', 'available')]"/>
+                <filter name="on_trip" string="On Trip" domain="[('state', '=', 'on_trip')]"/>
+                <filter name="off" string="Off Duty / Leave" domain="[('state', 'in', ('off_duty', 'leave'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Duty Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_ambulance_driver" model="ir.actions.act_window">
+        <field name="name">Ambulance Drivers</field>
+        <field name="res_model">hms.ambulance.driver</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first ambulance driver</p>
+            <p>Keep each driver's phone, driving license and its expiry, NID and emergency contact.
+               Drivers with an expired license cannot be sent on a trip.</p>
+        </field>
+    </record>
+
+    <!-- ===================== AMBULANCES ===================== -->
+    <record id="view_hms_ambulance_form" model="ir.ui.view">
+        <field name="name">hms.ambulance.form</field>
+        <field name="model">hms.ambulance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_maintenance" type="object" string="Maintenance" icon="fa-wrench"
+                            invisible="state != 'available'"/>
+                    <button name="action_mark_available" type="object" string="Mark Available" icon="fa-check"
+                            class="btn-success" invisible="state != 'maintenance'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_trips" type="object" class="oe_stat_button" icon="fa-ambulance">
+                            <field name="trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                        <button name="action_open_current_trip" type="object" class="oe_stat_button" icon="fa-map-marker"
+                                invisible="not current_trip_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="current_status"/></span>
+                                <span class="o_stat_text">Current Trip</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="current_trip_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Ambulance 1"/></h1>
+                        <field name="vehicle_no" placeholder="Registration no, e.g. Dhaka Metro-Cha 11-2233"/>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="ambulance_type"/>
+                            <field name="odometer"/>
+                            <field name="fitness_expiry"/>
+                            <field name="insurance_expiry"/>
+                            <field name="tax_token_expiry"/>
+                        </group>
+                        <group string="Driver and Fare">
+                            <field name="driver_id"/>
+                            <field name="driver_phone" widget="phone"/>
+                            <field name="product_id"/>
+                            <field name="base_fare"/>
+                            <field name="per_km_rate"/>
+                        </group>
+                        <group string="Live Position" invisible="not current_trip_id">
+                            <field name="current_location"/>
+                            <field name="last_update"/>
+                            <field name="location_url" widget="url" text="Open in map"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Trips" name="trips">
+                            <field name="trip_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="booked_datetime"/>
+                                    <field name="driver_id"/>
+                                    <field name="patient_id"/>
+                                    <field name="destination"/>
+                                    <field name="distance_km" sum="km"/>
+                                    <field name="charge" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Expenses" name="expenses">
+                            <field name="expense_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="expense_type"/>
+                                    <field name="driver_id"/>
+                                    <field name="vendor_id"/>
+                                    <field name="account_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="note"/>
+                                    <field name="move_id" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_list" model="ir.ui.view">
+        <field name="name">hms.ambulance.list</field>
+        <field name="model">hms.ambulance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="vehicle_no"/>
+                <field name="ambulance_type"/>
+                <field name="driver_id"/>
+                <field name="driver_phone"/>
+                <field name="base_fare"/>
+                <field name="per_km_rate"/>
+                <field name="odometer" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'"
+                       decoration-danger="state == 'on_trip'" decoration-muted="state == 'maintenance'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Live tracking board: one card per ambulance -->
+    <record id="view_hms_ambulance_kanban" model="ir.ui.view">
+        <field name="name">hms.ambulance.kanban</field>
+        <field name="model">hms.ambulance</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hms_amb_board" default_order="state desc, name">
+                <field name="state"/>
+                <field name="current_trip_id"/>
+                <field name="location_url"/>
+                <templates>
+                    <t t-name="card" t-attf-class="o_hms_amb o_hms_amb_{{record.state.raw_value}}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5"><i class="fa fa-ambulance me-1" title="Ambulance"/><field name="name"/></span>
+                            <field name="state" widget="badge" decoration-success="state == 'available'"
+                                   decoration-danger="state == 'on_trip'" decoration-muted="state == 'maintenance'"/>
+                        </div>
+                        <div class="small text-muted"><field name="vehicle_no"/> · <field name="ambulance_type"/></div>
+                        <div class="mt-1"><i class="fa fa-user me-1" title="Driver"/><field name="driver_id"/>
+                            <span class="text-muted ms-1"><field name="driver_phone"/></span></div>
+                        <div t-if="record.current_trip_id.raw_value" class="o_hms_amb_trip mt-2 p-2 rounded">
+                            <div class="fw-bold"><field name="current_trip_id"/> · <field name="current_status"/></div>
+                            <div><i class="fa fa-map-marker me-1" title="Location"/><field name="current_location"/></div>
+                            <div class="small text-muted">Updated <field name="last_update"/></div>
+                        </div>
+                        <footer class="mt-2">
+                            <button t-if="record.current_trip_id.raw_value" name="action_open_current_trip" type="object"
+                                    class="btn btn-sm btn-primary"><i class="fa fa-crosshairs" title="Track"/> Track</button>
+                            <a t-if="record.location_url.raw_value" t-att-href="record.location_url.raw_value" target="_blank" role="button"
+                               class="btn btn-sm btn-outline-secondary"><i class="fa fa-map" title="Map"/> Map</a>
+                            <button t-if="record.state.raw_value == 'maintenance'" name="action_mark_available" type="object"
+                                    class="btn btn-sm btn-success"><i class="fa fa-check" title="Ready"/> Ready</button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_hms_ambulance" model="ir.actions.act_window">
+        <field name="name">Ambulances</field>
+        <field name="res_model">hms.ambulance</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <!-- ===================== TRIPS ===================== -->
+    <record id="view_hms_ambulance_trip_form" model="ir.ui.view">
+        <field name="name">hms.ambulance.trip.form</field>
+        <field name="model">hms.ambulance.trip</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Dispatch" icon="fa-ambulance" class="btn-danger" invisible="state != 'draft'"/>
+                    <button name="action_reach_pickup" type="object" string="Reached Pickup" icon="fa-map-marker" class="btn-primary" invisible="state != 'dispatched'"/>
+                    <button name="action_patient_on_board" type="object" string="Patient On Board" icon="fa-user-plus" class="btn-primary" invisible="state != 'at_pickup'"/>
+                    <button name="action_reach_destination" type="object" string="Reached Destination" icon="fa-flag-checkered" class="btn-primary" invisible="state != 'on_board'"/>
+                    <button name="action_complete" type="object" string="Complete &amp; Bill" icon="fa-check" class="btn-success"
+                            invisible="state not in ('dispatched', 'at_pickup', 'on_board', 'at_destination')"
+                            confirm="Ambulance is back at base? Enter the odometer end reading first to bill the right distance."/>
+                    <button name="action_update_location" type="object" string="Update Location" icon="fa-crosshairs"
+                            invisible="state not in ('dispatched', 'at_pickup', 'on_board', 'at_destination')"/>
+                    <button name="action_print_trip_sheet" type="object" string="Trip Sheet" icon="fa-print" invisible="state == 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-outline-danger" invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,dispatched,at_pickup,on_board,at_destination,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bill" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not bill_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Bill</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="priority" widget="priority" class="me-2"/><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Patient and Route">
+                            <field name="trip_type"/>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="admission_id" options="{'no_create': True}"/>
+                            <field name="caller_name"/>
+                            <field name="caller_phone" widget="phone"/>
+                            <field name="pickup" readonly="state not in ('draft', 'dispatched')"/>
+                            <field name="destination" readonly="state in ('done', 'cancelled')"/>
+                            <field name="route_url" widget="url" text="Show route in map"/>
+                        </group>
+                        <group string="Ambulance and Crew">
+                            <field name="ambulance_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="driver_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="driver_phone" widget="phone"/>
+                            <field name="helper_name"/>
+                        </group>
+                    </group>
+                    <group string="Live Position" invisible="state in ('draft', 'cancelled')">
+                        <group>
+                            <field name="current_location"/>
+                            <field name="last_update"/>
+                            <field name="location_url" widget="url" text="Open last location in map"/>
+                        </group>
+                        <group>
+                            <field name="response_minutes"/>
+                            <field name="duration_minutes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tracking" name="tracking">
+                            <field name="log_ids">
+                                <list create="false" delete="false" no_open="1">
+                                    <field name="datetime"/>
+                                    <field name="status" widget="badge" decoration-info="status == 'location'"
+                                           decoration-success="status == 'done'" decoration-danger="status == 'cancelled'"/>
+                                    <field name="location"/>
+                                    <field name="latitude" optional="hide"/>
+                                    <field name="longitude" optional="hide"/>
+                                    <field name="map_url" widget="url" text="Map"/>
+                                    <field name="note"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Time, Distance and Charge" name="times">
+                            <group>
+                                <group string="Timeline">
+                                    <field name="booked_datetime"/>
+                                    <field name="start_datetime"/>
+                                    <field name="pickup_datetime"/>
+                                    <field name="onboard_datetime"/>
+                                    <field name="destination_datetime"/>
+                                    <field name="end_datetime"/>
+                                </group>
+                                <group string="Distance and Charge">
+                                    <field name="odometer_start" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="odometer_end" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="distance_km" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="charge" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="bill_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_trip_list" model="ir.ui.view">
+        <field name="name">hms.ambulance.trip.list</field>
+        <field name="model">hms.ambulance.trip</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="priority == '2' and state not in ('done', 'cancelled')" decoration-muted="state == 'cancelled'">
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="name"/>
+                <field name="booked_datetime"/>
+                <field name="trip_type" optional="show"/>
+                <field name="ambulance_id"/>
+                <field name="driver_id"/>
+                <field name="patient_id"/>
+                <field name="pickup"/>
+                <field name="destination"/>
+                <field name="current_location" optional="show"/>
+                <field name="response_minutes" optional="hide"/>
+                <field name="distance_km" sum="km"/>
+                <field name="charge" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"
+                       decoration-warning="state in ('dispatched', 'at_pickup', 'on_board', 'at_destination')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_trip_kanban" model="ir.ui.view">
+        <field name="name">hms.ambulance.trip.kanban</field>
+        <field name="model">hms.ambulance.trip</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false" group_create="false" quick_create="false">
+                <field name="state"/>
+                <field name="location_url"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold"><field name="name"/></span>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <div><i class="fa fa-user me-1" title="Patient"/><field name="patient_id"/></div>
+                        <div class="small"><i class="fa fa-ambulance me-1" title="Ambulance"/><field name="ambulance_id"/> · <field name="driver_id"/></div>
+                        <div class="small text-muted"><field name="pickup"/> → <field name="destination"/></div>
+                        <div class="small mt-1" t-if="record.current_location.raw_value">
+                            <i class="fa fa-map-marker me-1 text-danger" title="Location"/><field name="current_location"/>
+                        </div>
+                        <footer t-if="record.location_url.raw_value" class="mt-1">
+                            <a t-att-href="record.location_url.raw_value" target="_blank" class="small"><i class="fa fa-map" title="Map"/> Map</a>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hms_ambulance_trip_search" model="ir.ui.view">
+        <field name="name">hms.ambulance.trip.search</field>
+        <field name="model">hms.ambulance.trip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="ambulance_id"/>
+                <field name="driver_id"/>
+                <filter name="on_road" string="On the Road" domain="[('state', 'in', ('dispatched', 'at_pickup', 'on_board', 'at_destination'))]"/>
+                <filter name="booked" string="Booked" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Completed" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="emergency" string="Emergency" domain="[('trip_type', '=', 'emergency')]"/>
+                <filter name="today" string="Today" domain="[('booked_datetime', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_ambulance" string="Ambulance" context="{'group_by': 'ambulance_id'}"/>
+                    <filter name="group_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'booked_datetime:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_ambulance_trip" model="ir.actions.act_window">
+        <field name="name">Ambulance Trips</field>
+        <field name="res_model">hms.ambulance.trip</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <!-- Tracking board: ambulances with their live trip -->
+    <record id="action_hms_ambulance_tracking" model="ir.actions.act_window">
+        <field name="name">Ambulance Tracking</field>
+        <field name="res_model">hms.ambulance</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="view_hms_ambulance_kanban"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ambulance yet</p>
+            <p>Add ambulances under Configuration → Ambulances. This board then shows where each one is.</p>
+        </field>
+    </record>
+
+    <!-- ===================== LOCATION WIZARD ===================== -->
+    <record id="view_hms_ambulance_location_wizard" model="ir.ui.view">
+        <field name="name">hms.ambulance.location.wizard.form</field>
+        <field name="model">hms.ambulance.location.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="trip_id" readonly="1"/>
+                    <field name="location" placeholder="Road, area or landmark"/>
+                    <label for="latitude" string="GPS (optional)"/>
+                    <div class="d-flex gap-2">
+                        <field name="latitude" placeholder="Latitude e.g. 23.8103"/>
+                        <field name="longitude" placeholder="Longitude e.g. 90.4125"/>
+                    </div>
+                    <field name="note" placeholder="Traffic, patient condition, expected arrival..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Save Location" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== EXPENSES ===================== -->
+    <record id="view_hms_ambulance_expense_list" model="ir.ui.view">
+        <field name="name">hms.ambulance.expense.list</field>
+        <field name="model">hms.ambulance.expense</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <header>
+                    <button name="action_post" type="object" string="Post Vendor Bill" icon="fa-book" class="btn-primary"/>
+                </header>
+                <field name="date"/>
+                <field name="ambulance_id"/>
+                <field name="driver_id" optional="show"/>
+                <field name="trip_id" optional="hide"/>
+                <field name="expense_type"/>
+                <field name="vendor_id"/>
+                <field name="account_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="note"/>
+                <field name="move_id" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hms_ambulance_expense" model="ir.actions.act_window">
+        <field name="name">Ambulance Expenses</field>
+        <field name="res_model">hms.ambulance.expense</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ===================== TRIP SHEET REPORT ===================== -->
+    <template id="report_ambulance_trip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px;">
+                        <h4 class="text-center">Ambulance Trip Sheet</h4>
+                        <div class="text-center mb-2"><strong t-field="o.name"/> · <span t-field="o.trip_type"/> · <span t-field="o.state"/></div>
+                        <t t-call="general_hospital_v_03.hms_patient_strip"><t t-set="patient" t-value="o.patient_id"/></t>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Ambulance</th><td><span t-field="o.ambulance_id.name"/> (<span t-field="o.ambulance_id.vehicle_no"/>)</td>
+                                <th>Driver</th><td><span t-out="o.driver_id.name or '-'"/> <span t-out="o.driver_id.phone or ''"/></td></tr>
+                            <tr><th>Pickup From</th><td><span t-field="o.pickup"/></td><th>Destination</th><td><span t-field="o.destination"/></td></tr>
+                            <tr><th>Caller</th><td><span t-out="o.caller_name or ''"/> <span t-out="o.caller_phone or ''"/></td>
+                                <th>Paramedic / Helper</th><td><span t-out="o.helper_name or '-'"/></td></tr>
+                            <tr><th>Dispatched</th><td><span t-field="o.start_datetime"/></td><th>Reached Pickup</th><td><span t-field="o.pickup_datetime"/></td></tr>
+                            <tr><th>Patient On Board</th><td><span t-field="o.onboard_datetime"/></td><th>Reached Destination</th><td><span t-field="o.destination_datetime"/></td></tr>
+                            <tr><th>Completed</th><td><span t-field="o.end_datetime"/></td><th>Response / Trip Time</th><td><span t-field="o.response_minutes"/> / <span t-field="o.duration_minutes"/> min</td></tr>
+                            <tr><th>Odometer</th><td><span t-field="o.odometer_start"/> → <span t-field="o.odometer_end"/></td>
+                                <th>Distance / Charge</th><td><span t-field="o.distance_km"/> km / <span t-field="o.charge"/></td></tr>
+                        </table>
+                        <h6>Tracking</h6>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Time</th><th>Status</th><th>Location</th><th>Note</th><th>By</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.log_ids.sorted(lambda l: (l.datetime, l.id))" t-as="log">
+                                    <td><span t-field="log.datetime"/></td>
+                                    <td><span t-field="log.status"/></td>
+                                    <td><span t-out="log.location or (log.latitude and '%.5f, %.5f' % (log.latitude, log.longitude)) or ''"/></td>
+                                    <td><span t-out="log.note or ''"/></td>
+                                    <td><span t-field="log.user_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-6">Driver's Signature</div>
+                            <div class="col-6 text-end">Patient / Attendant's Signature</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <record id="action_report_hms_ambulance_trip" model="ir.actions.report">
+        <field name="name">Ambulance Trip Sheet</field>
+        <field name="model">hms.ambulance.trip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">general_hospital_v_03.report_ambulance_trip</field>
+        <field name="binding_model_id" ref="model_hms_ambulance_trip"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

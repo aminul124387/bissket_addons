@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_id_card" model="report.paperformat">
+        <field name="name">Madrasha ID Card (CR80)</field>
+        <field name="format">custom</field>
+        <field name="page_height">86</field>
+        <field name="page_width">54</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="paperformat_receipt" model="report.paperformat">
+        <field name="name">Madrasha Money Receipt (A5)</field>
+        <field name="format">A5</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_student_id_card" model="ir.actions.report">
+        <field name="name">Student ID Card</field>
+        <field name="model">madrasha.student</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">al_ishra_madrasha.report_student_id_card</field>
+        <field name="report_file">al_ishra_madrasha.report_student_id_card</field>
+        <field name="print_report_name">'ID Card - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_id_card"/>
+        <field name="binding_model_id" ref="model_madrasha_student"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_teacher_id_card" model="ir.actions.report">
+        <field name="name">Teacher ID Card</field>
+        <field name="model">madrasha.teacher</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">al_ishra_madrasha.report_teacher_id_card</field>
+        <field name="report_file">al_ishra_madrasha.report_teacher_id_card</field>
+        <field name="print_report_name">'ID Card - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_id_card"/>
+        <field name="binding_model_id" ref="model_madrasha_teacher"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_money_receipt" model="ir.actions.report">
+        <field name="name">Madrasha Money Receipt</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">al_ishra_madrasha.report_money_receipt</field>
+        <field name="report_file">al_ishra_madrasha.report_money_receipt</field>
+        <field name="print_report_name">'Receipt - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_receipt"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_result_card" model="ir.actions.report">
+        <field name="name">Result Card (Marksheet)</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">al_ishra_madrasha.report_result_card</field>
+        <field name="report_file">al_ishra_madrasha.report_result_card</field>
+        <field name="print_report_name">'Result - %s' % object.student_id.name</field>
+        <field name="binding_model_id" ref="model_madrasha_exam_result"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

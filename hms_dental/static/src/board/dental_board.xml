@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hms_dental.DentalBoard">
+        <div class="o_dental_board o_action h-100 overflow-auto">
+            <div class="o_db_head">
+                <h4 class="mb-0"><i class="fa fa-user-md me-2"/>Dental Treatment Board</h4>
+                <div class="o_db_kpis">
+                    <div class="o_db_kpi"><span>Active cases</span><strong t-esc="state.kpi.active or 0"/></div>
+                    <div class="o_db_kpi"><span>Planned treatments</span><strong t-esc="state.kpi.planned or 0"/></div>
+                    <div class="o_db_kpi"><span>In progress</span><strong t-esc="state.kpi.in_progress or 0"/></div>
+                    <div class="o_db_kpi"><span>Done today</span><strong t-esc="state.kpi.done_today or 0"/></div>
+                    <div class="o_db_kpi"><span>Done, not billed</span><strong t-esc="(state.kpi.to_bill or 0).toLocaleString()"/></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" t-on-click="newCase"><i class="fa fa-plus me-1"/>New Case</button>
+            </div>
+            <div class="o_db_body">
+                <div class="o_db_list">
+                    <input type="search" class="form-control form-control-sm mb-2" placeholder="Case no, patient or mobile… (Enter)"
+                           t-model="state.search" t-on-keyup="onSearchKey"/>
+                    <div class="d-flex gap-1 mb-2">
+                        <select class="form-select form-select-sm" t-model="state.status" t-on-change="load">
+                            <option value="active">Open cases</option>
+                            <option value="draft">New</option>
+                            <option value="diagnosis">Diagnosis</option>
+                            <option value="treatment">Treatment</option>
+                            <option value="done">Done</option>
+                            <option value="">All</option>
+                        </select>
+                        <select class="form-select form-select-sm" t-model="state.dentistId" t-on-change="load">
+                            <option value="">All dentists</option>
+                            <t t-foreach="state.dentists" t-as="d" t-key="d.id"><option t-att-value="d.id" t-esc="d.name"/></t>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-1 mb-2">
+                        <input type="date" class="form-control form-control-sm" t-model="state.dateFrom" t-on-change="load" title="From"/>
+                        <input type="date" class="form-control form-control-sm" t-model="state.dateTo" t-on-change="load" title="To"/>
+                    </div>
+                    <div class="list-group o_db_cases">
+                        <t t-foreach="state.cases" t-as="c" t-key="c.id">
+                            <button type="button" t-attf-class="list-group-item list-group-item-action {{ c.id === state.caseId ? 'active' : '' }}"
+                                    t-on-click="() => this.select(c)">
+                                <div class="d-flex justify-content-between">
+                                    <strong t-esc="c.patient"/><small t-esc="c.date"/>
+                                </div>
+                                <div class="d-flex justify-content-between small">
+                                    <span><t t-esc="c.name"/> · <t t-esc="c.dentist"/></span>
+                                    <span t-attf-class="o_db_state o_db_state_{{ c.state }}" t-esc="c.state_label"/>
+                                </div>
+                                <div class="progress mt-1" style="height: 4px;" t-if="c.progress">
+                                    <div class="progress-bar bg-success" t-attf-style="width: {{ c.progress }}%"/>
+                                </div>
+                                <div t-if="c.alerts" class="small text-danger mt-1"><i class="fa fa-exclamation-triangle"/> <t t-esc="c.alerts"/></div>
+                            </button>
+                        </t>
+                        <div t-if="!state.cases.length and !state.loading" class="text-muted p-3">No dental cases found.</div>
+                    </div>
+                </div>
+                <div class="o_db_main">
+                    <t t-if="current">
+                        <div class="d-flex align-items-center mb-2">
+                            <h5 class="mb-0"><t t-esc="current.patient"/> <small class="text-muted"><t t-esc="current.code"/> · <t t-esc="current.name"/></small></h5>
+                            <button type="button" class="btn btn-secondary btn-sm ms-auto" t-on-click="openCase"><i class="fa fa-external-link me-1"/>Open Case</button>
+                        </div>
+                        <DentalChart caseId="state.caseId" onChanged.bind="onChartChanged"/>
+                    </t>
+                    <div t-else="" class="text-muted p-5 text-center">Select a case on the left.</div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,184 @@
+// Hospital sign-in page (web.assets_frontend). Colours written out: no backend palette here.
+$hms-plum: #714b67;
+$hms-teal: #017e84;
+
+body.o_hms_login {
+    min-height: 100vh;
+    background: #f4f5f8;
+
+    .o_hms_login_wrap {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .o_hms_login_brand {
+        position: relative;
+        flex: 1 1 55%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        color: #fff;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 20% 20%, rgba(255, 255, 255, .14), transparent 40%),
+            radial-gradient(circle at 80% 85%, rgba($hms-teal, .55), transparent 45%),
+            linear-gradient(135deg, $hms-plum 0%, #4d3346 55%, $hms-teal 140%);
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 1.5rem 0 .75rem;
+            letter-spacing: -.02em;
+        }
+    }
+
+    .o_hms_login_brand_inner {
+        position: relative;
+        z-index: 1;
+        max-width: 480px;
+    }
+
+    .o_hms_login_logo img {
+        max-height: 70px;
+        max-width: 220px;
+        background: rgba(255, 255, 255, .92);
+        border-radius: 12px;
+        padding: 8px 12px;
+    }
+
+    .o_hms_login_slogan {
+        font-size: 1.05rem;
+        opacity: .9;
+        margin-bottom: 2rem;
+    }
+
+    .o_hms_login_points {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .55rem .9rem;
+            margin-bottom: .55rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .1);
+            backdrop-filter: blur(4px);
+        }
+
+        .fa {
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .2);
+        }
+    }
+
+    .o_hms_login_pulse {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 8%;
+        height: 80px;
+        opacity: .35;
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        polyline {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 3;
+            stroke-dasharray: 1200;
+            stroke-dashoffset: 1200;
+            animation: hms-pulse 3.5s linear infinite;
+        }
+    }
+
+    .o_hms_login_panel {
+        flex: 1 1 45%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .o_hms_login_card {
+        width: 100%;
+        max-width: 400px !important;
+        border-radius: 20px !important;
+        background: #fff !important;
+        box-shadow: 0 24px 60px rgba(16, 24, 40, .14), 0 4px 12px rgba(16, 24, 40, .06);
+
+        > .card-body {
+            padding: 2.25rem 2rem 1.75rem;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: .65rem .85rem;
+            border: 1px solid #dfe3e9;
+
+            &:focus {
+                border-color: $hms-teal;
+                box-shadow: 0 0 0 .2rem rgba($hms-teal, .15);
+            }
+        }
+
+        // Sign in / Sign up / Reset password use the backend primary button colours. The frontend button darkens
+        // less on hover than the backend one, so the backend values are given here (measured on Odoo 19 backend
+        // .btn-primary with $o-hms-primary #714b67): normal, hover and pressed look the same everywhere.
+        .btn-primary {
+            --btn-bg: #{$hms-plum};
+            --btn-border-color: #{$hms-plum};
+            --btn-color: #fff;
+            --btn-hover-bg: #52374b;
+            --btn-hover-border-color: #34222f;
+            --btn-hover-color: #fff;
+            --btn-active-bg: #f1edf0;
+            --btn-active-border-color: #{$hms-plum};
+            --btn-active-color: #34222f;
+            border-radius: 10px;
+            padding: .65rem;
+            font-weight: 600;
+        }
+
+        a {
+            color: $hms-teal;
+        }
+    }
+
+    .o_hms_login_icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto .75rem;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: #fff;
+        background: linear-gradient(135deg, #dc2626, $hms-plum);
+        box-shadow: 0 8px 20px rgba($hms-plum, .3);
+    }
+
+    @media (max-width: 991px) {
+        .o_hms_login_brand {
+            display: none;
+        }
+    }
+}
+
+@keyframes hms-pulse {
+    to {
+        stroke-dashoffset: 0;
+    }
+}

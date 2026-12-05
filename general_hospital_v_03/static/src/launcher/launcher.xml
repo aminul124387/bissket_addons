@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="replace">
+            <button class="o_hms_apps_btn" data-hotkey="h" title="Apps (Alt+H)" aria-label="Apps"
+                    t-on-click="() => this.hmsToggleLauncher()">
+                <i class="oi oi-apps"/>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="general_hospital_v_03.AppLauncher">
+        <div t-if="state.open" class="o_hms_launcher" t-on-click="onBackdropClick">
+            <div class="o_hms_launcher_inner" t-on-click="onBackdropClick">
+                <div class="o_hms_launcher_head">
+                    <div>
+                        <div class="o_hms_launcher_hello"><t t-esc="greeting"/>, <t t-esc="userName"/></div>
+                        <div class="o_hms_launcher_date" t-esc="today"/>
+                    </div>
+                    <button t-if="menuService.getCurrentApp()" class="o_hms_launcher_close" t-on-click="close" title="Close (Esc)">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+                <div class="o_hms_launcher_search">
+                    <i class="fa fa-search"/>
+                    <input t-ref="search" type="text" placeholder="Search apps and menus…" t-att-value="state.query"
+                           t-on-input="onSearchInput" t-on-keydown="onSearchKeydown"/>
+                </div>
+                <t t-set="res" t-value="results"/>
+                <div class="o_hms_launcher_grid">
+                    <t t-foreach="res.apps" t-as="app" t-key="app.id">
+                        <a t-att-href="app.href" class="o_hms_launcher_app" t-att-data-menu-xmlid="app.xmlid"
+                           t-att-class="{ 'o_hms_active': app_index === state.active and state.query }"
+                           t-on-click.prevent="() => this.select(app)">
+                            <img t-if="app.webIconData" class="o_hms_launcher_icon" t-att-src="iconSrc(app)" t-att-alt="app.label"/>
+                            <span t-elif="app.webIcon" class="o_hms_launcher_icon o_hms_launcher_icon_font"
+                                  t-attf-style="background-color: {{ app.webIcon.backgroundColor }}; color: {{ app.webIcon.color }};">
+                                <i t-att-class="app.webIcon.iconClass"/>
+                            </span>
+                            <span class="o_hms_launcher_label" t-esc="app.label"/>
+                        </a>
+                    </t>
+                </div>
+                <div t-if="res.items.length" class="o_hms_launcher_items">
+                    <div class="o_hms_launcher_section">Menus</div>
+                    <t t-foreach="res.items" t-as="item" t-key="item.id">
+                        <a t-att-href="item.href" class="o_hms_launcher_item"
+                           t-att-class="{ 'o_hms_active': res.apps.length + item_index === state.active }"
+                           t-on-click.prevent="() => this.select(item)">
+                            <i class="fa fa-angle-right"/> <t t-esc="item.label"/>
+                        </a>
+                    </t>
+                </div>
+                <div t-if="state.query and !res.apps.length and !res.items.length" class="o_hms_launcher_empty">
+                    No app or menu matches "<t t-esc="state.query"/>".
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

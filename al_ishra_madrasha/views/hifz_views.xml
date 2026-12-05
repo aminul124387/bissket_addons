@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_hifz_log_list" model="ir.ui.view">
+        <field name="name">madrasha.hifz.log.list</field>
+        <field name="model">madrasha.hifz.log</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-danger="quality == 'weak'" decoration-success="quality == 'excellent'">
+                <field name="date"/>
+                <field name="student_id"/>
+                <field name="class_id" optional="show"/>
+                <field name="sabaq_para"/>
+                <field name="sabaq_surah"/>
+                <field name="sabaq_from_ayah"/>
+                <field name="sabaq_to_ayah"/>
+                <field name="sabaq_lines" optional="show"/>
+                <field name="sabqi_para"/>
+                <field name="manzil_para"/>
+                <field name="quality"/>
+                <field name="mistakes"/>
+                <field name="teacher_id" optional="show"/>
+                <field name="remark" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_madrasha_hifz_log_search" model="ir.ui.view">
+        <field name="name">madrasha.hifz.log.search</field>
+        <field name="model">madrasha.hifz.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <filter string="Today" name="date_today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="This Week" name="date_week" domain="[('date', '&gt;=', (context_today() + relativedelta(weeks=-1, days=1, weekday=5)).strftime('%Y-%m-%d')), ('date', '&lt;=', (context_today() + relativedelta(weekday=4)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="date_month" domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01')), ('date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <separator/>
+                <filter string="Weak (Repeat)" name="weak" domain="[('quality', '=', 'weak')]"/>
+                <group>
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="Class" name="group_class" context="{'group_by': 'class_id'}"/>
+                    <filter string="Quality" name="group_quality" context="{'group_by': 'quality'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_madrasha_hifz_log_pivot" model="ir.ui.view">
+        <field name="name">madrasha.hifz.log.pivot</field>
+        <field name="model">madrasha.hifz.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Hifz Progress">
+                <field name="student_id" type="row"/>
+                <field name="quality" type="col"/>
+                <field name="sabaq_lines" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_madrasha_hifz_log" model="ir.actions.act_window">
+        <field name="name">Hifz Progress (Sabaq / Sabqi / Manzil)</field>
+        <field name="res_model">madrasha.hifz.log</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_date_week': 1}</field>
+    </record>
+</odoo>

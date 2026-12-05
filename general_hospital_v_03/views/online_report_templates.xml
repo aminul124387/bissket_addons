@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== PUBLIC LAB REPORT DOWNLOAD (QR on the investigation bill) ===================== -->
+    <template id="online_report_login" name="Online Lab Report - Login">
+        <t t-call="portal.frontend_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <t t-set="head"><meta name="robots" content="noindex, nofollow"/></t>
+            <div class="container py-5" style="max-width: 460px;">
+                <div class="text-center mb-4">
+                    <div class="text-primary" style="font-size: 46px;"><i class="fa fa-flask"/></div>
+                    <h3 class="mb-1">Download Lab Report</h3>
+                    <p class="text-muted mb-0"><t t-out="company.name"/></p>
+                </div>
+                <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
+                <form action="/lab/report/login" method="post" class="card shadow-sm" autocomplete="off">
+                    <div class="card-body p-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="d-none" aria-hidden="true">
+                            <label for="website_url">Leave empty</label>
+                            <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="ref">Investigation ID (bill number)</label>
+                            <input type="text" class="form-control" id="ref" name="ref" required="required" maxlength="40"
+                                   placeholder="INV/26/00021" t-att-value="ref" autocapitalize="characters" spellcheck="false"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="mobile">Password (your mobile number)</label>
+                            <input type="password" class="form-control" id="mobile" name="mobile" required="required"
+                                   maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="off"/>
+                            <div class="form-text">The mobile number given at the hospital counter.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="fa fa-sign-in me-1"/> View Reports</button>
+                    </div>
+                </form>
+                <p class="text-muted small text-center mt-3">
+                    For your privacy, do not share your bill or mobile number. After a few wrong tries the login is
+                    blocked for some time.
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="online_report_list" name="Online Lab Report - Reports">
+        <t t-call="portal.frontend_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <t t-set="head"><meta name="robots" content="noindex, nofollow"/></t>
+            <div class="container py-4" style="max-width: 820px;">
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h3 class="mb-0"><t t-out="patient.name"/></h3>
+                        <div class="text-muted">Investigation <strong t-out="bill.name"/> ·
+                            <span t-field="bill.date" t-options="{'widget': 'date'}"/></div>
+                    </div>
+                    <form action="/lab/report/logout" method="post" class="ms-auto">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fa fa-sign-out"/> Log out</button>
+                    </form>
+                </div>
+                <div t-if="blocked_by_due" class="alert alert-warning">
+                    Reports can be downloaded after the due amount of <strong t-field="bill.amount_due"/> is paid at the hospital.
+                </div>
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Lab No</th><th>Investigation</th><th>Status</th><th class="text-end"/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="tests" t-as="t">
+                            <td t-out="t.name"/>
+                            <td t-out="t.product_id.name"/>
+                            <td>
+                                <span t-if="t in ready" class="badge text-bg-success">Ready</span>
+                                <span t-else="" class="badge text-bg-secondary">In progress</span>
+                            </td>
+                            <td class="text-end">
+                                <a t-if="t in ready and not blocked_by_due" t-attf-href="/lab/report/download/{{t.id}}"
+                                   class="btn btn-sm btn-primary"><i class="fa fa-download"/> PDF</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <a t-if="len(ready) &gt; 1 and not blocked_by_due" href="/lab/report/download/all" class="btn btn-primary">
+                    <i class="fa fa-download me-1"/> Download all ready reports</a>
+                <p t-if="not ready" class="text-muted">No report is ready yet. Please check again later.</p>
+                <p class="text-muted small mt-4">You are logged out automatically after a few minutes.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

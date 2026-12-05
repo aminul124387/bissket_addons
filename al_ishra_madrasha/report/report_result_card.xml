@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_result_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.student_id.company_id"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 11pt;">
+                        <div style="text-align:center; border-bottom:3px double #0B6E4F; padding-bottom:6px;">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:60px;" alt="Logo"/>
+                            <h2 style="margin:4px 0; color:#0B6E4F;" t-out="company.name"/>
+                            <h4 style="margin:0;">Academic Transcript / Marksheet</h4>
+                            <div t-out="'%s - %s' % (o.exam_id.name, o.academic_year_id.name or '')"/>
+                        </div>
+                        <table style="width:100%; margin-top:12px;">
+                            <tr>
+                                <td><b>Name:</b> <t t-out="o.student_id.name"/></td>
+                                <td><b>Reg. No:</b> <t t-out="o.registration_no"/></td>
+                                <td rowspan="3" style="text-align:right; width:90px;">
+                                    <img t-if="o.student_id.image_128" t-att-src="image_data_uri(o.student_id.image_128)" style="width:80px; border:1px solid #ccc;" alt="Photo"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><b>Class:</b> <t t-out="o.class_id.name"/><t t-if="o.section_id"> (<t t-out="o.section_id.name"/>)</t></td>
+                                <td><b>Roll:</b> <t t-out="o.roll_no"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Father:</b> <t t-out="o.student_id.father_name or ''"/></td>
+                                <td><b>Department:</b> <t t-out="o.student_type_id.name"/></td>
+                            </tr>
+                        </table>
+                        <table class="table table-bordered table-sm" style="width:100%; margin-top:14px;">
+                            <thead>
+                                <tr style="background:#0B6E4F; color:#fff;">
+                                    <th>Subject (Kitab)</th>
+                                    <th class="text-end">Full Marks</th>
+                                    <th class="text-end">Pass Marks</th>
+                                    <th class="text-end">Obtained</th>
+                                    <th class="text-center">Grade</th>
+                                    <th class="text-end">Point</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td t-out="l.subject_id.name"/>
+                                    <td class="text-end" t-out="'%g' % l.full_marks"/>
+                                    <td class="text-end" t-out="'%g' % l.pass_marks"/>
+                                    <td class="text-end"><t t-if="l.is_absent">Absent</t><t t-else="" t-out="'%g' % l.obtained_marks"/></td>
+                                    <td class="text-center" t-out="l.grade_id.name or ''"/>
+                                    <td class="text-end" t-out="'%.2f' % l.gpa"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight:bold; background:#e8f4ef;">
+                                    <td>Total</td>
+                                    <td class="text-end" t-out="'%g' % o.total_full_marks"/>
+                                    <td/>
+                                    <td class="text-end" t-out="'%g' % o.total_marks"/>
+                                    <td class="text-center" t-out="o.grade_id.name or ''"/>
+                                    <td class="text-end" t-out="'%.2f' % o.gpa"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <table style="width:100%; margin-top:6px;">
+                            <tr>
+                                <td><b>Percentage:</b> <t t-out="'%.2f' % o.percentage"/>%</td>
+                                <td><b>Result:</b>
+                                    <span t-attf-style="color: {{ '#0B6E4F' if o.result == 'pass' else '#b3261e' }}; font-weight:bold;"
+                                          t-out="dict(o._fields['result'].selection).get(o.result)"/></td>
+                                <td><b>Remark:</b> <t t-out="o.grade_id.remark or ''"/></td>
+                                <td t-if="o.position"><b>Merit Position:</b> <t t-out="o.position"/></td>
+                            </tr>
+                        </table>
+                        <div t-if="o.remark" style="margin-top:6px;"><b>Teacher's comment:</b> <t t-out="o.remark"/></div>
+                        <table style="width:100%; margin-top:60px; text-align:center;">
+                            <tr>
+                                <td><div style="border-top:1px solid #555; width:70%; margin:auto;">Class Teacher</div></td>
+                                <td><div style="border-top:1px solid #555; width:70%; margin:auto;">Exam Controller</div></td>
+                                <td><div style="border-top:1px solid #555; width:70%; margin:auto;">Muhtamim / Principal</div></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

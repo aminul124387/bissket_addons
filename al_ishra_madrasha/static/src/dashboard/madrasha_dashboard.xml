@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="al_ishra_madrasha.Dashboard">
+        <div class="o_action aim-dash h-100 overflow-auto">
+            <!-- Header -->
+            <div class="aim-hero">
+                <div class="aim-hero-text">
+                    <div class="aim-salam">السلام عليكم</div>
+                    <h2 t-esc="state.options.company"/>
+                    <div class="aim-dates">
+                        <span><i class="fa fa-calendar me-1"/><t t-esc="gregorianDate"/></span>
+                        <span t-if="hijriDate"><i class="fa fa-moon-o me-1"/><t t-esc="hijriDate"/></span>
+                        <span t-if="banglaDate"><t t-esc="banglaDate"/></span>
+                    </div>
+                </div>
+                <div class="aim-clock" t-esc="time"/>
+            </div>
+
+            <!-- Filters -->
+            <div class="aim-filters">
+                <div class="btn-group aim-periods" role="group">
+                    <button t-foreach="[['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']]"
+                            t-as="p" t-key="p[0]" type="button"
+                            t-attf-class="btn btn-sm {{ state.filters.period === p[0] ? 'btn-primary' : 'btn-light' }}"
+                            t-on-click="() => this.setPeriod(p[0])" t-esc="p[1]"/>
+                </div>
+                <t t-if="state.filters.period === 'custom'">
+                    <input type="date" class="form-control form-control-sm aim-date" t-att-value="state.filters.date_from"
+                           t-on-change="(ev) => this.onDateChange('date_from', ev)"/>
+                    <span class="text-muted">to</span>
+                    <input type="date" class="form-control form-control-sm aim-date" t-att-value="state.filters.date_to"
+                           t-on-change="(ev) => this.onDateChange('date_to', ev)"/>
+                </t>
+                <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('student_type_id', ev)">
+                    <option value="0" t-att-selected="!state.filters.student_type_id">All Student Types</option>
+                    <option t-foreach="state.options.student_types" t-as="st" t-key="st.id" t-att-value="st.id"
+                            t-att-selected="state.filters.student_type_id === st.id" t-esc="st.name"/>
+                </select>
+                <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('class_id', ev)">
+                    <option value="0" t-att-selected="!state.filters.class_id">All Classes</option>
+                    <option t-foreach="classOptions" t-as="c" t-key="c.id" t-att-value="c.id"
+                            t-att-selected="state.filters.class_id === c.id" t-esc="c.name"/>
+                </select>
+                <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('subject_id', ev)">
+                    <option value="0" t-att-selected="!state.filters.subject_id">All Subjects</option>
+                    <option t-foreach="subjectOptions" t-as="s" t-key="s.id" t-att-value="s.id"
+                            t-att-selected="state.filters.subject_id === s.id" t-esc="s.name"/>
+                </select>
+                <button class="btn btn-sm btn-light" t-on-click="resetFilters" title="Reset filters">
+                    <i class="fa fa-undo"/>
+                </button>
+                <button class="btn btn-sm btn-light" t-on-click="load" title="Refresh">
+                    <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                </button>
+                <button class="btn btn-sm btn-success ms-auto" t-on-click="exportExcel" t-att-disabled="state.exporting">
+                    <i t-attf-class="fa {{ state.exporting ? 'fa-spinner fa-spin' : 'fa-file-excel-o' }} me-1"/>Download Excel
+                </button>
+            </div>
+
+            <div t-if="state.data" class="aim-body" t-att-class="{'opacity-50': state.loading}">
+                <t t-set="d" t-value="state.data"/>
+                <div class="aim-range text-muted">
+                    <b t-esc="d.period_label"/>: <t t-esc="d.date_from"/>
+                    <t t-if="d.date_to !== d.date_from"> → <t t-esc="d.date_to"/></t>
+                </div>
+
+                <!-- KPI cards -->
+                <div class="aim-kpis">
+                    <div class="aim-kpi aim-green" t-on-click="() => this.openStudents()">
+                        <i class="fa fa-users"/>
+                        <div><div class="aim-kpi-value" t-esc="d.kpis.students"/><div class="aim-kpi-label">Active Students</div></div>
+                    </div>
+                    <div class="aim-kpi aim-teal" t-on-click="openNewStudents">
+                        <i class="fa fa-user-plus"/>
+                        <div><div class="aim-kpi-value" t-esc="d.kpis.new_students"/>
+                            <div class="aim-kpi-label">New Admissions <small>(<t t-esc="d.kpis.pending_applications"/> pending)</small></div></div>
+                    </div>
+                    <div class="aim-kpi aim-blue" t-on-click="() => this.openAttendance('present')">
+                        <i class="fa fa-check-circle"/>
+                        <div><div class="aim-kpi-value"><t t-esc="d.kpis.attendance_rate"/>%</div>
+                            <div class="aim-kpi-label">Student Attendance (<t t-esc="d.kpis.present"/> present)</div></div>
+                    </div>
+                    <div class="aim-kpi aim-red" t-on-click="() => this.openAttendance('absent')">
+                        <i class="fa fa-user-times"/>
+                        <div><div class="aim-kpi-value" t-esc="d.kpis.absent"/>
+                            <div class="aim-kpi-label">Absent · <t t-esc="d.kpis.late"/> late · <t t-esc="d.kpis.leave"/> leave</div></div>
+                    </div>
+                    <div class="aim-kpi aim-navy" t-on-click="() => this.openTeacherAttendance()">
+                        <i class="fa fa-id-badge"/>
+                        <div><div class="aim-kpi-value"><t t-esc="d.kpis.teacher_rate"/>%</div>
+                            <div class="aim-kpi-label">Teacher Attendance (<t t-esc="d.kpis.teachers"/> teachers, <t t-esc="d.kpis.teacher_absent"/> absent)</div></div>
+                    </div>
+                    <t t-if="d.can_see_fees">
+                        <div class="aim-kpi aim-gold" t-on-click="() => this.openFees(false)">
+                            <i class="fa fa-money"/>
+                            <div><div class="aim-kpi-value" t-esc="money(d.kpis.collected)"/>
+                                <div class="aim-kpi-label">Collected of <t t-esc="money(d.kpis.billed)"/> billed</div></div>
+                        </div>
+                        <div class="aim-kpi aim-orange" t-on-click="() => this.openFees(true)">
+                            <i class="fa fa-exclamation-triangle"/>
+                            <div><div class="aim-kpi-value" t-esc="money(d.kpis.outstanding)"/>
+                                <div class="aim-kpi-label">Total Fee Due (period: <t t-esc="money(d.kpis.due)"/>)</div></div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Student types -->
+                <h5 class="aim-title"><i class="fa fa-sitemap me-2"/>Student Types</h5>
+                <div class="aim-types">
+                    <div t-foreach="d.types" t-as="t" t-key="t.id" t-attf-class="aim-type o_colorlist_item_color_{{ t.color || 0 }}"
+                         t-on-click="() => this.onFilterChange('student_type_id', {target: {value: t.id}})">
+                        <div class="aim-type-name" t-esc="t.name"/>
+                        <div class="aim-type-stats">
+                            <span><b t-esc="t.students"/> students</span>
+                            <span><b t-esc="t.classes"/> classes</span>
+                        </div>
+                        <div class="progress aim-progress">
+                            <div class="progress-bar bg-success" t-attf-style="width: {{ t.rate }}%"/>
+                        </div>
+                        <div class="small"><span t-att-class="rateClass(t.rate)"><t t-esc="t.rate"/>%</span> attendance · <t t-esc="t.absent"/> absent</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Class table -->
+                    <div class="col-xl-8">
+                        <div class="aim-card">
+                            <h5 class="aim-title"><i class="fa fa-graduation-cap me-2"/>Class-wise Summary</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover aim-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Class</th><th>Type</th><th class="text-end">Students</th>
+                                            <th class="text-end">Present</th><th class="text-end">Late</th>
+                                            <th class="text-end">Absent</th><th class="text-end">Leave</th>
+                                            <th class="text-end">Rate</th>
+                                            <t t-if="d.can_see_fees"><th class="text-end">Collected</th><th class="text-end">Due</th></t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="d.classes" t-as="c" t-key="c.id" t-on-click="() => this.openClass(c)" class="cursor-pointer">
+                                            <td><b t-esc="c.name"/><div class="small text-muted" t-esc="c.teacher"/></td>
+                                            <td class="small" t-esc="c.student_type"/>
+                                            <td class="text-end" t-esc="c.students"/>
+                                            <td class="text-end text-success" t-esc="c.present"/>
+                                            <td class="text-end text-warning" t-esc="c.late"/>
+                                            <td class="text-end text-danger" t-esc="c.absent"/>
+                                            <td class="text-end text-info" t-esc="c.leave"/>
+                                            <td class="text-end"><b t-att-class="rateClass(c.rate)"><t t-esc="c.rate"/>%</b></td>
+                                            <t t-if="d.can_see_fees">
+                                                <td class="text-end" t-esc="money(c.collected)"/>
+                                                <td class="text-end text-danger" t-esc="money(c.due)"/>
+                                            </t>
+                                        </tr>
+                                        <tr t-if="!d.classes.length"><td colspan="10" class="text-center text-muted">No class matches the filters.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notices & holidays -->
+                    <div class="col-xl-4">
+                        <div class="aim-card">
+                            <h5 class="aim-title d-flex">
+                                <span><i class="fa fa-bullhorn me-2"/>Notice Board</span>
+                                <a class="ms-auto small" href="#" t-on-click.prevent="() => this.openAction('al_ishra_madrasha.action_madrasha_notice')">All</a>
+                            </h5>
+                            <div t-foreach="d.notices" t-as="n" t-key="n.id" t-attf-class="aim-notice aim-notice-{{ n.priority }}"
+                                 t-on-click="() => this.openRecord('madrasha.notice', n.id)">
+                                <div class="d-flex"><b t-esc="n.name"/><span class="ms-auto small text-muted" t-esc="n.date"/></div>
+                                <span t-if="n.priority !== 'normal'" t-attf-class="badge {{ n.priority === 'urgent' ? 'text-bg-danger' : 'text-bg-warning' }}" t-esc="n.priority"/>
+                            </div>
+                            <div t-if="!d.notices.length" class="text-muted small">No notice.</div>
+                        </div>
+                        <div class="aim-card mt-3">
+                            <h5 class="aim-title"><i class="fa fa-star-o me-2"/>Upcoming Holidays &amp; Exams</h5>
+                            <div t-foreach="d.holidays" t-as="h" t-key="h.id" class="aim-holiday">
+                                <div><b t-esc="h.name"/> <span t-if="h.closure" class="badge text-bg-success">Closed</span></div>
+                                <div class="small text-muted"><t t-esc="h.date_start"/><t t-if="h.date_end !== h.date_start"> → <t t-esc="h.date_end"/></t>
+                                    <t t-if="h.hijri"> · <t t-esc="h.hijri"/></t></div>
+                            </div>
+                            <div t-foreach="d.exams" t-as="e" t-key="e.id" class="aim-holiday" t-on-click="() => this.openRecord('madrasha.exam', e.id)">
+                                <div><i class="fa fa-pencil-square-o me-1 text-primary"/><b t-esc="e.name"/></div>
+                                <div class="small text-muted"><t t-esc="e.date_start"/> → <t t-esc="e.date_end"/></div>
+                            </div>
+                            <div t-if="!d.holidays.length and !d.exams.length" class="text-muted small">Nothing upcoming.</div>
+                        </div>
+                    </div>
+
+                    <!-- Trend -->
+                    <div class="col-xl-8">
+                        <div class="aim-card">
+                            <h5 class="aim-title"><i class="fa fa-bar-chart me-2"/>Daily Attendance Rate</h5>
+                            <div class="aim-trend">
+                                <div t-foreach="d.trend" t-as="day" t-key="day.date" class="aim-trend-col"
+                                     t-att-title="day.label + ': ' + day.rate + '% (' + day.present + ' present, ' + day.absent + ' absent)'">
+                                    <div class="aim-trend-value" t-if="day.has_data" t-esc="Math.round(day.rate)"/>
+                                    <div class="aim-trend-bar-wrap">
+                                        <div t-attf-class="aim-trend-bar {{ !day.has_data ? 'aim-empty' : day.rate >= 90 ? 'aim-good' : day.rate >= 75 ? 'aim-mid' : 'aim-low' }}"
+                                             t-attf-style="height: {{ barHeight(day) }}"/>
+                                    </div>
+                                    <div class="aim-trend-label" t-esc="day.label"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Absentees -->
+                    <div class="col-xl-4">
+                        <div class="aim-card">
+                            <h5 class="aim-title"><i class="fa fa-user-times me-2"/>Most Absent Students</h5>
+                            <table class="table table-sm aim-table mb-0">
+                                <tr t-foreach="d.absentees" t-as="a" t-key="a.id" class="cursor-pointer" t-on-click="() => this.openRecord('madrasha.student', a.id)">
+                                    <td><b t-esc="a.name"/><div class="small text-muted"><t t-esc="a['class']"/> · <t t-esc="a.phone"/></div></td>
+                                    <td class="text-end"><span class="badge text-bg-danger"><t t-esc="a.absent"/> days</span></td>
+                                </tr>
+                                <tr t-if="!d.absentees.length"><td class="text-muted small">No absence in this period. Alhamdulillah!</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Teachers -->
+                    <div t-attf-class="{{ d.can_see_fees ? 'col-xl-7' : 'col-12' }}">
+                        <div class="aim-card">
+                            <h5 class="aim-title"><i class="fa fa-id-badge me-2"/>Teacher Attendance</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover aim-table">
+                                    <thead><tr><th>Teacher</th><th>Subjects</th><th class="text-end">Present</th><th class="text-end">Late</th>
+                                        <th class="text-end">Absent</th><th class="text-end">Leave</th><th class="text-end">Rate</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="d.teachers" t-as="t" t-key="t.id" class="cursor-pointer" t-on-click="() => this.openRecord('madrasha.teacher', t.id)">
+                                            <td><b t-esc="t.name"/><div class="small text-muted" t-esc="t.designation"/></td>
+                                            <td class="small" t-esc="t.subjects"/>
+                                            <td class="text-end text-success" t-esc="t.present"/>
+                                            <td class="text-end text-warning" t-esc="t.late"/>
+                                            <td class="text-end text-danger" t-esc="t.absent"/>
+                                            <td class="text-end text-info" t-esc="t.leave"/>
+                                            <td class="text-end"><b t-att-class="rateClass(t.rate)"><t t-esc="t.rate"/>%</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fees by category -->
+                    <div t-if="d.can_see_fees" class="col-xl-5">
+                        <div class="aim-card">
+                            <h5 class="aim-title"><i class="fa fa-money me-2"/>Fees by Category</h5>
+                            <table class="table table-sm aim-table">
+                                <thead><tr><th>Category</th><th class="text-end">Billed</th><th class="text-end">Collected</th><th class="text-end">Due</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.fee_by_category" t-as="f" t-key="f_index">
+                                        <td t-esc="f.category"/>
+                                        <td class="text-end" t-esc="money(f.billed)"/>
+                                        <td class="text-end text-success" t-esc="money(f.collected)"/>
+                                        <td class="text-end text-danger" t-esc="money(f.due)"/>
+                                    </tr>
+                                    <tr t-if="!d.fee_by_category.length"><td colspan="4" class="text-muted small">No fee billed in this period.</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-primary" t-on-click="() => this.openAction('al_ishra_madrasha.action_madrasha_fee_generate')">
+                                    <i class="fa fa-plus me-1"/>Generate Fees</button>
+                                <button class="btn btn-sm btn-light" t-on-click="() => this.openFees(true)">Due List</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div t-elif="state.loading" class="text-center p-5"><i class="fa fa-spinner fa-spin fa-2x"/></div>
+        </div>
+    </t>
+</templates>

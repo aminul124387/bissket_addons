@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_exam_list" model="ir.ui.view">
+        <field name="name">madrasha.exam.list</field>
+        <field name="model">madrasha.exam</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="exam_type"/>
+                <field name="academic_year_id"/>
+                <field name="class_ids" widget="many2many_tags"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="result_count"/>
+                <field name="pass_rate" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-info="state == 'scheduled'" decoration-warning="state == 'marking'"
+                       decoration-success="state == 'published'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_form" model="ir.ui.view">
+        <field name="name">madrasha.exam.form</field>
+        <field name="model">madrasha.exam</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_subjects" type="object" string="Load Subjects" invisible="state != 'draft'"/>
+                    <button name="action_schedule" type="object" string="Schedule" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_generate_results" type="object" string="Generate Mark Sheets" class="btn-primary"
+                            invisible="state not in ('scheduled', 'marking')"/>
+                    <button name="action_compute_positions" type="object" string="Compute Merit Positions"
+                            invisible="state != 'marking'"/>
+                    <button name="action_publish" type="object" string="Publish Results" class="btn-primary"
+                            invisible="state != 'marking'" groups="al_ishra_madrasha.group_madrasha_manager"/>
+                    <button name="action_generate_exam_fees" type="object" string="Create Exam Fee Invoices"
+                            invisible="not fee_type_id or state == 'cancel'" groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                    <button name="action_print_results" type="object" string="Print Result Cards" invisible="not result_count"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('published', 'cancel')"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,marking,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-list-alt">
+                            <field name="result_count" widget="statinfo" string="Results"/>
+                        </button>
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-check-circle">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="pass_rate" nolabel="1"/>%</span>
+                                <span class="o_stat_text">Pass (<field name="pass_count" nolabel="1"/>/<field name="fail_count" nolabel="1"/>)</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Half Yearly Exam 1448"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="exam_type"/>
+                            <field name="academic_year_id"/>
+                            <field name="class_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="fee_type_id" groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                            <field name="fee_amount" invisible="not fee_type_id" groups="al_ishra_madrasha.group_madrasha_accountant"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Exam Timetable" name="timetable">
+                            <field name="subject_line_ids" readonly="state in ('published', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="start_time" widget="float_time"/>
+                                    <field name="end_time" widget="float_time"/>
+                                    <field name="class_id"/>
+                                    <field name="subject_id"/>
+                                    <field name="full_marks"/>
+                                    <field name="pass_marks"/>
+                                    <field name="room" optional="show"/>
+                                    <field name="invigilator_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Results" name="results">
+                            <field name="result_ids" readonly="1">
+                                <list>
+                                    <field name="class_id"/>
+                                    <field name="roll_no"/>
+                                    <field name="student_id"/>
+                                    <field name="total_marks"/>
+                                    <field name="percentage"/>
+                                    <field name="gpa"/>
+                                    <field name="grade_id"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                                    <field name="position"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_search" model="ir.ui.view">
+        <field name="name">madrasha.exam.search</field>
+        <field name="model">madrasha.exam</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="class_ids"/>
+                <field name="academic_year_id"/>
+                <filter string="Upcoming" name="upcoming" domain="[('date_start', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Published" name="published" domain="[('state', '=', 'published')]"/>
+                <group>
+                    <filter string="Exam Type" name="group_type" context="{'group_by': 'exam_type'}"/>
+                    <filter string="Academic Year" name="group_year" context="{'group_by': 'academic_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_madrasha_exam" model="ir.actions.act_window">
+        <field name="name">Exams</field>
+        <field name="res_model">madrasha.exam</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Results -->
+    <record id="view_madrasha_exam_result_list" model="ir.ui.view">
+        <field name="name">madrasha.exam.result.list</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="result == 'fail'">
+                <field name="exam_id"/>
+                <field name="class_id"/>
+                <field name="roll_no"/>
+                <field name="registration_no" optional="hide"/>
+                <field name="student_id"/>
+                <field name="total_marks"/>
+                <field name="total_full_marks" optional="hide"/>
+                <field name="percentage"/>
+                <field name="gpa"/>
+                <field name="grade_id"/>
+                <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                <field name="position"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_result_form" model="ir.ui.view">
+        <field name="name">madrasha.exam.result.form</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print" type="object" string="Print Result Card" icon="fa-print"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="student_id" readonly="1"/></h1>
+                        <h3><field name="exam_id" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="registration_no"/>
+                            <field name="class_id" readonly="1"/>
+                            <field name="section_id" readonly="1"/>
+                            <field name="roll_no"/>
+                        </group>
+                        <group>
+                            <field name="total_marks"/>
+                            <field name="percentage"/>
+                            <field name="gpa"/>
+                            <field name="grade_id"/>
+                            <field name="result"/>
+                            <field name="position"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state in ('published', 'cancel')">
+                        <list editable="bottom" create="0" decoration-danger="not passed">
+                            <field name="subject_id" readonly="1" force_save="1"/>
+                            <field name="full_marks"/>
+                            <field name="pass_marks"/>
+                            <field name="obtained_marks"/>
+                            <field name="is_absent"/>
+                            <field name="grade_id"/>
+                            <field name="gpa"/>
+                            <field name="passed" column_invisible="True"/>
+                        </list>
+                    </field>
+                    <field name="remark" placeholder="Teacher's comment"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_result_pivot" model="ir.ui.view">
+        <field name="name">madrasha.exam.result.pivot</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="arch" type="xml">
+            <pivot string="Result Analysis" sample="1">
+                <field name="class_id" type="row"/>
+                <field name="result" type="col"/>
+                <field name="percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_result_graph" model="ir.ui.view">
+        <field name="name">madrasha.exam.result.graph</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="arch" type="xml">
+            <graph string="Grades" type="bar" sample="1">
+                <field name="grade_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_madrasha_exam_result_search" model="ir.ui.view">
+        <field name="name">madrasha.exam.result.search</field>
+        <field name="model">madrasha.exam.result</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="exam_id"/>
+                <field name="class_id"/>
+                <field name="student_type_id"/>
+                <filter string="Passed" name="pass" domain="[('result', '=', 'pass')]"/>
+                <filter string="Failed" name="fail" domain="[('result', '=', 'fail')]"/>
+                <filter string="Top 3" name="top3" domain="[('position', '&gt;', 0), ('position', '&lt;=', 3)]"/>
+                <group>
+                    <filter string="Exam" name="group_exam" context="{'group_by': 'exam_id'}"/>
+                    <filter string="Class" name="group_class" context="{'group_by': 'class_id'}"/>
+                    <filter string="Grade" name="group_grade" context="{'group_by': 'grade_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_madrasha_exam_result" model="ir.actions.act_window">
+        <field name="name">Results</field>
+        <field name="res_model">madrasha.exam.result</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_hms_dental_case" model="ir.sequence">
+        <field name="name">Dental Case</field>
+        <field name="code">hms.dental.case</field>
+        <field name="prefix">DC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_hms_dental_request" model="ir.sequence">
+        <field name="name">Dental Appointment Request</field>
+        <field name="code">hms.dental.request</field>
+        <field name="prefix">DR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

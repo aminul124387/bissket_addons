@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Chart findings -->
+    <record id="condition_caries" model="hms.dental.condition">
+        <field name="name">Caries (Decay)</field>
+        <field name="code">C</field>
+        <field name="color">#dc3545</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="condition_fracture" model="hms.dental.condition">
+        <field name="name">Fractured Tooth</field>
+        <field name="code">FX</field>
+        <field name="color">#fd7e14</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="condition_attrition" model="hms.dental.condition">
+        <field name="name">Attrition / Sensitivity</field>
+        <field name="code">ATT</field>
+        <field name="color">#ffc107</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="condition_root_stump" model="hms.dental.condition">
+        <field name="name">Root Stump / Grossly Decayed</field>
+        <field name="code">RS</field>
+        <field name="color">#b02a37</field>
+        <field name="chart_style">whole</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="condition_abscess" model="hms.dental.condition">
+        <field name="name">Periapical Abscess</field>
+        <field name="code">ABS</field>
+        <field name="color">#a71d2a</field>
+        <field name="chart_style">whole</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="condition_impacted" model="hms.dental.condition">
+        <field name="name">Impacted</field>
+        <field name="code">IMP</field>
+        <field name="color">#6f42c1</field>
+        <field name="chart_style">whole</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="condition_mobile" model="hms.dental.condition">
+        <field name="name">Mobile Tooth</field>
+        <field name="code">MOB</field>
+        <field name="color">#e83e8c</field>
+        <field name="chart_style">whole</field>
+        <field name="is_pathology" eval="True"/>
+        <field name="sequence">70</field>
+    </record>
+    <record id="condition_missing" model="hms.dental.condition">
+        <field name="name">Missing</field>
+        <field name="code">MIS</field>
+        <field name="color">#6c757d</field>
+        <field name="chart_style">cross</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">80</field>
+    </record>
+    <record id="condition_filled_composite" model="hms.dental.condition">
+        <field name="name">Filled - Composite</field>
+        <field name="code">F</field>
+        <field name="color">#0d6efd</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">90</field>
+    </record>
+    <record id="condition_filled_amalgam" model="hms.dental.condition">
+        <field name="name">Filled - Amalgam / GIC</field>
+        <field name="code">AM</field>
+        <field name="color">#495057</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">100</field>
+    </record>
+    <record id="condition_sealant" model="hms.dental.condition">
+        <field name="name">Fissure Sealant</field>
+        <field name="code">SL</field>
+        <field name="color">#0dcaf0</field>
+        <field name="chart_style">fill</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">110</field>
+    </record>
+    <record id="condition_rct" model="hms.dental.condition">
+        <field name="name">Root Canal Treated</field>
+        <field name="code">RCT</field>
+        <field name="color">#198754</field>
+        <field name="chart_style">whole</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">120</field>
+    </record>
+    <record id="condition_crown" model="hms.dental.condition">
+        <field name="name">Crown</field>
+        <field name="code">CR</field>
+        <field name="color">#d4a017</field>
+        <field name="chart_style">ring</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">130</field>
+    </record>
+    <record id="condition_bridge" model="hms.dental.condition">
+        <field name="name">Bridge</field>
+        <field name="code">BR</field>
+        <field name="color">#b8860b</field>
+        <field name="chart_style">ring</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">140</field>
+    </record>
+    <record id="condition_implant" model="hms.dental.condition">
+        <field name="name">Implant</field>
+        <field name="code">IMPL</field>
+        <field name="color">#20c997</field>
+        <field name="chart_style">ring</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">150</field>
+    </record>
+    <record id="condition_extracted" model="hms.dental.condition">
+        <field name="name">Extracted</field>
+        <field name="code">EXT</field>
+        <field name="color">#343a40</field>
+        <field name="chart_style">cross</field>
+        <field name="is_pathology" eval="False"/>
+        <field name="sequence">160</field>
+    </record>
+
+    <!-- Billing items and procedures (prices are examples; change them in Dental > Configuration) -->
+    <record id="product_dental_exam" model="product.product">
+        <field name="name">Dental Examination</field>
+        <field name="type">service</field>
+        <field name="list_price">500</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">EXAM</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_exam" model="hms.dental.procedure">
+        <field name="name">Dental Examination</field>
+        <field name="code">EXAM</field>
+        <field name="category">diagnostic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_exam"/>
+        <field name="sessions">1</field>
+        <field name="color">#6c757d</field>
+        <field name="description">Check-up of teeth and gums.</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="product_dental_iopa" model="product.product">
+        <field name="name">IOPA X-ray</field>
+        <field name="type">service</field>
+        <field name="list_price">300</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">XR</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_iopa" model="hms.dental.procedure">
+        <field name="name">IOPA X-ray</field>
+        <field name="code">XR</field>
+        <field name="category">diagnostic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_iopa"/>
+        <field name="sessions">1</field>
+        <field name="color">#6c757d</field>
+        <field name="description">Small X-ray of one tooth area.</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="product_dental_opg" model="product.product">
+        <field name="name">OPG X-ray (Full Mouth)</field>
+        <field name="type">service</field>
+        <field name="list_price">800</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">OPG</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_opg" model="hms.dental.procedure">
+        <field name="name">OPG X-ray (Full Mouth)</field>
+        <field name="code">OPG</field>
+        <field name="category">diagnostic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_opg"/>
+        <field name="sessions">1</field>
+        <field name="color">#6c757d</field>
+        <field name="description">Panoramic X-ray of all teeth and jaws.</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="product_dental_scaling" model="product.product">
+        <field name="name">Scaling &amp; Polishing</field>
+        <field name="type">service</field>
+        <field name="list_price">2000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">SCL</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_scaling" model="hms.dental.procedure">
+        <field name="name">Scaling &amp; Polishing</field>
+        <field name="code">SCL</field>
+        <field name="category">periodontic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_scaling"/>
+        <field name="sessions">1</field>
+        <field name="color">#20c997</field>
+        <field name="description">Cleaning of tartar and stains.</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="product_dental_srp" model="product.product">
+        <field name="name">Deep Scaling / Root Planing</field>
+        <field name="type">service</field>
+        <field name="list_price">4000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">SRP</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_srp" model="hms.dental.procedure">
+        <field name="name">Deep Scaling / Root Planing</field>
+        <field name="code">SRP</field>
+        <field name="category">periodontic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_srp"/>
+        <field name="sessions">2</field>
+        <field name="color">#20c997</field>
+        <field name="description">Deep cleaning below the gum line.</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="product_dental_composite" model="product.product">
+        <field name="name">Composite Filling (Tooth Colour)</field>
+        <field name="type">service</field>
+        <field name="list_price">2500</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">CF</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_composite" model="hms.dental.procedure">
+        <field name="name">Composite Filling (Tooth Colour)</field>
+        <field name="code">CF</field>
+        <field name="category">restorative</field>
+        <field name="scope">surface</field>
+        <field name="product_id" ref="product_dental_composite"/>
+        <field name="sessions">1</field>
+        <field name="color">#0d6efd</field>
+        <field name="description">Tooth coloured filling of the decayed surfaces.</field>
+        <field name="sequence">60</field>
+        <field name="result_condition_id" ref="condition_filled_composite"/>
+    </record>
+    <record id="product_dental_gic" model="product.product">
+        <field name="name">GIC / Amalgam Filling</field>
+        <field name="type">service</field>
+        <field name="list_price">1500</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">GIC</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_gic" model="hms.dental.procedure">
+        <field name="name">GIC / Amalgam Filling</field>
+        <field name="code">GIC</field>
+        <field name="category">restorative</field>
+        <field name="scope">surface</field>
+        <field name="product_id" ref="product_dental_gic"/>
+        <field name="sessions">1</field>
+        <field name="color">#3d8bfd</field>
+        <field name="description">Filling of the decayed surfaces.</field>
+        <field name="sequence">70</field>
+        <field name="result_condition_id" ref="condition_filled_amalgam"/>
+    </record>
+    <record id="product_dental_rct_anterior" model="product.product">
+        <field name="name">Root Canal Treatment - Front Tooth</field>
+        <field name="type">service</field>
+        <field name="list_price">6000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">RCT-A</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_rct_anterior" model="hms.dental.procedure">
+        <field name="name">Root Canal Treatment - Front Tooth</field>
+        <field name="code">RCT-A</field>
+        <field name="category">endodontic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_rct_anterior"/>
+        <field name="sessions">3</field>
+        <field name="color">#198754</field>
+        <field name="description">Cleaning and sealing of the nerve canal of a front tooth.</field>
+        <field name="sequence">80</field>
+        <field name="result_condition_id" ref="condition_rct"/>
+    </record>
+    <record id="product_dental_rct_molar" model="product.product">
+        <field name="name">Root Canal Treatment - Molar</field>
+        <field name="type">service</field>
+        <field name="list_price">9000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">RCT-M</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_rct_molar" model="hms.dental.procedure">
+        <field name="name">Root Canal Treatment - Molar</field>
+        <field name="code">RCT-M</field>
+        <field name="category">endodontic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_rct_molar"/>
+        <field name="sessions">3</field>
+        <field name="color">#198754</field>
+        <field name="description">Cleaning and sealing of the nerve canals of a back tooth.</field>
+        <field name="sequence">90</field>
+        <field name="result_condition_id" ref="condition_rct"/>
+    </record>
+    <record id="product_dental_pulpotomy" model="product.product">
+        <field name="name">Pulpotomy (Child)</field>
+        <field name="type">service</field>
+        <field name="list_price">2500</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">PULP</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_pulpotomy" model="hms.dental.procedure">
+        <field name="name">Pulpotomy (Child)</field>
+        <field name="code">PULP</field>
+        <field name="category">pediatric</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_pulpotomy"/>
+        <field name="sessions">1</field>
+        <field name="color">#fd7e14</field>
+        <field name="description">Nerve treatment of a milk tooth.</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="product_dental_extraction" model="product.product">
+        <field name="name">Simple Extraction</field>
+        <field name="type">service</field>
+        <field name="list_price">1000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">EXT</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_extraction" model="hms.dental.procedure">
+        <field name="name">Simple Extraction</field>
+        <field name="code">EXT</field>
+        <field name="category">surgery</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_extraction"/>
+        <field name="sessions">1</field>
+        <field name="color">#dc3545</field>
+        <field name="description">Removal of the tooth.</field>
+        <field name="sequence">110</field>
+        <field name="result_condition_id" ref="condition_extracted"/>
+    </record>
+    <record id="product_dental_surgical_extraction" model="product.product">
+        <field name="name">Surgical Extraction / Impaction</field>
+        <field name="type">service</field>
+        <field name="list_price">5000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">SEXT</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_surgical_extraction" model="hms.dental.procedure">
+        <field name="name">Surgical Extraction / Impaction</field>
+        <field name="code">SEXT</field>
+        <field name="category">surgery</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_surgical_extraction"/>
+        <field name="sessions">1</field>
+        <field name="color">#b02a37</field>
+        <field name="description">Surgical removal of an impacted or broken tooth.</field>
+        <field name="sequence">120</field>
+        <field name="result_condition_id" ref="condition_extracted"/>
+    </record>
+    <record id="product_dental_crown_pfm" model="product.product">
+        <field name="name">Crown - Metal Ceramic (PFM)</field>
+        <field name="type">service</field>
+        <field name="list_price">6000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">PFM</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_crown_pfm" model="hms.dental.procedure">
+        <field name="name">Crown - Metal Ceramic (PFM)</field>
+        <field name="code">PFM</field>
+        <field name="category">prosthodontic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_crown_pfm"/>
+        <field name="sessions">2</field>
+        <field name="color">#d4a017</field>
+        <field name="description">Cap over the tooth, metal inside, tooth colour outside.</field>
+        <field name="sequence">130</field>
+        <field name="result_condition_id" ref="condition_crown"/>
+    </record>
+    <record id="product_dental_crown_zirconia" model="product.product">
+        <field name="name">Crown - Zirconia</field>
+        <field name="type">service</field>
+        <field name="list_price">15000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">ZR</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_crown_zirconia" model="hms.dental.procedure">
+        <field name="name">Crown - Zirconia</field>
+        <field name="code">ZR</field>
+        <field name="category">prosthodontic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_crown_zirconia"/>
+        <field name="sessions">2</field>
+        <field name="color">#d4a017</field>
+        <field name="description">Full ceramic tooth coloured cap.</field>
+        <field name="sequence">140</field>
+        <field name="result_condition_id" ref="condition_crown"/>
+    </record>
+    <record id="product_dental_implant" model="product.product">
+        <field name="name">Dental Implant</field>
+        <field name="type">service</field>
+        <field name="list_price">60000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">IMP</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_implant" model="hms.dental.procedure">
+        <field name="name">Dental Implant</field>
+        <field name="code">IMP</field>
+        <field name="category">prosthodontic</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_implant"/>
+        <field name="sessions">3</field>
+        <field name="color">#20c997</field>
+        <field name="description">Titanium root placed in the jaw with a crown on top.</field>
+        <field name="sequence">150</field>
+        <field name="result_condition_id" ref="condition_implant"/>
+    </record>
+    <record id="product_dental_denture" model="product.product">
+        <field name="name">Complete Denture (per jaw)</field>
+        <field name="type">service</field>
+        <field name="list_price">15000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">CD</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_denture" model="hms.dental.procedure">
+        <field name="name">Complete Denture (per jaw)</field>
+        <field name="code">CD</field>
+        <field name="category">prosthodontic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_denture"/>
+        <field name="sessions">4</field>
+        <field name="color">#b8860b</field>
+        <field name="description">Removable full set of teeth for one jaw.</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="product_dental_sealant" model="product.product">
+        <field name="name">Fissure Sealant</field>
+        <field name="type">service</field>
+        <field name="list_price">800</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">FS</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_sealant" model="hms.dental.procedure">
+        <field name="name">Fissure Sealant</field>
+        <field name="code">FS</field>
+        <field name="category">preventive</field>
+        <field name="scope">tooth</field>
+        <field name="product_id" ref="product_dental_sealant"/>
+        <field name="sessions">1</field>
+        <field name="color">#0dcaf0</field>
+        <field name="description">Protective coating on the chewing surface.</field>
+        <field name="sequence">170</field>
+        <field name="result_condition_id" ref="condition_sealant"/>
+    </record>
+    <record id="product_dental_fluoride" model="product.product">
+        <field name="name">Fluoride Application</field>
+        <field name="type">service</field>
+        <field name="list_price">1000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">FL</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_fluoride" model="hms.dental.procedure">
+        <field name="name">Fluoride Application</field>
+        <field name="code">FL</field>
+        <field name="category">preventive</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_fluoride"/>
+        <field name="sessions">1</field>
+        <field name="color">#0dcaf0</field>
+        <field name="description">Fluoride varnish to protect teeth from decay.</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="product_dental_whitening" model="product.product">
+        <field name="name">Teeth Whitening</field>
+        <field name="type">service</field>
+        <field name="list_price">12000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">WH</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_whitening" model="hms.dental.procedure">
+        <field name="name">Teeth Whitening</field>
+        <field name="code">WH</field>
+        <field name="category">cosmetic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_whitening"/>
+        <field name="sessions">1</field>
+        <field name="color">#e83e8c</field>
+        <field name="description">Bleaching of teeth for a whiter smile.</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="product_dental_braces" model="product.product">
+        <field name="name">Orthodontic Braces (Full Course)</field>
+        <field name="type">service</field>
+        <field name="list_price">80000</field>
+        <field name="is_hms_service" eval="True"/>
+        <field name="hms_category">dental</field>
+        <field name="hms_code">ORTH</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+    <record id="procedure_braces" model="hms.dental.procedure">
+        <field name="name">Orthodontic Braces (Full Course)</field>
+        <field name="code">ORTH</field>
+        <field name="category">orthodontic</field>
+        <field name="scope">mouth</field>
+        <field name="product_id" ref="product_dental_braces"/>
+        <field name="sessions">18</field>
+        <field name="color">#6f42c1</field>
+        <field name="description">Fixed braces to straighten the teeth, monthly adjustments.</field>
+        <field name="sequence">200</field>
+    </record>
+
+    <!-- Common allergies -->
+    <record id="allergy_penicillin" model="hms.allergy">
+        <field name="name">Penicillin</field>
+        <field name="allergy_type">drug</field>
+    </record>
+    <record id="allergy_nsaid" model="hms.allergy">
+        <field name="name">NSAIDs (Aspirin, Ibuprofen)</field>
+        <field name="allergy_type">drug</field>
+    </record>
+    <record id="allergy_sulfa" model="hms.allergy">
+        <field name="name">Sulfa Drugs</field>
+        <field name="allergy_type">drug</field>
+    </record>
+    <record id="allergy_local_anesthetic" model="hms.allergy">
+        <field name="name">Local Anaesthetic</field>
+        <field name="allergy_type">drug</field>
+    </record>
+    <record id="allergy_latex" model="hms.allergy">
+        <field name="name">Latex</field>
+        <field name="allergy_type">material</field>
+    </record>
+    <record id="allergy_nickel" model="hms.allergy">
+        <field name="name">Nickel / Metal</field>
+        <field name="allergy_type">material</field>
+    </record>
+    <record id="allergy_iodine" model="hms.allergy">
+        <field name="name">Iodine</field>
+        <field name="allergy_type">other</field>
+    </record>
+</odoo>

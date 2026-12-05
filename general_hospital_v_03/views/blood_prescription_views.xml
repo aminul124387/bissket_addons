@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= BLOOD BANK ================= -->
+    <record id="view_hms_blood_donor_form" model="ir.ui.view">
+        <field name="name">hms.blood.donor.form</field>
+        <field name="model">hms.blood.donor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Donor name"/></h1>
+                        <div class="text-muted"><field name="code" readonly="1"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="blood_group"/>
+                            <field name="gender"/>
+                            <field name="date_of_birth"/>
+                            <field name="mobile" widget="phone"/>
+                            <field name="address"/>
+                        </group>
+                        <group>
+                            <field name="donor_type"/>
+                            <field name="patient_id"/>
+                            <field name="donation_count"/>
+                            <field name="last_donation_date"/>
+                            <field name="next_eligible_date"/>
+                        </group>
+                    </group>
+                    <field name="donation_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="collection_datetime"/>
+                            <field name="bag_no"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_blood_donor_list" model="ir.ui.view">
+        <field name="name">hms.blood.donor.list</field>
+        <field name="model">hms.blood.donor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="blood_group" widget="badge"/>
+                <field name="mobile"/>
+                <field name="donor_type"/>
+                <field name="donation_count"/>
+                <field name="last_donation_date"/>
+                <field name="next_eligible_date"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_blood_donor" model="ir.actions.act_window">
+        <field name="name">Blood Donors</field>
+        <field name="res_model">hms.blood.donor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_hms_blood_donation_form" model="ir.ui.view">
+        <field name="name">hms.blood.donation.form</field>
+        <field name="model">hms.blood.donation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_screen" type="object" string="Complete Screening" icon="fa-heartbeat" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_collect" type="object" string="Blood Collected" icon="fa-tint" class="btn-danger"
+                            invisible="state != 'screened'"/>
+                    <button name="action_record_tests" type="object" string="Record Screening Tests" icon="fa-flask"
+                            class="btn-info" invisible="state != 'collected'"/>
+                    <button name="action_stock" type="object" string="Move to Stock" icon="fa-archive" class="btn-success"
+                            invisible="state != 'tested'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,screened,collected,tested,stocked"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Donor">
+                            <field name="donor_id" readonly="state != 'draft'"/>
+                            <field name="blood_group"/>
+                            <field name="request_id"/>
+                        </group>
+                        <group string="1. Screening">
+                            <field name="weight" readonly="state != 'draft'"/>
+                            <field name="hemoglobin" readonly="state != 'draft'"/>
+                            <field name="bp" readonly="state != 'draft'"/>
+                            <field name="pulse" readonly="state != 'draft'"/>
+                            <field name="temperature" readonly="state != 'draft'"/>
+                            <field name="screening_ok" readonly="state != 'draft'"/>
+                            <field name="deferral_reason" invisible="screening_ok"/>
+                        </group>
+                        <group string="2. Collection" invisible="state in ('draft', 'deferred')">
+                            <field name="bag_no" readonly="state != 'screened'"/>
+                            <field name="bag_type" readonly="state != 'screened'"/>
+                            <field name="volume_ml" readonly="state != 'screened'"/>
+                            <field name="collection_datetime" readonly="state != 'screened'"/>
+                            <field name="collected_by" readonly="1"/>
+                            <field name="adverse_reaction"/>
+                        </group>
+                        <group string="3. Infection Screening (TTI)" invisible="state not in ('collected', 'tested', 'stocked', 'discarded')">
+                            <field name="test_hiv" readonly="state != 'collected'"/>
+                            <field name="test_hbsag" readonly="state != 'collected'"/>
+                            <field name="test_hcv" readonly="state != 'collected'"/>
+                            <field name="test_vdrl" readonly="state != 'collected'"/>
+                            <field name="test_malaria" readonly="state != 'collected'"/>
+                            <field name="component_ids" widget="many2many_tags" readonly="state not in ('collected', 'tested')"/>
+                        </group>
+                    </group>
+                    <field name="bag_ids" readonly="1" invisible="not bag_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="component"/>
+                            <field name="blood_group"/>
+                            <field name="expiry_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_blood_donation_list" model="ir.ui.view">
+        <field name="name">hms.blood.donation.list</field>
+        <field name="model">hms.blood.donation</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'discarded'" decoration-success="state == 'stocked'">
+                <field name="name"/>
+                <field name="donor_id"/>
+                <field name="blood_group" widget="badge"/>
+                <field name="bag_no"/>
+                <field name="collection_datetime"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_blood_donation" model="ir.actions.act_window">
+        <field name="name">Blood Collection (Donation)</field>
+        <field name="res_model">hms.blood.donation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_hms_blood_bag_list" model="ir.ui.view">
+        <field name="name">hms.blood.bag.list</field>
+        <field name="model">hms.blood.bag</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_expired" decoration-success="state == 'available'" decoration-muted="state in ('issued', 'discarded')">
+                <field name="name"/>
+                <field name="blood_group" widget="badge"/>
+                <field name="component"/>
+                <field name="collection_date"/>
+                <field name="expiry_date"/>
+                <field name="request_id"/>
+                <field name="state" widget="badge"/>
+                <field name="is_expired" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_blood_bag_pivot" model="ir.ui.view">
+        <field name="name">hms.blood.bag.pivot</field>
+        <field name="model">hms.blood.bag</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="blood_group" type="row"/>
+                <field name="component" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_hms_blood_bag_search" model="ir.ui.view">
+        <field name="name">hms.blood.bag.search</field>
+        <field name="model">hms.blood.bag</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="available" string="Available" domain="[('state', '=', 'available')]"/>
+                <filter name="reserved" string="Reserved" domain="[('state', '=', 'reserved')]"/>
+                <group>
+                    <filter name="group_group" string="Blood Group" context="{'group_by': 'blood_group'}"/>
+                    <filter name="group_component" string="Component" context="{'group_by': 'component'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_blood_bag" model="ir.actions.act_window">
+        <field name="name">Blood Stock</field>
+        <field name="res_model">hms.blood.bag</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_available': 1, 'search_default_group_group': 1}</field>
+    </record>
+
+    <record id="view_hms_blood_request_form" model="ir.ui.view">
+        <field name="name">hms.blood.request.form</field>
+        <field name="model">hms.blood.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_reserve" type="object" string="Crossmatch &amp; Reserve" icon="fa-random" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_issue" type="object" string="Issue Blood" icon="fa-tint" class="btn-danger"
+                            invisible="state != 'reserved'"/>
+                    <button name="action_cancel" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"
+                            invisible="state in ('issued', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,reserved,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="admission_id" readonly="state != 'draft'"/>
+                            <field name="doctor_id"/>
+                            <field name="indication"/>
+                        </group>
+                        <group>
+                            <field name="blood_group" readonly="state != 'draft'"/>
+                            <field name="component" readonly="state != 'draft'"/>
+                            <field name="units" readonly="state != 'draft'"/>
+                            <field name="urgency"/>
+                            <field name="crossmatch_ok" readonly="state != 'draft'"/>
+                            <field name="charge_product_id"/>
+                            <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                        </group>
+                    </group>
+                    <field name="bag_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="blood_group"/>
+                            <field name="component"/>
+                            <field name="expiry_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_blood_request_list" model="ir.ui.view">
+        <field name="name">hms.blood.request.list</field>
+        <field name="model">hms.blood.request</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="urgency == 'emergency' and state == 'draft'">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="blood_group" widget="badge"/>
+                <field name="component"/>
+                <field name="units"/>
+                <field name="urgency" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_blood_request" model="ir.actions.act_window">
+        <field name="name">Blood Requests / Issue</field>
+        <field name="res_model">hms.blood.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ================= PRESCRIPTION ================= -->
+    <record id="view_hms_prescription_form" model="ir.ui.view">
+        <field name="name">hms.prescription.form</field>
+        <field name="model">hms.prescription</field>
+        <field name="arch" type="xml">
+            <form class="o_hms_form">
+                <header>
+                    <button name="action_done" type="object" string="Finalize" icon="fa-check" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_create_investigation_bill" type="object" string="Bill Investigations" icon="fa-flask"
+                            class="btn-info o_hms_btn_lab" invisible="not investigation_ids or investigation_bill_id"/>
+                    <button name="action_print" type="object" string="Print" icon="fa-print" class="btn-secondary o_hms_btn_print"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="patient_id" readonly="state != 'draft'"/>
+                            <field name="patient_age"/>
+                            <field name="patient_gender"/>
+                            <field name="vitals"/>
+                        </group>
+                        <group>
+                            <field name="doctor_id" readonly="state != 'draft'"/>
+                            <field name="date"/>
+                            <field name="appointment_id" readonly="1" invisible="not appointment_id"/>
+                            <field name="admission_id" readonly="1" invisible="not admission_id"/>
+                            <field name="follow_up_date"/>
+                            <field name="investigation_bill_id" readonly="1" invisible="not investigation_bill_id"/>
+                        </group>
+                    </group>
+                    <div class="row">
+                        <div class="col-md-4 o_hms_rx_left">
+                            <label for="chief_complaint" class="fw-bold"/>
+                            <field name="chief_complaint" placeholder="C/C"/>
+                            <label for="history" class="fw-bold"/>
+                            <field name="history" placeholder="History, O/E"/>
+                            <label for="diagnosis" class="fw-bold"/>
+                            <field name="diagnosis"/>
+                            <field name="disease_ids" widget="many2many_tags" placeholder="ICD"/>
+                            <label for="investigation_ids" class="fw-bold"/>
+                            <field name="investigation_ids" widget="many2many_tags"/>
+                        </div>
+                        <div class="col-md-8">
+                            <h3 class="o_hms_rx_symbol">℞</h3>
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="dose"/>
+                                    <field name="dose_unit_id" optional="show"/>
+                                    <field name="route_id" optional="show"/>
+                                    <field name="frequency_id"/>
+                                    <field name="meal" optional="show"/>
+                                    <field name="duration"/>
+                                    <field name="quantity" optional="show"/>
+                                    <field name="instruction" optional="hide"/>
+                                </list>
+                            </field>
+                            <label for="advice" class="fw-bold"/>
+                            <field name="advice"/>
+                        </div>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_prescription_list" model="ir.ui.view">
+        <field name="name">hms.prescription.list</field>
+        <field name="model">hms.prescription</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="diagnosis" optional="show"/>
+                <field name="follow_up_date" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_prescription_search" model="ir.ui.view">
+        <field name="name">hms.prescription.search</field>
+        <field name="model">hms.prescription</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
+                <field name="doctor_id"/>
+                <filter name="mine" string="My Prescriptions" domain="[('doctor_id.user_id', '=', uid)]"/>
+                <filter name="date" string="Date" date="date"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_prescription" model="ir.actions.act_window">
+        <field name="name">Prescriptions</field>
+        <field name="res_model">hms.prescription</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

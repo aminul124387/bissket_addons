@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_student_kanban" model="ir.ui.view">
+        <field name="name">madrasha.student.kanban</field>
+        <field name="model">madrasha.student</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" class="o_kanban_image_fill" alt="Photo"
+                                   options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="ps-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <span class="text-muted"><field name="registration_no"/> | Roll <field name="roll_no"/></span>
+                            <span><i class="fa fa-graduation-cap me-1" title="Class"/><field name="class_id"/></span>
+                            <field name="student_type_id" class="text-muted"/>
+                            <span t-if="record.guardian_phone.raw_value"><i class="fa fa-phone me-1" title="Phone"/><field name="guardian_phone"/></span>
+                            <footer>
+                                <field name="residential_status" widget="badge"/>
+                                <field name="state" widget="badge" decoration-success="state == 'active'"
+                                       decoration-warning="state == 'suspended'" decoration-info="state == 'graduated'"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_madrasha_student_list" model="ir.ui.view">
+        <field name="name">madrasha.student.list</field>
+        <field name="model">madrasha.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="registration_no"/>
+                <field name="roll_no"/>
+                <field name="name"/>
+                <field name="student_type_id"/>
+                <field name="class_id"/>
+                <field name="section_id" optional="show"/>
+                <field name="gender" optional="hide"/>
+                <field name="guardian_name" optional="hide"/>
+                <field name="guardian_phone"/>
+                <field name="residential_status" optional="show"/>
+                <field name="attendance_rate" optional="show"/>
+                <field name="fee_due" optional="show" sum="Total Due"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'suspended'" decoration-info="state == 'graduated'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_madrasha_student_form" model="ir.ui.view">
+        <field name="name">madrasha.student.form</field>
+        <field name="model">madrasha.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_id_card" type="object" string="Print ID Card" icon="fa-id-card"/>
+                    <button name="action_generate_fees" type="object" string="Create Fee Invoice" icon="fa-money"
+                            groups="al_ishra_madrasha.group_madrasha_accountant" invisible="state != 'active'"/>
+                    <button name="action_send_due_reminder" type="object" string="Send Due Reminder" icon="fa-envelope"
+                            groups="al_ishra_madrasha.group_madrasha_accountant" invisible="not fee_due"/>
+                    <button name="action_promote" type="object" string="Promote" icon="fa-level-up"
+                            groups="al_ishra_madrasha.group_madrasha_manager" invisible="state != 'active'"
+                            confirm="Move this student to the next class of the same student type?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active,graduated"
+                           options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attendance" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="attendance_rate" nolabel="1"/>%</span>
+                                <span class="o_stat_text">Attendance</span>
+                            </div>
+                        </button>
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-trophy">
+                            <field name="result_count" widget="statinfo" string="Results"/>
+                        </button>
+                        <button name="action_view_hifz" type="object" class="oe_stat_button" icon="fa-book"
+                                invisible="not is_hifz">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">Para <field name="current_para" nolabel="1"/></span>
+                                <span class="o_stat_text">Hifz Log</span>
+                            </div>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                groups="al_ishra_madrasha.group_madrasha_accountant">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="fee_due" widget="monetary" nolabel="1"/></span>
+                                <span class="o_stat_text">Due (<field name="invoice_count" nolabel="1"/> inv.)</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Student name"/></h1>
+                        <field name="name_bn" placeholder="Name in Bangla / Arabic"/>
+                        <h3><field name="registration_no" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Academic">
+                            <field name="student_type_id"/>
+                            <field name="class_id"/>
+                            <field name="section_id"/>
+                            <field name="roll_no"/>
+                            <field name="academic_year_id"/>
+                            <field name="admission_date"/>
+                            <field name="admission_id" invisible="not admission_id"/>
+                        </group>
+                        <group string="Personal">
+                            <field name="gender"/>
+                            <field name="date_of_birth"/>
+                            <field name="age" invisible="not date_of_birth"/>
+                            <field name="blood_group"/>
+                            <field name="birth_cert_no"/>
+                            <field name="nationality_id"/>
+                            <field name="residential_status"/>
+                            <field name="is_hifz" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Family &amp; Guardian" name="family">
+                            <group>
+                                <group string="Father">
+                                    <field name="father_name"/>
+                                    <field name="father_phone" widget="phone"/>
+                                    <field name="father_occupation"/>
+                                </group>
+                                <group string="Mother">
+                                    <field name="mother_name"/>
+                                    <field name="mother_phone" widget="phone"/>
+                                </group>
+                                <group string="Guardian">
+                                    <field name="guardian_name"/>
+                                    <field name="guardian_relation"/>
+                                    <field name="guardian_phone" widget="phone"/>
+                                    <field name="guardian_email" widget="email"/>
+                                </group>
+                                <group string="Address">
+                                    <field name="present_address"/>
+                                    <field name="permanent_address"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Hifz" name="hifz" invisible="not is_hifz">
+                            <group>
+                                <group>
+                                    <field name="current_para"/>
+                                    <field name="completed_paras"/>
+                                </group>
+                            </group>
+                            <field name="hifz_log_ids" readonly="1">
+                                <list limit="15">
+                                    <field name="date"/>
+                                    <field name="sabaq_para"/>
+                                    <field name="sabaq_surah"/>
+                                    <field name="sabaq_from_ayah"/>
+                                    <field name="sabaq_to_ayah"/>
+                                    <field name="sabqi_para"/>
+                                    <field name="manzil_para"/>
+                                    <field name="quality"/>
+                                    <field name="mistakes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Exam Results" name="results">
+                            <field name="result_ids" readonly="1">
+                                <list>
+                                    <field name="exam_id"/>
+                                    <field name="total_marks"/>
+                                    <field name="percentage"/>
+                                    <field name="gpa"/>
+                                    <field name="grade_id"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"/>
+                                    <field name="position"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fees" name="fees" groups="al_ishra_madrasha.group_madrasha_accountant">
+                            <group>
+                                <group>
+                                    <field name="scholarship_percent"/>
+                                    <field name="partner_id"/>
+                                </group>
+                                <group>
+                                    <field name="fee_billed"/>
+                                    <field name="fee_due"/>
+                                </group>
+                            </group>
+                            <field name="invoice_ids" readonly="1">
+                                <list decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'">
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="madrasha_fee_category"/>
+                                    <field name="fee_month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="amount_residual" sum="Due"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="payment_state" widget="badge"/>
+                                    <field name="state" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="previous_institute"/>
+                                <field name="awards"/>
+                            </group>
+                            <field name="remarks" placeholder="Remarks / behaviour notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_madrasha_student_search" model="ir.ui.view">
+        <field name="name">madrasha.student.search</field>
+        <field name="model">madrasha.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('registration_no', 'ilike', self), ('guardian_phone', 'ilike', self), ('name_bn', 'ilike', self)]"/>
+                <field name="student_type_id"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="guardian_name"/>
+                <filter string="Studying" name="studying" domain="[('state', '=', 'active')]"/>
+                <filter string="Alumni" name="alumni" domain="[('state', '=', 'graduated')]"/>
+                <separator/>
+                <filter string="Residential" name="residential" domain="[('residential_status', '=', 'residential')]"/>
+                <filter string="Non-Residential" name="non_residential" domain="[('residential_status', '!=', 'residential')]"/>
+                <separator/>
+                <filter string="Boys" name="boys" domain="[('gender', '=', 'male')]"/>
+                <filter string="Girls" name="girls" domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter string="Admitted Today" name="admitted_today" domain="[('admission_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Admitted This Week" name="admitted_week" domain="[('admission_date', '&gt;=', (context_today() + relativedelta(weeks=-1, days=1, weekday=5)).strftime('%Y-%m-%d')), ('admission_date', '&lt;=', (context_today() + relativedelta(weekday=4)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Admitted This Month" name="admitted_month" domain="[('admission_date', '&gt;=', context_today().strftime('%Y-%m-01')), ('admission_date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Student Type" name="group_type" context="{'group_by': 'student_type_id'}"/>
+                    <filter string="Class" name="group_class" context="{'group_by': 'class_id'}"/>
+                    <filter string="Section" name="group_section" context="{'group_by': 'section_id'}"/>
+                    <filter string="Residential Status" name="group_residential" context="{'group_by': 'residential_status'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+                <searchpanel>
+                    <field name="student_type_id" icon="fa-sitemap" enable_counters="1"/>
+                    <field name="class_id" icon="fa-graduation-cap" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_madrasha_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">madrasha.student</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_studying': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a student, or enrol one from an admission application</p>
+        </field>
+    </record>
+
+    <record id="action_madrasha_student_alumni" model="ir.actions.act_window">
+        <field name="name">Alumni &amp; Former Students</field>
+        <field name="res_model">madrasha.student</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '!=', 'active')]</field>
+    </record>
+
+    <record id="action_madrasha_student_print_id" model="ir.actions.server">
+        <field name="name">Send Fee Due Reminder</field>
+        <field name="model_id" ref="model_madrasha_student"/>
+        <field name="binding_model_id" ref="model_madrasha_student"/>
+        <field name="group_ids" eval="[(4, ref('al_ishra_madrasha.group_madrasha_accountant'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_send_due_reminder()</field>
+    </record>
+</odoo>

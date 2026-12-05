@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Student types (departments) -->
+    <record id="student_type_noorani" model="madrasha.student.type">
+        <field name="name">Noorani / Qaida</field>
+        <field name="code">NOR</field>
+        <field name="sequence">1</field>
+        <field name="color">3</field>
+    </record>
+    <record id="student_type_nazera" model="madrasha.student.type">
+        <field name="name">Nazera</field>
+        <field name="code">NAZ</field>
+        <field name="sequence">2</field>
+        <field name="color">4</field>
+    </record>
+    <record id="student_type_hifz" model="madrasha.student.type">
+        <field name="name">Hifzul Quran</field>
+        <field name="code">HFZ</field>
+        <field name="sequence">3</field>
+        <field name="color">10</field>
+        <field name="is_hifz" eval="True"/>
+    </record>
+    <record id="student_type_kitab" model="madrasha.student.type">
+        <field name="name">Kitab (Dars-e-Nizami)</field>
+        <field name="code">KTB</field>
+        <field name="sequence">4</field>
+        <field name="color">2</field>
+    </record>
+    <record id="student_type_general" model="madrasha.student.type">
+        <field name="name">General (Alia / School)</field>
+        <field name="code">GEN</field>
+        <field name="sequence">5</field>
+        <field name="color">6</field>
+    </record>
+
+    <!-- Grade scale (Bangladesh, with madrasha remarks) -->
+    <record id="grade_a_plus" model="madrasha.grade">
+        <field name="name">A+</field><field name="remark">Mumtaz (Excellent)</field>
+        <field name="min_percent">80</field><field name="max_percent">100</field><field name="gpa">5</field>
+    </record>
+    <record id="grade_a" model="madrasha.grade">
+        <field name="name">A</field><field name="remark">Jayyid Jiddan (Very Good)</field>
+        <field name="min_percent">70</field><field name="max_percent">79.99</field><field name="gpa">4</field>
+    </record>
+    <record id="grade_a_minus" model="madrasha.grade">
+        <field name="name">A-</field><field name="remark">Jayyid Jiddan (Very Good)</field>
+        <field name="min_percent">60</field><field name="max_percent">69.99</field><field name="gpa">3.5</field>
+    </record>
+    <record id="grade_b" model="madrasha.grade">
+        <field name="name">B</field><field name="remark">Jayyid (Good)</field>
+        <field name="min_percent">50</field><field name="max_percent">59.99</field><field name="gpa">3</field>
+    </record>
+    <record id="grade_c" model="madrasha.grade">
+        <field name="name">C</field><field name="remark">Maqbul (Pass)</field>
+        <field name="min_percent">40</field><field name="max_percent">49.99</field><field name="gpa">2</field>
+    </record>
+    <record id="grade_d" model="madrasha.grade">
+        <field name="name">D</field><field name="remark">Maqbul (Pass)</field>
+        <field name="min_percent">33</field><field name="max_percent">39.99</field><field name="gpa">1</field>
+    </record>
+    <record id="grade_f" model="madrasha.grade">
+        <field name="name">F</field><field name="remark">Rasib (Fail)</field>
+        <field name="min_percent">0</field><field name="max_percent">32.99</field><field name="gpa">0</field>
+        <field name="is_fail" eval="True"/>
+    </record>
+
+    <!-- Fee types -->
+    <record id="fee_type_admission" model="madrasha.fee.type">
+        <field name="name">Admission Fee</field>
+        <field name="code">ADM</field>
+        <field name="category">admission</field>
+        <field name="amount">3000</field>
+    </record>
+    <record id="fee_type_monthly" model="madrasha.fee.type">
+        <field name="name">Monthly Tuition Fee</field>
+        <field name="code">MTF</field>
+        <field name="category">monthly</field>
+        <field name="amount">1000</field>
+        <field name="apply_scholarship" eval="True"/>
+    </record>
+    <record id="fee_type_hostel" model="madrasha.fee.type">
+        <field name="name">Hostel &amp; Meal (Boarding)</field>
+        <field name="code">HST</field>
+        <field name="category">hostel</field>
+        <field name="amount">2500</field>
+        <field name="apply_scholarship" eval="True"/>
+    </record>
+    <record id="fee_type_exam" model="madrasha.fee.type">
+        <field name="name">Exam Fee</field>
+        <field name="code">EXM</field>
+        <field name="category">exam</field>
+        <field name="amount">300</field>
+    </record>
+    <record id="fee_type_books" model="madrasha.fee.type">
+        <field name="name">Books &amp; Stationery</field>
+        <field name="code">BKS</field>
+        <field name="category">book</field>
+        <field name="amount">1500</field>
+    </record>
+
+    <record id="param_week_start" model="ir.config_parameter">
+        <field name="key">al_ishra_madrasha.week_start</field>
+        <field name="value">5</field>
+    </record>
+    <record id="param_weekly_off" model="ir.config_parameter">
+        <field name="key">al_ishra_madrasha.weekly_off</field>
+        <field name="value">4</field>
+    </record>
+    <record id="param_motto" model="ir.config_parameter">
+        <field name="key">al_ishra_madrasha.motto</field>
+        <field name="value">Knowledge with Taqwa</field>
+    </record>
+</odoo>

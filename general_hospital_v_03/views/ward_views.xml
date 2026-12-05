@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_ward_form" model="ir.ui.view">
+        <field name="name">hms.ward.form</field>
+        <field name="model">hms.ward</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_beds" type="object" class="oe_stat_button" icon="fa-bed">
+                            <field name="bed_count" widget="statinfo" string="Beds"/>
+                        </button>
+                        <button name="action_view_beds" type="object" class="oe_stat_button" icon="fa-user">
+                            <field name="occupied_count" widget="statinfo" string="Occupied"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Male Ward, Cabin Block A, ICU"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="ward_type"/>
+                            <field name="floor"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="nurse_station"/>
+                            <field name="occupancy_rate" widget="progressbar"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="bed_ids" context="{'default_ward_id': id}">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="bed_type"/>
+                            <field name="product_id"/>
+                            <field name="daily_rate"/>
+                            <field name="is_ac"/>
+                            <field name="state" widget="badge" readonly="1"/>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_ward_list" model="ir.ui.view">
+        <field name="name">hms.ward.list</field>
+        <field name="model">hms.ward</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="ward_type" widget="badge"/>
+                <field name="floor"/>
+                <field name="bed_count"/>
+                <field name="occupied_count"/>
+                <field name="available_count"/>
+                <field name="occupancy_rate" widget="progressbar"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_ward" model="ir.actions.act_window">
+        <field name="name">Wards / Cabins / ICU / CCU</field>
+        <field name="res_model">hms.ward</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Bed board -->
+    <record id="view_hms_bed_kanban" model="ir.ui.view">
+        <field name="name">hms.bed.kanban</field>
+        <field name="model">hms.bed</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="ward_id" class="o_hms_bed_board" create="false" group_create="false"
+                    records_draggable="false" highlight_color="color">
+                <field name="state"/>
+                <field name="color"/>
+                <field name="patient_id"/>
+                <templates>
+                    <t t-name="card" t-attf-class="o_hms_bed o_hms_bed_{{record.state.raw_value}}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5"><i title="Bed" class="fa fa-bed me-1"/><field name="name"/></span>
+                            <field name="state" widget="badge" decoration-success="state == 'available'"
+                                   decoration-danger="state == 'occupied'" decoration-warning="state in ('cleaning', 'reserved')"
+                                   decoration-muted="state == 'maintenance'"/>
+                        </div>
+                        <div class="text-muted small"><field name="ward_type"/> · <field name="daily_rate" widget="monetary"/>/day
+                            <span t-if="record.is_ac.raw_value" class="ms-1 badge text-bg-info">AC</span></div>
+                        <field name="is_ac" invisible="1"/>
+                        <div t-if="record.patient_id.raw_value" class="mt-1">
+                            <i title="User" class="fa fa-user me-1"/><field name="patient_id"/>
+                            <div class="small text-muted"><field name="admission_id"/></div>
+                        </div>
+                        <footer class="mt-2">
+                            <button t-if="record.state.raw_value == 'available'" name="action_admit_here" type="object"
+                                    class="btn btn-sm btn-primary"><i title="Plus" class="fa fa-plus"/> Admit</button>
+                            <button t-if="record.state.raw_value == 'occupied'" name="action_open_admission" type="object"
+                                    class="btn btn-sm btn-outline-primary"><i title="Folderpen" class="fa fa-folder-open"/> Open</button>
+                            <button t-if="record.state.raw_value in ['cleaning', 'maintenance', 'reserved']" name="action_mark_available"
+                                    type="object" class="btn btn-sm btn-success"><i title="Check" class="fa fa-check"/> Ready</button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_hms_bed_list" model="ir.ui.view">
+        <field name="name">hms.bed.list</field>
+        <field name="model">hms.bed</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="ward_id"/>
+                <field name="name"/>
+                <field name="ward_type" widget="badge"/>
+                <field name="bed_type"/>
+                <field name="daily_rate"/>
+                <field name="patient_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'" decoration-danger="state == 'occupied'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_bed_form" model="ir.ui.view">
+        <field name="name">hms.bed.form</field>
+        <field name="model">hms.bed</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_available" type="object" string="Mark Available" icon="fa-check" class="btn-success"
+                            invisible="state in ('available', 'occupied')"/>
+                    <button name="action_mark_maintenance" type="object" string="Maintenance" icon="fa-wrench"
+                            class="btn-outline-secondary" invisible="state in ('occupied', 'maintenance')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="ward_id"/>
+                            <field name="ward_type"/>
+                            <field name="bed_type"/>
+                            <field name="is_ac"/>
+                            <field name="has_attached_bath"/>
+                            <field name="telephone"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="daily_rate"/>
+                            <field name="patient_id"/>
+                            <field name="admission_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="allocation_ids" readonly="1">
+                        <list>
+                            <field name="patient_id"/>
+                            <field name="admission_id"/>
+                            <field name="start_datetime"/>
+                            <field name="end_datetime"/>
+                            <field name="days"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_bed_search" model="ir.ui.view">
+        <field name="name">hms.bed.search</field>
+        <field name="model">hms.bed</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ward_id"/>
+                <field name="patient_id"/>
+                <filter name="available" string="Available" domain="[('state', '=', 'available')]"/>
+                <filter name="occupied" string="Occupied" domain="[('state', '=', 'occupied')]"/>
+                <filter name="cleaning" string="Cleaning" domain="[('state', '=', 'cleaning')]"/>
+                <separator/>
+                <filter name="icu" string="ICU / HDU" domain="[('ward_type', 'in', ('icu', 'nicu', 'picu', 'hdu'))]"/>
+                <filter name="ccu" string="CCU" domain="[('ward_type', '=', 'ccu')]"/>
+                <filter name="cabin" string="Cabins" domain="[('ward_type', '=', 'cabin')]"/>
+                <filter name="general" string="General Ward" domain="[('ward_type', '=', 'general')]"/>
+                <group>
+                    <filter name="group_ward" string="Ward" context="{'group_by': 'ward_id'}"/>
+                    <filter name="group_type" string="Ward Type" context="{'group_by': 'ward_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_bed_board" model="ir.actions.act_window">
+        <field name="name">Bed Board</field>
+        <field name="res_model">hms.bed</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="action_hms_bed_allocation" model="ir.actions.act_window">
+        <field name="name">Bed Transfer History</field>
+        <field name="res_model">hms.bed.allocation</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_hms_bed_allocation_list" model="ir.ui.view">
+        <field name="name">hms.bed.allocation.list</field>
+        <field name="model">hms.bed.allocation</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-success="state == 'active'">
+                <field name="admission_id"/>
+                <field name="patient_id"/>
+                <field name="bed_id"/>
+                <field name="ward_type" widget="badge"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="days"/>
+                <field name="amount" sum="Total"/>
+                <field name="transfer_reason"/>
+                <field name="moved_by"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+</odoo>

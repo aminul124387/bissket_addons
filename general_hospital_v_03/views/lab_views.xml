@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hms_lab_test_form" model="ir.ui.view">
+        <field name="name">hms.lab.test.form</field>
+        <field name="model">hms.lab.test</field>
+        <field name="arch" type="xml">
+            <form string="Lab Order" class="o_hms_form">
+                <header>
+                    <button name="action_collect_sample" type="object" string="Collect Sample" icon="fa-tint"
+                            class="btn-danger" invisible="state != 'requested'"/>
+                    <button name="action_receive" type="object" string="Receive in Lab" icon="fa-inbox"
+                            class="btn-info" invisible="state != 'collected'"/>
+                    <button name="action_submit_result" type="object" string="Submit Result" icon="fa-pencil-square-o"
+                            class="btn-primary" invisible="state not in ('in_lab', 'result')"/>
+                    <button name="action_verify" type="object" string="Verify" icon="fa-check-square-o"
+                            class="btn-success" invisible="state != 'result'"
+                            groups="general_hospital_v_03.group_hms_pathologist"/>
+                    <button name="action_print_report" type="object" string="Print Report" icon="fa-print"
+                            class="btn-secondary o_hms_btn_print" invisible="state not in ('verified', 'delivered')"/>
+                    <button name="action_deliver" type="object" string="Deliver" icon="fa-paper-plane"
+                            class="btn-success" invisible="state != 'verified'"/>
+                    <button name="action_unverify" type="object" string="Reopen" icon="fa-reply"
+                            class="btn-outline-secondary" invisible="state not in ('verified', 'result')"
+                            groups="general_hospital_v_03.group_hms_pathologist"/>
+                    <button name="action_print_sticker" type="object" string="Sticker" icon="fa-barcode"
+                            class="btn-secondary" invisible="state == 'cancelled'"/>
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"
+                            invisible="state in ('delivered', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,collected,in_lab,result,verified,delivered"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Abnormal" bg_color="text-bg-danger" invisible="not has_abnormal"/>
+                    <widget name="web_ribbon" title="Urgent" bg_color="text-bg-warning" invisible="not is_urgent or has_abnormal"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h3><field name="product_id" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_id" readonly="1"/>
+                            <field name="patient_age"/>
+                            <field name="patient_gender"/>
+                            <field name="doctor_id"/>
+                            <field name="admission_id" readonly="1" invisible="not admission_id"/>
+                        </group>
+                        <group string="Order">
+                            <field name="request_datetime" readonly="1"/>
+                            <field name="expected_datetime"/>
+                            <field name="bill_id" readonly="1" invisible="not bill_id"/>
+                            <field name="billing_mode" widget="badge"/>
+                            <field name="sample_type_id"/>
+                            <field name="sample_id" readonly="1" invisible="not sample_id"/>
+                            <field name="sample_barcode" invisible="not sample_id"/>
+                            <field name="barcode" invisible="sample_id"/>
+                            <field name="is_urgent"/>
+                            <field name="report_type" invisible="1"/>
+                            <field name="has_abnormal" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Results" name="results" invisible="report_type != 'parameters'">
+                            <field name="result_ids" readonly="state in ('verified', 'delivered', 'cancelled')">
+                                <list editable="bottom" create="1" decoration-danger="flag in ('low', 'high')"
+                                      decoration-bf="is_heading" decoration-success="flag == 'normal'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="value" readonly="is_heading"/>
+                                    <field name="unit"/>
+                                    <field name="normal_range"/>
+                                    <field name="flag" widget="badge" decoration-danger="flag in ('low', 'high')"
+                                           decoration-success="flag == 'normal'"/>
+                                    <field name="is_heading" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Report" name="report" invisible="report_type != 'text'">
+                            <field name="report_html" readonly="state in ('verified', 'delivered', 'cancelled')"/>
+                        </page>
+                        <page string="Comment" name="comment">
+                            <field name="impression" placeholder="Pathologist comment / impression"/>
+                        </page>
+                        <page string="Tracking" name="tracking">
+                            <group>
+                                <group>
+                                    <field name="technician_id"/>
+                                    <field name="result_datetime"/>
+                                </group>
+                                <group>
+                                    <field name="verified_by"/>
+                                    <field name="verified_datetime"/>
+                                    <field name="delivered_datetime"/>
+                                    <field name="delivered_to"/>
+                                </group>
+                                <group string="Cancellation" invisible="state != 'cancelled' or not cancel_remarks">
+                                    <field name="cancel_reason_id"/>
+                                    <field name="cancel_remarks"/>
+                                    <field name="cancel_date"/>
+                                    <field name="cancelled_by"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hms_lab_test_list" model="ir.ui.view">
+        <field name="name">hms.lab.test.list</field>
+        <field name="model">hms.lab.test</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="has_abnormal" decoration-muted="state == 'cancelled'" decoration-bf="is_urgent">
+                <header>
+                    <button name="action_collect_sample" type="object" string="Collect Sample" icon="fa-tint" class="btn-danger"/>
+                    <button name="action_receive" type="object" string="Receive" icon="fa-inbox" class="btn-info"/>
+                    <button name="action_verify" type="object" string="Verify" icon="fa-check-square-o" class="btn-success"
+                            groups="general_hospital_v_03.group_hms_pathologist"/>
+                    <button name="action_print_report" type="object" string="Print" icon="fa-print" class="btn-secondary"/>
+                    <button name="action_print_sticker" type="object" string="Stickers" icon="fa-barcode" class="btn-secondary"/>
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"/>
+                </header>
+                <field name="name"/>
+                <field name="request_datetime"/>
+                <field name="patient_id"/>
+                <field name="product_id"/>
+                <field name="department_id" optional="hide"/>
+                <field name="sample_type_id" optional="show"/>
+                <field name="tracking_barcode" string="Barcode" optional="show"/>
+                <field name="billing_mode" widget="badge" optional="show"/>
+                <field name="expected_datetime" optional="show"/>
+                <field name="is_urgent" optional="hide"/>
+                <field name="has_abnormal" optional="hide"/>
+                <field name="state" widget="badge" decoration-danger="state == 'requested'"
+                       decoration-warning="state in ('collected', 'in_lab')" decoration-info="state == 'result'"
+                       decoration-success="state in ('verified', 'delivered')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hms_lab_test_search" model="ir.ui.view">
+        <field name="name">hms.lab.test.search</field>
+        <field name="model">hms.lab.test</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="barcode" string="Barcode" filter_domain="['|', '|', ('barcode', 'ilike', self), ('sample_id.barcode', 'ilike', self), ('bill_id.name', 'ilike', self)]"/>
+                <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
+                <field name="product_id"/>
+                <field name="bill_id"/>
+                <filter name="pending_collection" string="Sample Pending" domain="[('state', '=', 'requested')]"/>
+                <filter name="collected" string="Collected" domain="[('state', '=', 'collected')]"/>
+                <filter name="in_lab" string="In Lab" domain="[('state', '=', 'in_lab')]"/>
+                <filter name="to_verify" string="To Verify" domain="[('state', '=', 'result')]"/>
+                <filter name="ready" string="Ready to Deliver" domain="[('state', '=', 'verified')]"/>
+                <separator/>
+                <filter name="urgent" string="Urgent" domain="[('is_urgent', '=', True)]"/>
+                <filter name="abnormal" string="Abnormal" domain="[('has_abnormal', '=', True)]"/>
+                <filter name="ipd" string="IPD" domain="[('admission_id', '!=', False)]"/>
+                <filter name="date" string="Date" date="request_datetime"/>
+                <group>
+                    <filter name="group_patient" string="Patient" context="{'group_by': 'patient_id'}"/>
+                    <filter name="group_test" string="Test" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_sample" string="Sample Type" context="{'group_by': 'sample_type_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hms_lab_test" model="ir.actions.act_window">
+        <field name="name">Lab Worklist</field>
+        <field name="res_model">hms.lab.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_in_lab': 1, 'search_default_to_verify': 1}</field>
+    </record>
+    <record id="action_hms_sample_collection" model="ir.actions.act_window">
+        <field name="name">Sample / Blood Collection</field>
+        <field name="res_model">hms.lab.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending_collection': 1, 'search_default_group_patient': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No sample waiting for collection</p>
+            <p>Select the patient's tests and press <b>Collect Sample</b>: one barcode is printed per tube type.</p>
+        </field>
+    </record>
+    <record id="action_hms_report_delivery" model="ir.actions.act_window">
+        <field name="name">Report Delivery</field>
+        <field name="res_model">hms.lab.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_ready': 1}</field>
+    </record>
+
+    <!-- samples -->
+    <record id="view_hms_lab_sample_list" model="ir.ui.view">
+        <field name="name">hms.lab.sample.list</field>
+        <field name="model">hms.lab.sample</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'rejected'" decoration-success="state == 'received'"
+                  decoration-warning="state == 'pending'" decoration-muted="state == 'cancelled'">
+                <header>
+                    <button name="action_collect" type="object" string="Collect" icon="fa-tint" class="btn-danger"/>
+                    <button name="action_receive" type="object" string="Receive in Lab" icon="fa-inbox" class="btn-info"/>
+                    <button name="action_print_label" type="object" string="Print Stickers" icon="fa-barcode" class="btn-secondary"/>
+                </header>
+                <field name="name"/>
+                <field name="barcode"/>
+                <field name="patient_id"/>
+                <field name="bill_id" optional="show"/>
+                <field name="sample_type_id"/>
+                <field name="container" optional="show"/>
+                <field name="collected_by"/>
+                <field name="collected_datetime"/>
+                <field name="received_datetime" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-info="state == 'collected'"
+                       decoration-success="state == 'received'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_hms_lab_sample_form" model="ir.ui.view">
+        <field name="name">hms.lab.sample.form</field>
+        <field name="model">hms.lab.sample</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_collect" type="object" string="Collect Sample" icon="fa-tint" class="btn-danger"
+                            invisible="state != 'pending'"/>
+                    <button name="action_receive" type="object" string="Receive in Lab" icon="fa-inbox" class="btn-info"
+                            invisible="state != 'collected'"/>
+                    <button name="action_print_label" type="object" string="Print Sticker" icon="fa-barcode" class="btn-secondary"
+                            invisible="state == 'cancelled'"/>
+                    <button name="action_reject" type="object" string="Reject Sample" icon="fa-ban" class="btn-outline-danger"
+                            invisible="state not in ('collected', 'received')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,collected,received"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1>
+                        <h3 class="text-muted"><i title="Barcode" class="fa fa-barcode"/> <field name="barcode" readonly="1" class="d-inline"/></h3></div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="sample_type_id"/>
+                            <field name="container"/>
+                            <field name="fasting"/>
+                            <field name="collection_site"/>
+                            <field name="bill_id" invisible="not bill_id"/>
+                            <field name="admission_id" invisible="not admission_id"/>
+                        </group>
+                        <group>
+                            <field name="collected_by"/>
+                            <field name="collected_datetime"/>
+                            <field name="received_by"/>
+                            <field name="received_datetime"/>
+                            <field name="rejection_reason"/>
+                        </group>
+                    </group>
+                    <field name="test_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="product_id"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_hms_lab_sample_search" model="ir.ui.view">
+        <field name="name">hms.lab.sample.search</field>
+        <field name="model">hms.lab.sample</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="barcode"/>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="bill_id"/>
+                <filter name="to_collect" string="To Collect" domain="[('state', '=', 'pending')]"/>
+                <filter name="to_receive" string="To Receive" domain="[('state', '=', 'collected')]"/>
+                <filter name="received" string="Received" domain="[('state', '=', 'received')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter name="date" string="Collected" date="collected_datetime"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_hms_lab_sample" model="ir.actions.act_window">
+        <field name="name">Samples</field>
+        <field name="res_model">hms.lab.sample</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_receive': 1}</field>
+    </record>
+
+    <record id="view_hms_sample_type_list" model="ir.ui.view">
+        <field name="name">hms.sample.type.list</field>
+        <field name="model">hms.sample.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="container"/>
+                <field name="label_copies"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_hms_sample_type" model="ir.actions.act_window">
+        <field name="name">Sample Types</field>
+        <field name="res_model">hms.sample.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- product: hospital tab -->
+    <record id="view_product_template_form_hms" model="ir.ui.view">
+        <field name="name">product.template.form.hms</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hospital" name="hospital">
+                    <group>
+                        <group string="Hospital Item">
+                            <field name="is_hms_service"/>
+                            <field name="hms_category"/>
+                            <field name="hms_department_id"/>
+                            <field name="hms_code"/>
+                            <field name="auto_add_on_admission"/>
+                            <field name="hms_daily_charge"/>
+                        </group>
+                        <group string="Lab / Diagnostic" invisible="hms_category != 'investigation' and not is_lab_test">
+                            <field name="is_lab_test"/>
+                            <field name="lab_report_type" invisible="not is_lab_test"/>
+                            <field name="sample_type_id" invisible="not is_lab_test"/>
+                            <field name="sample_required" invisible="not is_lab_test"/>
+                            <field name="report_delay_hours" invisible="not is_lab_test"/>
+                        </group>
+                        <group string="Medicine" invisible="hms_category != 'pharmacy' and not is_medicine">
+                            <field name="is_medicine"/>
+                            <field name="generic_name"/>
+                            <field name="medicine_strength"/>
+                            <field name="medicine_form"/>
+                        </group>
+                    </group>
+                    <separator string="Test Parameters" invisible="not is_lab_test or lab_report_type != 'parameters'"/>
+                    <field name="lab_parameter_ids" invisible="not is_lab_test or lab_report_type != 'parameters'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="is_heading"/>
+                            <field name="unit"/>
+                            <field name="normal_range"/>
+                            <field name="low"/>
+                            <field name="high"/>
+                            <field name="low_female" optional="hide"/>
+                            <field name="high_female" optional="hide"/>
+                            <field name="method" optional="hide"/>
+                            <field name="default_value" optional="hide"/>
+                        </list>
+                    </field>
+                    <separator string="Report Template" invisible="not is_lab_test or lab_report_type != 'text'"/>
+                    <field name="lab_report_template" invisible="not is_lab_test or lab_report_type != 'text'"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_hms_service_items" model="ir.actions.act_window">
+        <field name="name">Services &amp; Tests</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_hms_service', '=', True), ('is_medicine', '=', False)]</field>
+        <field name="context">{'default_is_hms_service': True, 'default_type': 'service', 'default_taxes_id': []}</field>
+    </record>
+    <record id="action_hms_lab_tests_config" model="ir.actions.act_window">
+        <field name="name">Investigation Tests</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_lab_test', '=', True)]</field>
+        <field name="context">{'default_is_hms_service': True, 'default_is_lab_test': True, 'default_hms_category': 'investigation', 'default_type': 'service', 'default_taxes_id': []}</field>
+    </record>
+    <record id="action_hms_medicines" model="ir.actions.act_window">
+        <field name="name">Medicines</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_medicine', '=', True)]</field>
+        <field name="context">{'default_is_hms_service': True, 'default_is_medicine': True, 'default_hms_category': 'pharmacy', 'default_type': 'consu', 'default_is_storable': True, 'default_taxes_id': []}</field>
+    </record>
+</odoo>

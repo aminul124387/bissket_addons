@@ -1,0 +1,60 @@
+.o_dental_board {
+    background: #f5f6f8;
+    .o_db_head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 16px;
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+    }
+    .o_db_kpis {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1;
+    }
+    .o_db_kpi {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 4px 12px;
+        display: flex;
+        flex-direction: column;
+        span { font-size: 11px; color: #6c757d; }
+        strong { font-size: 17px; }
+    }
+    .o_db_body {
+        display: flex;
+        gap: 14px;
+        padding: 14px 16px;
+        align-items: flex-start;
+        @media (max-width: 991.98px) { flex-direction: column; }
+    }
+    .o_db_list {
+        flex: 0 0 300px;
+        width: 300px;
+        @media (max-width: 991.98px) { width: 100%; flex-basis: auto; }
+    }
+    .o_db_cases {
+        max-height: calc(100vh - 290px);
+        overflow-y: auto;
+        .list-group-item { padding: 8px 10px; }
+    }
+    .o_db_state {
+        border-radius: 10px;
+        padding: 0 8px;
+        background: #e9ecef;
+        color: #495057;
+    }
+    .list-group-item.active .o_db_state { background: rgba(255, 255, 255, .25); color: inherit; }
+    .o_db_main {
+        flex: 1 1 auto;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 12px;
+    }
+}

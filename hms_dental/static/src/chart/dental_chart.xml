@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="hms_dental.DentalChartField">
+        <div class="o_dc_field w-100">
+            <t t-if="caseId">
+                <DentalChart caseId="caseId" readonly="props.readonly"
+                             beforeAction.bind="beforeAction" onChanged.bind="onChanged"/>
+            </t>
+            <div t-else="" class="alert alert-info mb-0">
+                <i class="fa fa-info-circle me-1"/> Save the case to open the tooth chart.
+            </div>
+        </div>
+    </t>
+
+    <t t-name="hms_dental.DentalChart">
+        <div class="o_dc">
+            <div t-if="state.loading and !state.data" class="text-muted p-3"><i class="fa fa-spinner fa-spin me-1"/> Loading chart…</div>
+            <t t-if="state.data">
+                <div t-if="data.case.alerts" class="alert alert-danger py-1 px-2 mb-2 o_dc_alert">
+                    <i class="fa fa-exclamation-triangle me-1"/> <strong>Medical alert:</strong> <t t-esc="data.case.alerts"/>
+                </div>
+                <div class="o_dc_layout">
+                    <!-- ============ CHART ============ -->
+                    <div class="o_dc_chart_wrap">
+                        <div class="o_dc_toolbar">
+                            <div class="btn-group btn-group-sm" t-if="!isReadonly">
+                                <button type="button" class="btn btn-light" t-on-click="() => this.selectJaw('upper')">Upper</button>
+                                <button type="button" class="btn btn-light" t-on-click="() => this.selectJaw('lower')">Lower</button>
+                                <button type="button" class="btn btn-light" t-on-click="() => this.selectJaw('all')">All</button>
+                                <button type="button" class="btn btn-light" t-on-click="clearSelection"><i class="fa fa-eraser"/> Clear</button>
+                            </div>
+                            <div class="ms-auto d-flex align-items-center gap-2 small">
+                                <span class="text-muted">Numbering</span>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" t-attf-class="btn {{ state.numbering === 'fdi' ? 'btn-secondary' : 'btn-light' }}"
+                                            t-on-click="() => this.state.numbering = 'fdi'">FDI</button>
+                                    <button type="button" t-attf-class="btn {{ state.numbering === 'universal' ? 'btn-secondary' : 'btn-light' }}"
+                                            t-on-click="() => this.state.numbering = 'universal'">Universal</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="o_dc_chart">
+                            <div class="o_dc_side_labels"><span>Patient's right</span><span>Patient's left</span></div>
+                            <t t-foreach="rows" t-as="row" t-key="row.key">
+                                <div t-attf-class="o_dc_row {{ row.primary ? 'o_dc_row_primary' : '' }} {{ row.jaw === 'lower' ? 'o_dc_row_lower' : '' }}">
+                                    <t t-foreach="row.sides" t-as="side" t-key="side_index">
+                                        <div t-attf-class="o_dc_side {{ side_index === 0 ? 'o_dc_side_right' : 'o_dc_side_left' }}">
+                                            <t t-foreach="side" t-as="tooth" t-key="tooth.id">
+                                                <div t-att-class="toothClass(tooth)" t-att-title="toothTitle(tooth)">
+                                                    <div class="o_dc_num" t-on-click="() => this.toggleTooth(tooth)" t-esc="toothNumber(tooth)"/>
+                                                    <svg class="o_dc_icon" viewBox="0 0 40 46" t-on-click="() => this.toggleTooth(tooth)">
+                                                        <g t-att-transform="tooth.jaw === 'upper' ? 'translate(0,46) scale(1,-1)' : ''">
+                                                            <path t-att-d="toothPaths[tooth.type]" t-att-fill="toothFill(tooth)"
+                                                                  stroke="#6c757d" stroke-width="1.4" stroke-linejoin="round"/>
+                                                        </g>
+                                                        <circle t-if="toothClass(tooth).o_dc_ring" cx="20" cy="23" r="19" fill="none"
+                                                                t-att-stroke="ringColor(tooth)" stroke-width="3"/>
+                                                        <g t-if="toothClass(tooth).o_dc_cross" stroke="#343a40" stroke-width="3" stroke-linecap="round">
+                                                            <line x1="6" y1="6" x2="34" y2="40"/><line x1="34" y1="6" x2="6" y2="40"/>
+                                                        </g>
+                                                    </svg>
+                                                    <svg class="o_dc_surfaces" viewBox="0 0 40 40">
+                                                        <t t-foreach="['top', 'right', 'bottom', 'left', 'center']" t-as="zone" t-key="zone">
+                                                            <polygon t-att-points="zones[zone]" t-att-fill="zoneFill(tooth, zone)"
+                                                                     t-attf-class="o_dc_zone {{ isZoneSelected(tooth, zone) ? 'o_dc_zone_sel' : '' }}"
+                                                                     t-on-click.stop="() => this.toggleZone(tooth, zone)">
+                                                                <title t-esc="zoneTitle(tooth, zone)"/>
+                                                            </polygon>
+                                                        </t>
+                                                    </svg>
+                                                    <div class="o_dc_marks">
+                                                        <t t-foreach="treatmentsOf(tooth)" t-as="tr" t-key="tr.id">
+                                                            <span t-attf-class="o_dc_mark o_dc_mark_{{ tr.state }}"
+                                                                  t-attf-style="--dc-color: {{ tr.color }}"
+                                                                  t-att-title="tr.name + (tr.surfaces ? ' ' + tr.surfaces : '') + ' (' + stateLabels[tr.state] + ')'"
+                                                                  t-esc="tr.code or '•'"/>
+                                                        </t>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div t-if="row.jaw === 'upper' and !(rows[row_index + 1] and rows[row_index + 1].jaw === 'upper')" class="o_dc_occlusal"/>
+                            </t>
+                        </div>
+
+                        <!-- legend -->
+                        <div class="o_dc_legend">
+                            <t t-foreach="data.conditions" t-as="c" t-key="c.id">
+                                <span class="o_dc_legend_item"><span class="o_dc_swatch" t-attf-style="background: {{ c.color }}"/><t t-esc="c.name"/></span>
+                            </t>
+                            <span class="o_dc_legend_item"><span class="o_dc_mark o_dc_mark_planned" style="--dc-color: #0d6efd">P</span> planned</span>
+                            <span class="o_dc_legend_item"><span class="o_dc_mark o_dc_mark_in_progress" style="--dc-color: #0d6efd">S</span> started</span>
+                            <span class="o_dc_legend_item"><span class="o_dc_mark o_dc_mark_done" style="--dc-color: #0d6efd">D</span> done</span>
+                        </div>
+                    </div>
+
+                    <!-- ============ ACTION PANEL ============ -->
+                    <div class="o_dc_panel" t-if="!isReadonly">
+                        <div class="btn-group w-100 mb-2">
+                            <button type="button" t-attf-class="btn btn-sm {{ state.mode === 'finding' ? 'btn-primary' : 'btn-outline-primary' }}"
+                                    t-on-click="() => this.setMode('finding')"><i class="fa fa-stethoscope me-1"/>Finding</button>
+                            <button type="button" t-attf-class="btn btn-sm {{ state.mode === 'treatment' ? 'btn-primary' : 'btn-outline-primary' }}"
+                                    t-on-click="() => this.setMode('treatment')"><i class="fa fa-medkit me-1"/>Treatment</button>
+                        </div>
+                        <div class="small mb-2"><strong>Selected:</strong> <span t-esc="selectionLabel"/></div>
+
+                        <div t-if="state.mode === 'finding'" class="o_dc_choices">
+                            <t t-foreach="data.conditions" t-as="c" t-key="c.id">
+                                <button type="button" t-attf-class="o_dc_choice {{ state.conditionId === c.id ? 'active' : '' }}"
+                                        t-on-click="() => this.state.conditionId = c.id">
+                                    <span class="o_dc_swatch" t-attf-style="background: {{ c.color }}"/>
+                                    <span t-esc="c.name"/>
+                                </button>
+                            </t>
+                            <div class="form-text">Click surfaces on the small squares to mark only those surfaces.</div>
+                        </div>
+
+                        <div t-else="" class="o_dc_choices">
+                            <input type="text" class="form-control form-control-sm mb-1" placeholder="Search procedure…"
+                                   t-model="state.procSearch"/>
+                            <div class="o_dc_proc_list">
+                                <t t-foreach="filteredProcedures" t-as="p" t-key="p.id">
+                                    <button type="button" t-attf-class="o_dc_choice {{ state.procedureId === p.id ? 'active' : '' }}"
+                                            t-on-click="() => this.state.procedureId = p.id">
+                                        <span class="o_dc_swatch" t-attf-style="background: {{ p.color }}"/>
+                                        <span class="flex-grow-1 text-start" t-esc="p.name"/>
+                                        <small class="text-muted text-nowrap" t-esc="formatAmount(p.price)"/>
+                                    </button>
+                                </t>
+                            </div>
+                            <div class="form-text" t-if="chosenProcedure and chosenProcedure.scope === 'mouth'">Whole-mouth procedure: no tooth needed.</div>
+                        </div>
+
+                        <input type="text" class="form-control form-control-sm mt-2" placeholder="Note (optional)" t-model="state.note"/>
+                        <button type="button" class="btn btn-primary btn-sm w-100 mt-2" t-att-disabled="!canApply" t-on-click="apply">
+                            <i t-attf-class="fa {{ state.busy ? 'fa-spinner fa-spin' : 'fa-plus' }} me-1"/>
+                            <t t-if="state.mode === 'finding'">Add finding</t><t t-else="">Add to treatment plan</t>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============ LISTS ============ -->
+                <div class="row g-3 mt-1">
+                    <div class="col-lg-5">
+                        <h6 class="o_dc_h">Findings on the chart</h6>
+                        <table class="table table-sm o_dc_table mb-0">
+                            <tbody>
+                                <tr t-foreach="sortedFindings" t-as="f" t-key="f.id">
+                                    <td class="text-nowrap"><strong t-esc="toothLabel(f.tooth_id)"/></td>
+                                    <td><span class="o_dc_swatch" t-attf-style="background: {{ f.color }}"/> <t t-esc="f.name"/>
+                                        <small class="text-muted" t-if="f.surfaces"> (<t t-esc="f.surfaces"/>)</small>
+                                        <small class="text-muted d-block" t-if="f.note" t-esc="f.note"/></td>
+                                    <td class="text-end" t-if="!isReadonly">
+                                        <button type="button" class="btn btn-link btn-sm text-danger p-0" title="Remove"
+                                                t-on-click="() => this.removeFinding(f)"><i class="fa fa-trash"/></button>
+                                    </td>
+                                </tr>
+                                <tr t-if="!data.findings.length"><td class="text-muted">No findings yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-7">
+                        <h6 class="o_dc_h">Treatment plan <small class="text-muted">· total <t t-esc="formatAmount(planTotal)"/></small></h6>
+                        <table class="table table-sm o_dc_table mb-0">
+                            <tbody>
+                                <tr t-foreach="sortedTreatments" t-as="t" t-key="t.id">
+                                    <td class="text-nowrap"><strong t-esc="t.tooth_id ? toothLabel(t.tooth_id) : 'Mouth'"/></td>
+                                    <td><t t-esc="t.name"/><small class="text-muted" t-if="t.surfaces"> (<t t-esc="t.surfaces"/>)</small></td>
+                                    <td><span t-attf-class="badge o_dc_badge_{{ t.state }}" t-esc="stateLabels[t.state]"/></td>
+                                    <td class="text-end text-nowrap" t-esc="formatAmount(t.price)"/>
+                                    <td class="text-end text-nowrap" t-if="!isReadonly">
+                                        <button t-if="t.state === 'planned'" type="button" class="btn btn-link btn-sm p-0 me-2" title="Start"
+                                                t-on-click="() => this.treatmentAction(t, 'start')"><i class="fa fa-play"/></button>
+                                        <button t-if="t.state === 'planned' or t.state === 'in_progress'" type="button"
+                                                class="btn btn-link btn-sm p-0 me-2 text-success" title="Mark done"
+                                                t-on-click="() => this.treatmentAction(t, 'done')"><i class="fa fa-check"/></button>
+                                        <button t-if="t.state === 'planned'" type="button" class="btn btn-link btn-sm p-0 text-danger" title="Remove"
+                                                t-on-click="() => this.treatmentAction(t, 'delete')"><i class="fa fa-trash"/></button>
+                                        <button t-if="t.state === 'in_progress'" type="button" class="btn btn-link btn-sm p-0 text-danger" title="Cancel"
+                                                t-on-click="() => this.treatmentAction(t, 'cancel')"><i class="fa fa-ban"/></button>
+                                    </td>
+                                </tr>
+                                <tr t-if="!data.treatments.length"><td class="text-muted">No treatment planned yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_fee_due" model="mail.template">
+        <field name="name">Madrasha: Fee Due Reminder</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Fee due: {{ object.student_id.name }} - {{ object.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Assalamu Alaikum,</p>
+    <p>This is a kind reminder that the following fee of
+        <strong t-out="object.student_id.name or ''"/> (Reg. <t t-out="object.student_id.registration_no or ''"/>,
+        <t t-out="object.madrasha_class_id.name or ''"/>) is still due:</p>
+    <ul>
+        <li>Invoice: <strong t-out="object.name or ''"/></li>
+        <li t-if="object.fee_month">Month: <t t-out="object.fee_month.strftime('%B %Y')"/></li>
+        <li>Due amount: <strong t-out="format_amount(object.amount_residual, object.currency_id)"/></li>
+    </ul>
+    <p>Please pay at the madrasha office at your earliest convenience. JazakAllahu Khairan.</p>
+    <p t-out="object.company_id.name or ''"/>
+</div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_fee_receipt" model="mail.template">
+        <field name="name">Madrasha: Fee Money Receipt</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Money receipt {{ object.name }} - {{ object.student_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="report_template_ids" eval="[(4, ref('al_ishra_madrasha.action_report_money_receipt'))]"/>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Assalamu Alaikum,</p>
+    <p>We have received <strong t-out="format_amount(object.amount_total - object.amount_residual, object.currency_id)"/>
+        for <strong t-out="object.student_id.name or ''"/>. The money receipt is attached.</p>
+    <p t-if="object.amount_residual">Remaining due: <t t-out="format_amount(object.amount_residual, object.currency_id)"/></p>
+    <p>JazakAllahu Khairan,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

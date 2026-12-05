@@ -1,0 +1,162 @@
+.o_hms_dashboard {
+    background: $o-gray-100;
+    padding: 1.25rem 1.5rem 2rem;
+
+    .o_hms_dash_header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .o_hms_dash_filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        align-items: center;
+
+        .form-select, .form-control { width: auto; min-width: 150px; }
+        .btn-group .btn { border-radius: 0; }
+        .btn-group .btn:first-child { border-radius: 8px 0 0 8px; }
+        .btn-group .btn:last-child { border-radius: 0 8px 8px 0; }
+    }
+
+    .o_hms_quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-bottom: 1.25rem;
+
+        // quick actions are standard primary buttons (same colour and hover colour as everywhere); shape only here
+        .o_hms_q {
+            border-radius: 10px;
+            padding: .5rem 1rem;
+            font-weight: 600;
+            .fa { margin-right: .4rem; }
+        }
+    }
+
+    .o_hms_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: .9rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .o_hms_kpi {
+        --kpi: #714b67;
+        display: flex;
+        gap: .9rem;
+        align-items: center;
+        background: #fff;
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        border: 1px solid $o-gray-200;
+        border-left: 5px solid var(--kpi);
+        box-shadow: 0 4px 14px rgba(16, 24, 40, .05);
+        cursor: pointer;
+        transition: transform .1s ease, box-shadow .15s ease;
+
+        &:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16, 24, 40, .1); }
+
+        > .fa {
+            font-size: 1.35rem;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--kpi);
+            background: color-mix(in srgb, var(--kpi) 12%, white);
+        }
+        span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: $o-gray-600; }
+        strong { display: block; font-size: 1.35rem; line-height: 1.2; color: $o-gray-900; }
+        small { color: $o-gray-600; }
+    }
+    .o_hms_kpi_income { --kpi: #16a34a; }
+    .o_hms_kpi_income2 { --kpi: #15803d; }
+    .o_hms_kpi_patient { --kpi: #714b67; }
+    .o_hms_kpi_doctor { --kpi: #8a7dad; }
+    .o_hms_kpi_opd { --kpi: #017e84; }
+    .o_hms_kpi_ipd { --kpi: #d97706; }
+    .o_hms_kpi_lab { --kpi: #0284c7; }
+    .o_hms_kpi_adm { --kpi: #b07a61; }
+    .o_hms_kpi_icu { --kpi: #dc2626; }
+    .o_hms_kpi_ccu { --kpi: #be123c; }
+    .o_hms_kpi_pharm { --kpi: #6f9469; }
+    .o_hms_kpi_due { --kpi: #9a3412; }
+
+    .o_hms_grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .9rem;
+
+        @media (max-width: 1199px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 767px) { grid-template-columns: 1fr; }
+    }
+    .o_hms_span2 { grid-column: span 2; @media (max-width: 767px) { grid-column: span 1; } }
+
+    .o_hms_card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid $o-gray-200;
+        padding: 1rem 1.1rem;
+        box-shadow: 0 4px 14px rgba(16, 24, 40, .05);
+    }
+    .o_hms_card_title {
+        font-weight: 600;
+        color: $o-gray-800;
+        margin-bottom: .6rem;
+        .fa { color: #017e84; margin-right: .35rem; }
+    }
+    .o_hms_chart { position: relative; height: 260px; }
+
+    .o_hms_occ {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: .8rem;
+        text-align: center;
+    }
+    .o_hms_occ_item { cursor: pointer; }
+    .o_hms_ring {
+        --p: 0;
+        width: 74px;
+        height: 74px;
+        margin: 0 auto .35rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: conic-gradient(#714b67 calc(var(--p) * 1%), $o-gray-200 0);
+        span {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: .85rem;
+        }
+    }
+
+    .o_hms_pipeline {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .4rem;
+        cursor: pointer;
+        > div {
+            border-radius: 10px;
+            padding: .5rem;
+            text-align: center;
+            strong { display: block; font-size: 1.3rem; }
+            span { font-size: .7rem; text-transform: uppercase; }
+        }
+    }
+    .cursor-pointer { cursor: pointer; }
+}

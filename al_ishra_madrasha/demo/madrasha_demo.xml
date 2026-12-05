@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_year_current" model="madrasha.academic.year">
+        <field name="name" eval="'Session %s' % DateTime.today().year"/>
+        <field name="date_start" eval="DateTime.today().strftime('%Y-01-01')"/>
+        <field name="date_end" eval="DateTime.today().strftime('%Y-12-31')"/>
+        <field name="is_current" eval="True"/>
+    </record>
+
+    <record id="teacher_muhtamim" model="madrasha.teacher">
+        <field name="name">Mawlana Abdul Hai</field>
+        <field name="designation">Muhtamim (Principal)</field>
+        <field name="specialization">mufti</field>
+        <field name="phone">01711100001</field>
+        <field name="experience_years">25</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=12)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">45000</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="teacher_hadith" model="madrasha.teacher">
+        <field name="name">Mawlana Yusuf Ali</field>
+        <field name="designation">Shaikhul Hadith</field>
+        <field name="specialization">muhaddith</field>
+        <field name="phone">01711100002</field>
+        <field name="experience_years">18</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=12)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">36600</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_hifz1" model="madrasha.teacher">
+        <field name="name">Hafez Qari Shamsul Haque</field>
+        <field name="designation">Senior Hifz Teacher</field>
+        <field name="specialization">hafiz</field>
+        <field name="phone">01711100003</field>
+        <field name="experience_years">14</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=12)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">31800</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_hifz2" model="madrasha.teacher">
+        <field name="name">Hafez Abdur Rauf</field>
+        <field name="designation">Hifz Teacher</field>
+        <field name="specialization">hafiz</field>
+        <field name="phone">01711100004</field>
+        <field name="experience_years">7</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=7)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">23400</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_qari" model="madrasha.teacher">
+        <field name="name">Qari Nurul Amin</field>
+        <field name="designation">Tajweed Teacher</field>
+        <field name="specialization">qari</field>
+        <field name="phone">01711100005</field>
+        <field name="experience_years">10</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=10)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">27000</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_arabic" model="madrasha.teacher">
+        <field name="name">Mawlana Habibur Rahman</field>
+        <field name="designation">Arabic &amp; Fiqh Teacher</field>
+        <field name="specialization">mawlana</field>
+        <field name="phone">01711100006</field>
+        <field name="experience_years">9</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=9)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">25800</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_general" model="madrasha.teacher">
+        <field name="name">Md. Shafiqul Islam</field>
+        <field name="designation">General Subjects Teacher</field>
+        <field name="specialization">general</field>
+        <field name="phone">01711100007</field>
+        <field name="experience_years">6</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=6)).strftime('%Y-%m-%d')"/>
+        <field name="gender">male</field>
+        <field name="salary">22200</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+    <record id="teacher_banat" model="madrasha.teacher">
+        <field name="name">Ustadha Rokshana Begum</field>
+        <field name="designation">Banat Section In-charge</field>
+        <field name="specialization">mawlana</field>
+        <field name="phone">01711100008</field>
+        <field name="experience_years">8</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=8)).strftime('%Y-%m-%d')"/>
+        <field name="gender">female</field>
+        <field name="salary">24600</field>
+        <field name="qualification">Dawra-e-Hadith (Takmil), Befaqul Madarisil Arabia Bangladesh</field>
+    </record>
+
+    <record id="subject_qaida" model="madrasha.subject">
+        <field name="name">Noorani Qaida</field>
+        <field name="code">NQ</field>
+        <field name="subject_category">quran</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_qari')])]"/>
+    </record>
+    <record id="subject_tajweed" model="madrasha.subject">
+        <field name="name">Tajweed</field>
+        <field name="code">TJW</field>
+        <field name="subject_category">quran</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_qari'), ref('teacher_hifz1')])]"/>
+    </record>
+    <record id="subject_nazera" model="madrasha.subject">
+        <field name="name">Quran Nazera</field>
+        <field name="code">QNZ</field>
+        <field name="subject_category">quran</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_qari')])]"/>
+    </record>
+    <record id="subject_hifz" model="madrasha.subject">
+        <field name="name">Hifz (Memorisation)</field>
+        <field name="code">HFZ</field>
+        <field name="subject_category">hifz</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">40</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_hifz1'), ref('teacher_hifz2')])]"/>
+    </record>
+    <record id="subject_arabic" model="madrasha.subject">
+        <field name="name">Arabic Grammar (Nahw &amp; Sarf)</field>
+        <field name="code">ARB</field>
+        <field name="subject_category">arabic</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_arabic')])]"/>
+    </record>
+    <record id="subject_hadith" model="madrasha.subject">
+        <field name="name">Hadith (Mishkat)</field>
+        <field name="code">HAD</field>
+        <field name="subject_category">hadith</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_hadith')])]"/>
+    </record>
+    <record id="subject_fiqh" model="madrasha.subject">
+        <field name="name">Fiqh (Quduri)</field>
+        <field name="code">FIQ</field>
+        <field name="subject_category">fiqh</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_arabic'), ref('teacher_muhtamim')])]"/>
+    </record>
+    <record id="subject_aqeedah" model="madrasha.subject">
+        <field name="name">Aqeedah &amp; Akhlaq</field>
+        <field name="code">AQD</field>
+        <field name="subject_category">aqeedah</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_muhtamim'), ref('teacher_banat')])]"/>
+    </record>
+    <record id="subject_bangla" model="madrasha.subject">
+        <field name="name">Bangla</field>
+        <field name="code">BAN</field>
+        <field name="subject_category">general</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_general')])]"/>
+    </record>
+    <record id="subject_english" model="madrasha.subject">
+        <field name="name">English</field>
+        <field name="code">ENG</field>
+        <field name="subject_category">general</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_general')])]"/>
+    </record>
+    <record id="subject_math" model="madrasha.subject">
+        <field name="name">Mathematics</field>
+        <field name="code">MAT</field>
+        <field name="subject_category">general</field>
+        <field name="full_marks">100</field>
+        <field name="pass_marks">33</field>
+        <field name="teacher_ids" eval="[(6, 0, [ref('teacher_general')])]"/>
+    </record>
+
+    <record id="demo_class_noorani" model="madrasha.class">
+        <field name="name">Noorani Class</field>
+        <field name="code">NOR-1</field>
+        <field name="student_type_id" ref="student_type_noorani"/>
+        <field name="class_teacher_id" ref="teacher_qari"/>
+        <field name="sequence">1</field>
+        <field name="room">Room 101</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_qaida'), ref('subject_aqeedah'), ref('subject_bangla')])]"/>
+    </record>
+    <record id="demo_class_noorani_sec_a" model="madrasha.section">
+        <field name="name">A</field>
+        <field name="class_id" ref="demo_class_noorani"/>
+    </record>
+    <record id="demo_class_noorani_sec_b" model="madrasha.section">
+        <field name="name">B</field>
+        <field name="class_id" ref="demo_class_noorani"/>
+    </record>
+    <record id="demo_class_nazera" model="madrasha.class">
+        <field name="name">Nazera Class</field>
+        <field name="code">NAZ-1</field>
+        <field name="student_type_id" ref="student_type_nazera"/>
+        <field name="class_teacher_id" ref="teacher_qari"/>
+        <field name="sequence">1</field>
+        <field name="room">Room 102</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_nazera'), ref('subject_tajweed'), ref('subject_aqeedah'), ref('subject_bangla')])]"/>
+    </record>
+    <record id="demo_class_hifz_a" model="madrasha.class">
+        <field name="name">Hifz Class A (Para 1-15)</field>
+        <field name="code">HFZ-A</field>
+        <field name="student_type_id" ref="student_type_hifz"/>
+        <field name="class_teacher_id" ref="teacher_hifz2"/>
+        <field name="sequence">1</field>
+        <field name="room">Hifz Hall 1</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_hifz'), ref('subject_tajweed')])]"/>
+    </record>
+    <record id="demo_class_hifz_b" model="madrasha.class">
+        <field name="name">Hifz Class B (Para 16-30)</field>
+        <field name="code">HFZ-B</field>
+        <field name="student_type_id" ref="student_type_hifz"/>
+        <field name="class_teacher_id" ref="teacher_hifz1"/>
+        <field name="sequence">2</field>
+        <field name="room">Hifz Hall 2</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_hifz'), ref('subject_tajweed')])]"/>
+    </record>
+    <record id="demo_class_ibtedayi" model="madrasha.class">
+        <field name="name">Ibtedayi (Class 1-3)</field>
+        <field name="code">KTB-1</field>
+        <field name="student_type_id" ref="student_type_kitab"/>
+        <field name="class_teacher_id" ref="teacher_arabic"/>
+        <field name="sequence">1</field>
+        <field name="room">Room 201</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_arabic'), ref('subject_fiqh'), ref('subject_aqeedah'), ref('subject_bangla'), ref('subject_math')])]"/>
+    </record>
+    <record id="demo_class_ibtedayi_sec_a" model="madrasha.section">
+        <field name="name">A</field>
+        <field name="class_id" ref="demo_class_ibtedayi"/>
+    </record>
+    <record id="demo_class_ibtedayi_sec_b" model="madrasha.section">
+        <field name="name">B</field>
+        <field name="class_id" ref="demo_class_ibtedayi"/>
+    </record>
+    <record id="demo_class_mutawassita" model="madrasha.class">
+        <field name="name">Mutawassita (Class 6-8)</field>
+        <field name="code">KTB-2</field>
+        <field name="student_type_id" ref="student_type_kitab"/>
+        <field name="class_teacher_id" ref="teacher_hadith"/>
+        <field name="sequence">2</field>
+        <field name="room">Room 202</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_arabic'), ref('subject_hadith'), ref('subject_fiqh'), ref('subject_english')])]"/>
+    </record>
+    <record id="demo_class_banat" model="madrasha.class">
+        <field name="name">Banat (Girls) Kitab</field>
+        <field name="code">BNT-1</field>
+        <field name="student_type_id" ref="student_type_kitab"/>
+        <field name="class_teacher_id" ref="teacher_banat"/>
+        <field name="sequence">3</field>
+        <field name="room">Banat Building</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_arabic'), ref('subject_fiqh'), ref('subject_aqeedah'), ref('subject_tajweed')])]"/>
+    </record>
+    <record id="demo_class_general5" model="madrasha.class">
+        <field name="name">General Class 5</field>
+        <field name="code">GEN-5</field>
+        <field name="student_type_id" ref="student_type_general"/>
+        <field name="class_teacher_id" ref="teacher_general"/>
+        <field name="sequence">5</field>
+        <field name="room">Room 301</field>
+        <field name="capacity">30</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_bangla'), ref('subject_english'), ref('subject_math'), ref('subject_aqeedah')])]"/>
+    </record>
+    <record id="teacher_arabic" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_banat'), ref('demo_class_ibtedayi'), ref('demo_class_mutawassita')])]"/>
+    </record>
+    <record id="teacher_banat" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_banat'), ref('demo_class_general5'), ref('demo_class_ibtedayi'), ref('demo_class_nazera'), ref('demo_class_noorani')])]"/>
+    </record>
+    <record id="teacher_general" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_general5'), ref('demo_class_ibtedayi'), ref('demo_class_mutawassita'), ref('demo_class_nazera'), ref('demo_class_noorani')])]"/>
+    </record>
+    <record id="teacher_hadith" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_mutawassita')])]"/>
+    </record>
+    <record id="teacher_hifz1" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_banat'), ref('demo_class_hifz_a'), ref('demo_class_hifz_b'), ref('demo_class_nazera')])]"/>
+    </record>
+    <record id="teacher_hifz2" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_hifz_a'), ref('demo_class_hifz_b')])]"/>
+    </record>
+    <record id="teacher_muhtamim" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_banat'), ref('demo_class_general5'), ref('demo_class_ibtedayi'), ref('demo_class_mutawassita'), ref('demo_class_nazera'), ref('demo_class_noorani')])]"/>
+    </record>
+    <record id="teacher_qari" model="madrasha.teacher">
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_banat'), ref('demo_class_hifz_a'), ref('demo_class_hifz_b'), ref('demo_class_nazera'), ref('demo_class_noorani')])]"/>
+    </record>
+
+    <record id="holiday_victory" model="madrasha.holiday">
+        <field name="name">Victory Day</field>
+        <field name="holiday_type">national</field>
+        <field name="date_start">2026-12-16</field>
+        <field name="date_end">2026-12-16</field>
+        <field name="hijri_label"></field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_winter" model="madrasha.holiday">
+        <field name="name">Winter Vacation</field>
+        <field name="holiday_type">vacation</field>
+        <field name="date_start">2026-12-25</field>
+        <field name="date_end">2026-12-31</field>
+        <field name="hijri_label"></field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_shabebarat" model="madrasha.holiday">
+        <field name="name">Shab-e-Barat</field>
+        <field name="holiday_type">islamic</field>
+        <field name="date_start">2027-01-24</field>
+        <field name="date_end">2027-01-25</field>
+        <field name="hijri_label">15 Shaban 1448 (approx.)</field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_mother_lang" model="madrasha.holiday">
+        <field name="name">International Mother Language Day</field>
+        <field name="holiday_type">national</field>
+        <field name="date_start">2027-02-21</field>
+        <field name="date_end">2027-02-21</field>
+        <field name="hijri_label"></field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_ramadan" model="madrasha.holiday">
+        <field name="name">Ramadan Vacation &amp; Eid ul-Fitr</field>
+        <field name="holiday_type">islamic</field>
+        <field name="date_start">2027-03-01</field>
+        <field name="date_end">2027-03-15</field>
+        <field name="hijri_label">Ramadan / Shawwal 1448 (subject to moon sighting)</field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_independence" model="madrasha.holiday">
+        <field name="name">Independence Day</field>
+        <field name="holiday_type">national</field>
+        <field name="date_start">2027-03-26</field>
+        <field name="date_end">2027-03-26</field>
+        <field name="hijri_label"></field>
+        <field name="is_closure" eval="True"/>
+    </record>
+    <record id="holiday_annual_jalsa" model="madrasha.holiday">
+        <field name="name">Annual Jalsa &amp; Prize Giving</field>
+        <field name="holiday_type">madrasha</field>
+        <field name="date_start">2027-01-10</field>
+        <field name="date_end">2027-01-10</field>
+        <field name="hijri_label"></field>
+        <field name="is_closure" eval="False"/>
+    </record>
+
+    <record id="notice_exam" model="madrasha.notice">
+        <field name="name">Annual exam routine published</field>
+        <field name="priority">important</field>
+        <field name="audience">all</field>
+        <field name="pinned" eval="True"/>
+        <field name="state">published</field>
+        <field name="date" eval="(DateTime.today() + timedelta(days=-1)).strftime('%Y-%m-%d')"/>
+        <field name="content" type="html"><p>The annual exam starts in three weeks. Collect the routine from the office and clear all dues before the admit card is issued.</p></field>
+    </record>
+    <record id="notice_fee" model="madrasha.notice">
+        <field name="name">Monthly fee: last date 10th of each month</field>
+        <field name="priority">urgent</field>
+        <field name="audience">guardians</field>
+        <field name="pinned" eval="False"/>
+        <field name="state">published</field>
+        <field name="date" eval="(DateTime.today() + timedelta(days=-3)).strftime('%Y-%m-%d')"/>
+        <field name="content" type="html"><p>Dear guardians, please pay the monthly tuition and boarding fee by the 10th. A money receipt is given for every payment.</p></field>
+    </record>
+    <record id="notice_jalsa" model="madrasha.notice">
+        <field name="name">Annual Jalsa and Prize Giving</field>
+        <field name="priority">normal</field>
+        <field name="audience">all</field>
+        <field name="pinned" eval="False"/>
+        <field name="state">published</field>
+        <field name="date" eval="(DateTime.today() + timedelta(days=-5)).strftime('%Y-%m-%d')"/>
+        <field name="content" type="html"><p>Hifz completion (Dastar Bandi) and prize giving ceremony. Guardians are cordially invited.</p></field>
+    </record>
+    <record id="notice_teachers" model="madrasha.notice">
+        <field name="name">Teachers meeting after Asr on Thursday</field>
+        <field name="priority">normal</field>
+        <field name="audience">teachers</field>
+        <field name="pinned" eval="False"/>
+        <field name="state">published</field>
+        <field name="date" eval="(DateTime.today() + timedelta(days=0)).strftime('%Y-%m-%d')"/>
+        <field name="content" type="html"><p>All teachers are requested to attend the monthly academic meeting in the office.</p></field>
+    </record>
+
+    <record id="demo_exam_half_yearly" model="madrasha.exam">
+        <field name="name">Half Yearly Exam</field>
+        <field name="exam_type">half_yearly</field>
+        <field name="academic_year_id" ref="demo_year_current"/>
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_noorani'), ref('demo_class_nazera'), ref('demo_class_hifz_a'), ref('demo_class_hifz_b'), ref('demo_class_ibtedayi'), ref('demo_class_mutawassita'), ref('demo_class_banat'), ref('demo_class_general5')])]"/>
+        <field name="date_start" eval="(DateTime.today() - timedelta(days=40)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() - timedelta(days=34)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_exam_annual" model="madrasha.exam">
+        <field name="name">Annual Exam</field>
+        <field name="exam_type">annual</field>
+        <field name="academic_year_id" ref="demo_year_current"/>
+        <field name="class_ids" eval="[(6, 0, [ref('demo_class_noorani'), ref('demo_class_nazera'), ref('demo_class_hifz_a'), ref('demo_class_hifz_b'), ref('demo_class_ibtedayi'), ref('demo_class_mutawassita'), ref('demo_class_banat'), ref('demo_class_general5')])]"/>
+        <field name="date_start" eval="(DateTime.today() + timedelta(days=21)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + timedelta(days=28)).strftime('%Y-%m-%d')"/>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+        <field name="fee_amount">300</field>
+    </record>
+
+    <!-- Students, admissions, attendance, Hifz log, marks and fee invoices -->
+    <function model="madrasha.demo" name="_populate"/>
+</odoo>

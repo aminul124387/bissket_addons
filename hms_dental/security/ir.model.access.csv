@@ -1,0 +1,21 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hms_dental_tooth_user,hms.dental.tooth user,model_hms_dental_tooth,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_dental_tooth_manager,hms.dental.tooth manager,model_hms_dental_tooth,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_dental_condition_user,hms.dental.condition user,model_hms_dental_condition,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_dental_condition_manager,hms.dental.condition manager,model_hms_dental_condition,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_dental_procedure_user,hms.dental.procedure user,model_hms_dental_procedure,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_dental_procedure_manager,hms.dental.procedure manager,model_hms_dental_procedure,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_allergy_user,hms.allergy user,model_hms_allergy,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_allergy_doctor,hms.allergy doctor,model_hms_allergy,general_hospital_v_03.group_hms_doctor,1,1,1,0
+access_hms_allergy_manager,hms.allergy manager,model_hms_allergy,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_dental_case_user,hms.dental.case user,model_hms_dental_case,general_hospital_v_03.group_hms_user,1,1,1,0
+access_hms_dental_case_manager,hms.dental.case manager,model_hms_dental_case,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_dental_finding_user,hms.dental.finding user,model_hms_dental_finding,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_dental_finding_doctor,hms.dental.finding doctor,model_hms_dental_finding,general_hospital_v_03.group_hms_doctor,1,1,1,1
+access_hms_dental_treatment_user,hms.dental.treatment user,model_hms_dental_treatment,general_hospital_v_03.group_hms_user,1,1,0,0
+access_hms_dental_treatment_doctor,hms.dental.treatment doctor,model_hms_dental_treatment,general_hospital_v_03.group_hms_doctor,1,1,1,1
+access_hms_dental_escalation_user,hms.dental.escalation user,model_hms_dental_escalation,general_hospital_v_03.group_hms_user,1,0,0,0
+access_hms_dental_escalation_doctor,hms.dental.escalation doctor,model_hms_dental_escalation,general_hospital_v_03.group_hms_doctor,1,0,1,0
+access_hms_dental_request_user,hms.dental.request user,model_hms_dental_request,general_hospital_v_03.group_hms_user,1,1,1,0
+access_hms_dental_request_manager,hms.dental.request manager,model_hms_dental_request,general_hospital_v_03.group_hms_manager,1,1,1,1
+access_hms_dental_escalate_wizard_doctor,hms.dental.escalate.wizard doctor,model_hms_dental_escalate_wizard,general_hospital_v_03.group_hms_doctor,1,1,1,1

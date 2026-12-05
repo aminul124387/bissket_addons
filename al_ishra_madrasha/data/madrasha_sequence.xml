@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_madrasha_student" model="ir.sequence">
+        <field name="name">Madrasha Student</field>
+        <field name="code">madrasha.student</field>
+        <field name="prefix">AIM-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_madrasha_teacher" model="ir.sequence">
+        <field name="name">Madrasha Teacher</field>
+        <field name="code">madrasha.teacher</field>
+        <field name="prefix">TCH-</field>
+        <field name="padding">3</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_madrasha_admission" model="ir.sequence">
+        <field name="name">Madrasha Admission</field>
+        <field name="code">madrasha.admission</field>
+        <field name="prefix">ADM/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

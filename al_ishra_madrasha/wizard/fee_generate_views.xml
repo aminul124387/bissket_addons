@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_madrasha_fee_generate_form" model="ir.ui.view">
+        <field name="name">madrasha.fee.generate.form</field>
+        <field name="model">madrasha.fee.generate</field>
+        <field name="arch" type="xml">
+            <form string="Generate Fee Invoices">
+                <group>
+                    <group>
+                        <field name="category"/>
+                        <field name="fee_type_ids" widget="many2many_tags"/>
+                        <field name="fee_month" required="category == 'monthly'"/>
+                        <field name="invoice_date"/>
+                    </group>
+                    <group>
+                        <field name="student_type_ids" widget="many2many_tags" invisible="student_ids"/>
+                        <field name="class_ids" widget="many2many_tags" invisible="student_ids"/>
+                        <field name="residential_only" invisible="student_ids"/>
+                        <field name="skip_existing"/>
+                        <field name="post"/>
+                    </group>
+                </group>
+                <field name="student_ids" widget="many2many_tags" placeholder="All active students of the selection"/>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_madrasha_fee_generate" model="ir.actions.act_window">
+        <field name="name">Generate Fees</field>
+        <field name="res_model">madrasha.fee.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
