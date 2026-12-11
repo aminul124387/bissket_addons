@@ -8,7 +8,7 @@
                     <div class="aim-salam">السلام عليكم</div>
                     <h2 t-esc="state.options.company"/>
                     <div class="aim-dates">
-                        <span><i class="fa fa-calendar me-1"/><t t-esc="gregorianDate"/></span>
+                        <span><i class="fa fa-calendar me-1" title="Date"/><t t-esc="gregorianDate"/></span>
                         <span t-if="hijriDate"><i class="fa fa-moon-o me-1"/><t t-esc="hijriDate"/></span>
                         <span t-if="banglaDate"><t t-esc="banglaDate"/></span>
                     </div>

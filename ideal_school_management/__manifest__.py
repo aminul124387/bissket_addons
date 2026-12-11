@@ -1,6 +1,6 @@
 {
     'name': 'Ideal School Management (Bangladesh)',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'summary': 'School management for the Bangladeshi education system: admission, students, guardians, '
                'teachers, attendance, monthly/quarterly exams with GPA 5.00 results, result publishing '
                'by e-mail and WhatsApp, admission/monthly/exam fees, homework, parent-teacher meetings, '

@@ -120,7 +120,7 @@ class TestNoticeBoard(SchoolCommon):
         with self.assertRaises(ValidationError):
             self._notice(audience='classes')
         with self.assertRaises(ValidationError):
-            self._notice(expiry_date=self.today - timedelta(days=1))
+            self._notice(date=self.today, expiry_date=self.today - timedelta(days=1))
 
     def test_teacher_cannot_publish(self):
         teacher_user = _user(self.env, 'notice_teacher', 'ideal_school_management.group_school_teacher')

@@ -1,6 +1,6 @@
 {
     'name': 'Al-Ishra International Madrasha',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.1',
     'summary': 'Madrasha management: admission, students, teachers, class & teacher attendance, '
                'Hifz progress, exams & results, admission/monthly/exam fees with receipts, '
                'ID cards, notice board and a live dashboard with Excel export',

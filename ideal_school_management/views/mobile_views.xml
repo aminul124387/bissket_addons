@@ -48,7 +48,7 @@
                             <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'rejected'"/>
                         </div>
                         <div class="text-muted small"><field name="section_id"/></div>
-                        <div class="small"><i class="fa fa-calendar me-1"/><field name="date_from"/> → <field name="date_to"/> (<field name="days"/> d) · <field name="reason"/></div>
+                        <div class="small"><i class="fa fa-calendar me-1" title="Dates"/><field name="date_from"/> → <field name="date_to"/> (<field name="days"/> d) · <field name="reason"/></div>
                         <footer class="pt-1"><button name="action_approve" type="object" string="Approve" class="btn btn-sm btn-primary" invisible="state != 'submitted'"/></footer>
                     </t>
                 </templates>
@@ -67,7 +67,7 @@
                             <field name="day" class="badge text-bg-light border"/>
                         </div>
                         <div class="text-muted small"><field name="section_id"/></div>
-                        <div class="small"><i class="fa fa-clock-o me-1"/><field name="period_id"/></div><div class="small text-muted" invisible="not teacher_id and not room"><span invisible="not teacher_id"><i class="fa fa-user me-1"/><field name="teacher_id"/></span> <span invisible="not room">· Room <field name="room"/></span></div>
+                        <div class="small"><i class="fa fa-clock-o me-1" title="Period"/><field name="period_id"/></div><div class="small text-muted" invisible="not teacher_id and not room"><span invisible="not teacher_id"><i class="fa fa-user me-1" title="Teacher"/><field name="teacher_id"/></span> <span invisible="not room">· Room <field name="room"/></span></div>
                     </t>
                 </templates>
             </kanban>
@@ -122,7 +122,7 @@
                             <field name="state" widget="badge" decoration-success="state in ('confirmed', 'done')" decoration-warning="state == 'requested'" decoration-danger="state in ('no_show', 'cancel')"/>
                         </div>
                         <div class="text-muted small"><field name="guardian_id"/> ↔ <field name="teacher_id"/></div>
-                        <div class="small"><i class="fa fa-clock-o me-1"/><field name="start"/> · <field name="purpose"/> · <field name="mode"/></div>
+                        <div class="small"><i class="fa fa-clock-o me-1" title="Time"/><field name="start"/> · <field name="purpose"/> · <field name="mode"/></div>
                     </t>
                 </templates>
             </kanban>

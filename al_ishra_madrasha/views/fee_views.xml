@@ -67,11 +67,11 @@
                   decoration-warning="payment_state == 'partial'" decoration-muted="state == 'cancel'">
                 <field name="name"/>
                 <field name="invoice_date"/>
-                <field name="student_id"/>
+                <field name="student_id" string="Student"/>
                 <field name="madrasha_student_type_id" optional="hide"/>
-                <field name="madrasha_class_id"/>
-                <field name="madrasha_fee_category"/>
-                <field name="fee_month" widget="date" options="{'format': 'MMMM yyyy'}" optional="show"/>
+                <field name="madrasha_class_id" string="Class"/>
+                <field name="madrasha_fee_category" string="Fee Category"/>
+                <field name="fee_month" string="Fee Month" widget="date" options="{'format': 'MMMM yyyy'}" optional="show"/>
                 <field name="amount_total" sum="Total" string="Amount"/>
                 <field name="amount_residual" sum="Due" string="Due"/>
                 <field name="currency_id" column_invisible="True"/>
@@ -88,9 +88,9 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <search>
-                <field name="student_id"/>
+                <field name="student_id" string="Student"/>
                 <field name="name"/>
-                <field name="madrasha_class_id"/>
+                <field name="madrasha_class_id" string="Class"/>
                 <field name="madrasha_student_type_id"/>
                 <filter string="Unpaid" name="unpaid" domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial'))]"/>
                 <filter string="Paid" name="paid" domain="[('payment_state', 'in', ('paid', 'in_payment'))]"/>

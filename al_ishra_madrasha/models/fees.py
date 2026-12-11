@@ -65,13 +65,13 @@ class MadrashaFeeTypeLine(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    student_id = fields.Many2one('madrasha.student', string='Student', index=True, copy=False)
-    madrasha_class_id = fields.Many2one('madrasha.class', string='Class', index=True, copy=False)
+    student_id = fields.Many2one('madrasha.student', string='Madrasha Student', index=True, copy=False)
+    madrasha_class_id = fields.Many2one('madrasha.class', string='Madrasha Class', index=True, copy=False)
     madrasha_student_type_id = fields.Many2one(related='madrasha_class_id.student_type_id', store=True,
                                                string='Student Type')
-    madrasha_fee_category = fields.Selection(FEE_CATEGORIES, string='Fee Category', copy=False)
-    fee_month = fields.Date(string='Fee Month', copy=False)
-    madrasha_exam_id = fields.Many2one('madrasha.exam', string='Exam', copy=False)
+    madrasha_fee_category = fields.Selection(FEE_CATEGORIES, string='Madrasha Fee Category', copy=False)
+    fee_month = fields.Date(string='Madrasha Fee Month', copy=False)
+    madrasha_exam_id = fields.Many2one('madrasha.exam', string='Madrasha Exam', copy=False)
 
     @api.onchange('student_id')
     def _onchange_student_id(self):

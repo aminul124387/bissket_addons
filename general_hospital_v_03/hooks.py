@@ -7,6 +7,12 @@ def _setup_company(env, company):
     if not company.hms_registration_product_id:
         vals['hms_registration_product_id'] = env.ref('general_hospital_v_03.product_registration').id
     cash = Journal.search([('type', '=', 'cash'), ('company_id', '=', company.id)], limit=1)
+    if not cash and company.chart_template and not company.hms_cash_journal_id:
+        # Reception takes cash every day: a company whose chart has no cash journal gets one.
+        code = 'CSH1'
+        while Journal.with_context(active_test=False).search_count([('code', '=', code), ('company_id', '=', company.id)]):
+            code = 'CSH%d' % (int(code[3:]) + 1)
+        cash = Journal.create({'name': 'Cash', 'code': code, 'type': 'cash', 'company_id': company.id})
     bank = Journal.search([('type', '=', 'bank'), ('company_id', '=', company.id)], limit=1)
     for field, journal in (('hms_cash_journal_id', cash), ('hms_card_journal_id', bank),
                            ('hms_mfs_journal_id', bank), ('hms_bank_journal_id', bank)):

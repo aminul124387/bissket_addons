@@ -128,3 +128,89 @@ $aim-gold: #c9a227;
         .aim-trend-label { font-size: 0.66rem; color: #8a9893; white-space: nowrap; margin-top: 2px; }
     }
 }
+
+// ==========================================================================
+// Responsive layout
+// ==========================================================================
+.aim-dash {
+    // Cards fill their column instead of using height:100%. With height:100%, a
+    // column holding two cards (Notice Board + Holidays) pushed the second card out
+    // of the column, so it overlapped the next row.
+    .row > [class*="col"] { display: flex; flex-direction: column; }
+    .aim-card { height: auto; flex: 1 0 auto; min-width: 0; }
+
+    .aim-table {
+        th { white-space: nowrap; }
+        td.text-end, th.text-end { white-space: nowrap; }
+    }
+    .aim-notice .d-flex { gap: 8px; > .small { white-space: nowrap; } }
+    .aim-hero-text { min-width: 0; }
+    .aim-clock { white-space: nowrap; }
+}
+
+// Tablets
+@media (max-width: 991.98px) {
+    .aim-dash {
+        .aim-hero { padding: 16px 18px; }
+        .aim-hero .aim-clock { font-size: 1.9rem; }
+        .aim-filters, .aim-body { padding-left: 16px; padding-right: 16px; }
+        // Wide tables scroll inside their card; keep columns readable
+        .table-responsive .aim-table { min-width: 620px; }
+        .aim-table td:first-child { min-width: 150px; }
+    }
+}
+
+// Phones
+@media (max-width: 767.98px) {
+    .aim-dash {
+        .aim-hero {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 14px 16px;
+            h2 { font-size: 1.25rem; }
+            .aim-salam { font-size: 1rem; }
+            .aim-dates { gap: 4px 14px; font-size: 0.85rem; }
+            .aim-clock { font-size: 1.5rem; align-self: flex-end; margin-top: -4px; }
+        }
+
+        // Not sticky on phones: it would cover a third of the screen
+        .aim-filters {
+            position: static;
+            padding: 10px 12px;
+            gap: 6px;
+            .aim-periods { display: flex; width: 100%; .btn { flex: 1 1 0; white-space: nowrap; padding-left: 4px; padding-right: 4px; } }
+            .form-select { flex: 1 1 100%; min-width: 0; width: 100%; }
+            .aim-date { flex: 1 1 0; width: auto; min-width: 0; }
+            .btn-success { flex: 1 1 auto; margin-left: 0 !important; }
+        }
+
+        .aim-body { padding: 10px 12px; }
+
+        .aim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .aim-kpi {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 12px;
+            > .fa { font-size: 1.4rem; width: auto; }
+            .aim-kpi-value { font-size: 1.3rem; }
+            .aim-kpi-label { font-size: 0.76rem; }
+        }
+
+        .aim-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .aim-type { padding: 10px; .aim-type-stats { flex-wrap: wrap; gap: 2px 10px; } }
+
+        .aim-card { padding: 12px; }
+        .aim-title { font-size: 1.05rem; }
+        .aim-trend { height: 160px; }
+    }
+}
+
+// Small phones
+@media (max-width: 374.98px) {
+    .aim-dash {
+        .aim-kpis, .aim-types { grid-template-columns: 1fr; }
+        .aim-kpi { flex-direction: row; align-items: center; }
+    }
+}

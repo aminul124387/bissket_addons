@@ -203,8 +203,8 @@
                                 <list decoration-danger="payment_state == 'not_paid'" decoration-warning="payment_state == 'partial'">
                                     <field name="name"/>
                                     <field name="invoice_date"/>
-                                    <field name="madrasha_fee_category"/>
-                                    <field name="fee_month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                                    <field name="madrasha_fee_category" string="Fee Category"/>
+                                    <field name="fee_month" string="Fee Month" widget="date" options="{'format': 'MMMM yyyy'}"/>
                                     <field name="amount_total" sum="Total"/>
                                     <field name="amount_residual" sum="Due"/>
                                     <field name="currency_id" column_invisible="True"/>
