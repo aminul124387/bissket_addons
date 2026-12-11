@@ -197,6 +197,13 @@ class HmsAppointment(models.Model):
     def action_prescription(self):
         self.ensure_one()
         presc = self.prescription_ids[:1]
+        if not self.env.user.has_group('general_hospital_v_03.group_hms_doctor'):
+            # reception / nurses may look at the prescription but only the doctor writes it
+            if not presc:
+                raise UserError(_('Dr. %(doctor)s has not written the prescription for %(patient)s yet.',
+                                  doctor=self.doctor_id.name or '', patient=self.patient_id.name))
+            return {'type': 'ir.actions.act_window', 'res_model': 'hms.prescription', 'view_mode': 'form',
+                    'res_id': presc.id}
         if self.state in ('confirmed', 'checked_in'):
             self.state = 'in_consultation'
         return {'type': 'ir.actions.act_window', 'res_model': 'hms.prescription', 'view_mode': 'form',

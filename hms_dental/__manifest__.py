@@ -1,6 +1,6 @@
 {
     'name': 'Hospital Dental Clinic',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Dental unit for the hospital: interactive tooth chart, dental cases, diagnosis, '
                'treatment plans, escalation, billing, online appointment requests and patient portal',
     'category': 'Industries/Healthcare',

@@ -20,6 +20,20 @@
                             class="btn-secondary" invisible="portal_user_id"
                             groups="general_hospital_v_03.group_hms_manager"/>
                 </header>
+                <div class="alert alert-warning mb-0 o_hms_duplicate_alert" role="alert" invisible="not duplicate_patient_ids">
+                    <i class="fa fa-users me-1"/>
+                    <strong>This mobile number is already registered.</strong>
+                    Make sure this is not the same patient before saving (click a row to open it):
+                    <field name="duplicate_patient_ids" nolabel="1" readonly="1" class="mt-2">
+                        <list create="0" delete="0">
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="gender"/>
+                            <field name="age_years"/>
+                            <field name="mobile"/>
+                        </list>
+                    </field>
+                </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_appointments" type="object" class="oe_stat_button" icon="fa-stethoscope">

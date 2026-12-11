@@ -19,6 +19,8 @@
     <menuitem id="menu_hms_patient" name="Patients" parent="menu_hms_reception" action="action_hms_patient" sequence="1"/>
     <menuitem id="menu_hms_reception_appt" name="Appointments" parent="menu_hms_reception" action="action_hms_appointment" sequence="2"/>
     <menuitem id="menu_hms_reception_inv" name="Investigation Bills" parent="menu_hms_reception" action="action_hms_bill_investigation" sequence="3"/>
+    <menuitem id="menu_hms_reception_tests_to_bill" name="Tests to Bill" parent="menu_hms_reception"
+              action="action_hms_prescription_tests_to_bill" sequence="3"/>
     <menuitem id="menu_hms_reception_ticket" name="OPD Service / Ticket" parent="menu_hms_reception" action="action_hms_bill_opd_service" sequence="4"/>
     <menuitem id="menu_hms_reception_emergency" name="Emergency Admission" parent="menu_hms_reception" action="action_hms_admission_emergency" sequence="5"/>
 

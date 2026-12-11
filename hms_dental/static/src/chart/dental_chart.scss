@@ -286,3 +286,13 @@
         width: 10px;
     }
 }
+
+// Responsive: when the layout stacks, the chart area takes the available width and
+// scrolls the 720px chart inside it, instead of widening the whole page.
+@media (max-width: 1199.98px) {
+    .o_dc .o_dc_layout { align-items: stretch; }
+    .o_dc .o_dc_chart_wrap { width: 100%; }
+}
+@media (max-width: 767.98px) {
+    .o_dc .o_dc_toolbar { flex-wrap: wrap; row-gap: 4px; }
+}

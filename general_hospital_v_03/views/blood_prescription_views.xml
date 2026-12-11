@@ -73,9 +73,9 @@
                     <button name="action_collect" type="object" string="Blood Collected" icon="fa-tint" class="btn-danger"
                             invisible="state != 'screened'"/>
                     <button name="action_record_tests" type="object" string="Record Screening Tests" icon="fa-flask"
-                            class="btn-info" invisible="state != 'collected'"/>
+                            class="btn-info" invisible="state != 'collected'" groups="general_hospital_v_03.group_hms_lab"/>
                     <button name="action_stock" type="object" string="Move to Stock" icon="fa-archive" class="btn-success"
-                            invisible="state != 'tested'"/>
+                            invisible="state != 'tested'" groups="general_hospital_v_03.group_hms_lab"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,screened,collected,tested,stocked"/>
                 </header>
                 <sheet>
@@ -201,9 +201,9 @@
             <form>
                 <header>
                     <button name="action_reserve" type="object" string="Crossmatch &amp; Reserve" icon="fa-random" class="btn-primary"
-                            invisible="state != 'draft'"/>
+                            invisible="state != 'draft'" groups="general_hospital_v_03.group_hms_lab"/>
                     <button name="action_issue" type="object" string="Issue Blood" icon="fa-tint" class="btn-danger"
-                            invisible="state != 'reserved'"/>
+                            invisible="state != 'reserved'" groups="general_hospital_v_03.group_hms_lab"/>
                     <button name="action_cancel" type="object" string="Cancel" icon="fa-times" class="btn-outline-danger"
                             invisible="state in ('issued', 'cancelled')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,reserved,issued"/>
@@ -270,7 +270,7 @@
             <form class="o_hms_form">
                 <header>
                     <button name="action_done" type="object" string="Finalize" icon="fa-check" class="btn-primary"
-                            invisible="state != 'draft'"/>
+                            invisible="state != 'draft'" groups="general_hospital_v_03.group_hms_doctor"/>
                     <button name="action_create_investigation_bill" type="object" string="Bill Investigations" icon="fa-flask"
                             class="btn-info o_hms_btn_lab" invisible="not investigation_ids or investigation_bill_id"/>
                     <button name="action_print" type="object" string="Print" icon="fa-print" class="btn-secondary o_hms_btn_print"/>
@@ -355,6 +355,8 @@
                 <field name="patient_id" filter_domain="['|', '|', ('patient_id.name', 'ilike', self), ('patient_id.code', 'ilike', self), ('patient_id.mobile', 'ilike', self)]"/>
                 <field name="doctor_id"/>
                 <filter name="mine" string="My Prescriptions" domain="[('doctor_id.user_id', '=', uid)]"/>
+                <filter name="tests_to_bill" string="Tests to Bill"
+                        domain="[('investigation_ids', '!=', False), ('investigation_bill_id', '=', False), ('state', '=', 'done')]"/>
                 <filter name="date" string="Date" date="date"/>
             </search>
         </field>
@@ -363,5 +365,18 @@
         <field name="name">Prescriptions</field>
         <field name="res_model">hms.prescription</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Reception queue: doctors advised investigations that nobody has billed yet -->
+    <record id="action_hms_prescription_tests_to_bill" model="ir.actions.act_window">
+        <field name="name">Tests to Bill</field>
+        <field name="res_model">hms.prescription</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_tests_to_bill': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No advised tests waiting.</p>
+            <p>When a doctor finalizes a prescription with investigations, it appears here so the reception desk
+               can bill the tests with one click (<b>Bill Investigations</b>).</p>
+        </field>
     </record>
 </odoo>

@@ -16,6 +16,9 @@ class HmsPatient(models.Model):
 
     partner_id = fields.Many2one('res.partner', required=True, ondelete='restrict', index=True)
     code = fields.Char(string='Patient ID', readonly=True, copy=False, default='New', index=True)
+    duplicate_patient_ids = fields.Many2many('hms.patient', compute='_compute_duplicate_patient_ids',
+                                             string='Same Mobile Number',
+                                             help='Other patients registered with this mobile number.')
     gender = fields.Selection([('male', 'Male'), ('female', 'Female'), ('other', 'Other')],
                               default='male', required=True, tracking=True)
     date_of_birth = fields.Date(tracking=True)
@@ -212,6 +215,23 @@ class HmsPatient(models.Model):
 
     def action_print_card(self):
         return self.env.ref('general_hospital_v_03.action_report_patient_card').report_action(self)
+
+
+    @api.depends('mobile')
+    def _compute_duplicate_patient_ids(self):
+        """Warn reception before a patient is registered twice. Family members often share one phone,
+        so this only warns; it never blocks."""
+        for rec in self:
+            digits = ''.join(ch for ch in (rec.mobile or '') if ch.isdigit())[-10:]
+            if len(digits) < 10:
+                rec.duplicate_patient_ids = False
+                continue
+            # numbers are typed many ways (01711-555666, +88 01711 555666): match on the last 10 digits
+            domain = [('mobile', 'ilike', digits[-4:])]
+            if rec._origin.id:
+                domain.append(('id', '!=', rec._origin.id))
+            rec.duplicate_patient_ids = self.search(domain, limit=200).filtered(
+                lambda p: ''.join(ch for ch in (p.mobile or '') if ch.isdigit())[-10:] == digits)[:5]
 
 
 class HmsDisease(models.Model):

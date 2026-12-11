@@ -118,3 +118,46 @@
         .o_hms_pos_session { display: none; }
     }
 }
+
+// ==========================================================================
+// Responsive layout
+// ==========================================================================
+.o_hms_pos {
+    .o_hms_pos_product { min-width: 0; }
+    .o_hms_pos_line > :first-child { min-width: 0; }
+}
+
+// Tablets and phones: products and cart stack. The product list gets its own
+// scroll area so the cart and Pay buttons stay reachable without scrolling past
+// every medicine.
+@media (max-width: 991.98px) {
+    .o_hms_pos {
+        height: auto;
+        min-height: 100%;
+        .o_hms_pos_left { flex: 0 0 auto; }
+        .o_hms_pos_products { max-height: 52vh; grid-auto-rows: minmax(110px, auto); }
+        .o_hms_pos_right { border-left: 0; border-top: 1px solid $o-gray-200; }
+        .o_hms_pos_cart { max-height: none; }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_hms_pos {
+        .o_hms_pos_top { flex-wrap: wrap; gap: .5rem; padding: .5rem .75rem; }
+        .o_hms_pos_brand { font-size: 1.05rem; white-space: nowrap; small { display: none; } }
+        .o_hms_pos_top .btn { padding-left: .5rem; padding-right: .5rem; }
+        // Close: icon only, so the top bar stays on one line
+        .o_hms_pos_top > .btn-danger { margin-left: auto; font-size: 0; padding: .35rem .6rem; .fa { font-size: 1rem; } }
+        .o_hms_pos_products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: 0 .5rem .5rem; }
+        .o_hms_pos_search { padding: .5rem; .fa { left: 1.2rem; top: 1.2rem; } }
+        .o_hms_pos_product { padding: .5rem; }
+        .o_hms_pos_pname { font-size: .85rem; }
+        .o_hms_pos_methods { grid-template-columns: repeat(3, minmax(0, 1fr)); .btn { padding: .5rem .25rem; font-size: .85rem; } }
+        .o_hms_pos_totals .o_hms_pos_grand { font-size: 1.3rem; }
+        .o_hms_pos_qty input { width: 44px; }
+    }
+}
+
+@media (max-width: 339.98px) {
+    .o_hms_pos .o_hms_pos_products { grid-template-columns: minmax(0, 1fr); }
+}

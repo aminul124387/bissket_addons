@@ -1,6 +1,6 @@
 {
     'name': 'Barakah Hospital Management',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.5.0',
     'summary': 'General hospital: OPD, investigation & digital lab, admission with bed/cabin/ICU/CCU transfers, '
                'pharmacy POS, blood bank, commissions and accounting',
     'category': 'Industries/Healthcare',

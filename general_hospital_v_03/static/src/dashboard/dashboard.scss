@@ -160,3 +160,78 @@
     }
     .cursor-pointer { cursor: pointer; }
 }
+
+// ==========================================================================
+// Responsive layout
+// ==========================================================================
+.o_hms_dashboard {
+    // minmax(0, 1fr): a plain 1fr column grows to its widest table, which made the
+    // whole dashboard wider than a phone screen.
+    .o_hms_card { min-width: 0; }
+    .o_hms_card:has(> table) { overflow-x: auto; }
+    .o_hms_card > table {
+        th { white-space: nowrap; }
+    }
+    .o_hms_kpi > div { min-width: 0; }
+}
+
+@media (max-width: 1199.98px) {
+    .o_hms_dashboard .o_hms_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+// Tablets
+@media (max-width: 991.98px) {
+    .o_hms_dashboard {
+        padding: 1rem;
+        .o_hms_card > table { min-width: 560px; }
+    }
+}
+
+// Phones
+@media (max-width: 767.98px) {
+    .o_hms_dashboard {
+        padding: .75rem .75rem 1.5rem;
+
+        .o_hms_dash_header { gap: .6rem; }
+        .o_hms_dash_filters {
+            width: 100%;
+            .btn-group { display: flex; width: 100%; .btn { flex: 1 1 0; white-space: nowrap; padding-left: .25rem; padding-right: .25rem; } }
+            .form-select, .form-control { flex: 1 1 0; min-width: 0; }
+        }
+
+        .o_hms_quick {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            .o_hms_q { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .5rem .6rem; }
+        }
+
+        .o_hms_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+        .o_hms_kpi {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: .5rem;
+            padding: .75rem;
+            > .fa { width: 38px; height: 38px; flex-basis: 38px; font-size: 1.1rem; border-radius: 10px; }
+            span { font-size: .68rem; }
+            strong { font-size: 1.15rem; }
+            small { font-size: .72rem; }
+        }
+
+        .o_hms_grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+        .o_hms_span2 { grid-column: auto; }
+        .o_hms_card { padding: .85rem; }
+        .o_hms_chart { height: 220px; }
+        .o_hms_pipeline > div strong { font-size: 1.1rem; }
+        .o_hms_pipeline > div span { font-size: .62rem; }
+    }
+}
+
+// Small phones
+@media (max-width: 374.98px) {
+    .o_hms_dashboard {
+        .o_hms_kpis, .o_hms_quick { grid-template-columns: minmax(0, 1fr); }
+        .o_hms_dash_filters .btn-group .btn { white-space: normal; font-size: .72rem; line-height: 1.15; }
+        .o_hms_kpi { flex-direction: row; align-items: center; }
+        .o_hms_pipeline { grid-template-columns: repeat(2, 1fr); }
+    }
+}

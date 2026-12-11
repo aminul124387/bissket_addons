@@ -1,0 +1,33 @@
+{
+    "name": "Global Hide and Show Chatter",
+    "summary": "Chatter hidden by default on every form, with Show / Hide Chatter buttons, controlled per user or per group.",
+    "description": """Global hide and show chatter lets administrators control, per user or per group,
+    whether the chatter starts hidden on forms with Show / Hide Chatter buttons.""",
+    "category": "Extra Tools",
+    "sequence": 30,
+    "version": "19.0.1.0.0",
+    "author": "ITL Developer Team.",
+    "maintainer": "ITL Developer Team.",
+    "website": "https://www.itl-group.com/",
+    "support": "itldev-support@itl-group.com",
+    "depends": ["web", "mail"],
+    "data": [
+        "security/access_group.xml",
+        "views/res_users_view.xml",
+        "views/res_group_view.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "itl_hide_and_show_chatter/static/src/js/chatter_show.js",
+            "itl_hide_and_show_chatter/static/src/js/chatter_toggle.js",
+            "itl_hide_and_show_chatter/static/src/xml/control_panel.xml",
+            "itl_hide_and_show_chatter/static/src/xml/chatter.xml",
+            "itl_hide_and_show_chatter/static/src/scss/chatter.scss",
+        ],
+    },
+    "images": ["static/description/banner.png"],
+    "license": "OPL-1",
+    "installable": True,
+    "application": False,
+    "auto_install": False,
+}

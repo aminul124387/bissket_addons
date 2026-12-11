@@ -83,7 +83,8 @@ class HmsPrescription(models.Model):
             'corporate_id': self.patient_id.corporate_id.id,
             'line_ids': [(0, 0, {'product_id': p.id}) for p in self.investigation_ids],
         })
-        self.investigation_bill_id = bill
+        # reception bills the investigations a doctor advised, but only doctors may edit the prescription itself
+        self.sudo().investigation_bill_id = bill
         return {'type': 'ir.actions.act_window', 'res_model': 'hms.bill', 'view_mode': 'form', 'res_id': bill.id}
 
     def action_print(self):

@@ -107,7 +107,13 @@ class HmsLabTest(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('hms.lab.test') or 'New'
             if not vals.get('barcode'):
                 vals['barcode'] = ''.join(ch for ch in vals['name'] if ch.isalnum())
+        # Reception / nurses request tests (bill, admission) but only the lab may touch result lines:
+        # the empty result lines of a new test are created as superuser.
+        result_cmds = [vals.pop('result_ids', None) for vals in vals_list]
         tests = super().create(vals_list)
+        for test, cmds in zip(tests, result_cmds):
+            if cmds:
+                test.sudo().write({'result_ids': cmds})
         tests._assign_pending_samples()
         return tests
 

@@ -58,3 +58,43 @@
         padding: 12px;
     }
 }
+
+// ==========================================================================
+// Responsive layout
+// ==========================================================================
+@media (max-width: 991.98px) {
+    .o_dental_board {
+        // stretch, not flex-start: otherwise the case panel takes its content's
+        // width (the 720px tooth chart) and the whole page scrolls sideways
+        .o_db_body { align-items: stretch; padding: 10px; gap: 10px; }
+        .o_db_main { width: 100%; padding: 10px; }
+        .o_db_cases { max-height: 45vh; }
+        .o_db_head { gap: 10px; padding: 10px; }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_dental_board {
+        .o_db_head {
+            h4 { flex: 1 1 auto; font-size: 1.1rem; }
+            .btn { order: 2; }
+        }
+        .o_db_kpis {
+            order: 3;
+            flex: 1 1 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .o_db_kpi {
+            padding: 4px 8px;
+            min-width: 0;
+            span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            strong { font-size: 15px; }
+        }
+    }
+}
+
+@media (max-width: 374.98px) {
+    .o_dental_board .o_db_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

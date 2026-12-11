@@ -125,3 +125,12 @@
     .o_hms_launcher_inner { padding-top: 1.5rem; }
     .o_hms_launcher_icon { width: 58px; height: 58px; border-radius: 15px; }
 }
+
+// Responsive launcher
+@media (max-width: 767.98px) {
+    .o_hms_launcher_inner { padding: 1.25rem 1rem 3rem; }
+    .o_hms_launcher_hello { font-size: 1.35rem; }
+    .o_hms_launcher_search { margin-bottom: 1.5rem; }
+    .o_hms_launcher_grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 1.1rem .5rem; }
+    .o_hms_launcher_label { font-size: .8rem; }
+}

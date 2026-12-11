@@ -67,3 +67,9 @@
     .o_hms_amb_maintenance { border-left-color: $gray-500; }
     .o_hms_amb_trip { background: rgba($danger, 0.07); }
 }
+
+// Duplicate-patient warning on the patient form: show only the real matches, no filler rows
+.o_hms_duplicate_alert {
+    .o_list_renderer tbody tr:not(.o_data_row) { display: none; }
+    .o_list_renderer { margin-bottom: 0; }
+}

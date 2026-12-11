@@ -66,7 +66,7 @@ class TestHmsOnlineReport(HmsCommon, HttpCase):
         # even the right mobile is refused while locked
         self.assertEqual(self.Log._authenticate(self.bill.name, '01711223344', '10.1.0.99')[1], 'locked')
         for i in range(online.MAX_FAIL_PER_IP):
-            self.Log._authenticate(f'INV/26/{i:05d}', '01700000000', '10.2.0.1')
+            self.Log._authenticate(f'INV/99/{i:05d}', '01700000000', '10.2.0.1')
         self.assertEqual(self.Log._authenticate(self.other_bill.name, '01800000000', '10.2.0.1')[1], 'ip_blocked')
         # a different address can still log in to a bill that is not locked
         self.assertFalse(self.Log._authenticate(self.other_bill.name, '01800000000', '10.3.0.1')[1])

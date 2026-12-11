@@ -1,0 +1,18 @@
+// body.o_itl_chatter_shown  -> the user clicked "Show Chatter"
+// body.o_itl_chatter_always -> the user has no toggle permission: chatter always visible
+body:not(.o_itl_chatter_shown):not(.o_itl_chatter_always) {
+    .o-mail-Form-chatter { display: none !important; }
+    .o_form_view .o_form_sheet_bg { max-width: none; }
+}
+
+// "Show Chatter" (control panel): only on forms that have a chatter, while it is hidden
+.o_itl_show_chatter { display: none !important; }
+body:not(.o_itl_chatter_shown):not(.o_itl_chatter_always) .o_action:has(.o-mail-Form-chatter) .o_itl_show_chatter {
+    display: inline-flex !important;
+    align-items: center;
+}
+
+// "Hide" and the messages eye button (chatter top bar): only for users with the toggle permission
+body.o_itl_chatter_always {
+    .o_itl_hide_chatter, .o_itl_toggle_chat { display: none !important; }
+}

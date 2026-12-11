@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.ControlPanel" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_control_panel_navigation')]" position="inside">
+            <!-- visibility handled in chatter.scss: only on forms with a chatter, while it is hidden -->
+            <button type="button" class="btn btn-primary o_itl_show_chatter" title="Show Chatter" t-on-click="showChatter">
+                <i class="fa fa-eye me-1"/>Show Chatter
+            </button>
+        </xpath>
+    </t>
+</templates>
