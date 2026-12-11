@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================= shared pieces -->
+    <template id="erp_browser_frame" name="ERP: Screenshot in a browser frame">
+        <div class="mk_erp_frame">
+            <div class="mk_erp_frame_bar"><i/><i/><i/></div>
+            <a t-att-href="src" target="_blank" title="Open full size">
+                <img t-att-src="src" t-att-alt="alt" loading="lazy" class="img-fluid"/>
+            </a>
+        </div>
+    </template>
+
+    <template id="erp_contact" name="ERP: Contact block">
+        <section class="mk_erp_contact" id="erp-contact">
+            <div class="container">
+                <div class="mk_erp_contact_card">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-6">
+                            <span class="mk_erp_kicker">Free demo &amp; consultation</span>
+                            <h2>Want this software for your <t t-out="contact_for or 'organisation'"/>?</h2>
+                            <p class="mb-0">
+                                Call or message for a live demo. The software is set up, customised to your needs,
+                                your data is imported and your staff are trained.
+                            </p>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mk_erp_person">
+                                <div class="mk_erp_avatar">AI</div>
+                                <div>
+                                    <div class="mk_erp_person_name" t-out="erp_contact['name']"/>
+                                    <div class="mk_erp_person_role" t-out="erp_contact['role']"/>
+                                </div>
+                            </div>
+                            <div class="mk_erp_contact_links">
+                                <a t-att-href="'tel:' + erp_contact['phone_intl']" class="mk_erp_link">
+                                    <i class="fa fa-phone"/>
+                                    <span><small>Phone</small><b t-out="erp_contact['phone']"/></span>
+                                </a>
+                                <a t-att-href="erp_whatsapp_url(product)" target="_blank" class="mk_erp_link mk_erp_link_wa">
+                                    <i class="fa fa-whatsapp"/>
+                                    <span><small>WhatsApp</small><b t-out="erp_contact['phone']"/></span>
+                                </a>
+                                <a t-att-href="'mailto:' + erp_contact['email']" class="mk_erp_link mk_erp_link_mail">
+                                    <i class="fa fa-envelope"/>
+                                    <span><small>Email</small><b t-out="erp_contact['email']"/></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="erp_customizable_grid" name="ERP: Fully customizable">
+        <section class="mk_erp_section mk_erp_custom">
+            <div class="container">
+                <div class="mk_erp_head text-center">
+                    <span class="mk_erp_kicker">Fully customizable</span>
+                    <h2>Made to fit your organisation, not the other way round</h2>
+                    <p>Every screen, report and workflow can be changed. You get software that works the way you work.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4" t-foreach="erp_customizable" t-as="c">
+                        <div class="mk_erp_custom_card">
+                            <i t-attf-class="fa #{c[0]}"/>
+                            <h3 t-out="c[1]"/>
+                            <p t-out="c[2]"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- ========================================================== index page -->
+    <template id="erp_software_index" name="ERP Software">
+        <t t-call="website.layout">
+            <t t-set="additional_title">ERP Software</t>
+            <div id="wrap" class="mk_erp">
+                <section class="mk_erp_hero">
+                    <div class="container">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-6">
+                                <span class="mk_erp_kicker mk_erp_kicker_light">Odoo 19 ERP solutions</span>
+                                <h1>Smart software for madrashas and hospitals</h1>
+                                <p class="lead">
+                                    Ready-to-use management software, fully customizable and easy to use,
+                                    built and supported locally in Bangladesh.
+                                </p>
+                                <div class="mk_erp_cta">
+                                    <a href="#erp-products" class="btn mk_erp_btn mk_erp_btn_light">
+                                        <i class="fa fa-th-large me-2"/>See our software
+                                    </a>
+                                    <a t-att-href="erp_whatsapp_url(None)" target="_blank" class="btn mk_erp_btn mk_erp_btn_wa">
+                                        <i class="fa fa-whatsapp me-2"/>Get a free demo
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mk_erp_hero_stack">
+                                    <t t-call="miyako_ecommerce.erp_browser_frame">
+                                        <t t-set="src" t-value="erp_products[1]['hero']"/>
+                                        <t t-set="alt" t-value="erp_products[1]['name']"/>
+                                    </t>
+                                    <t t-call="miyako_ecommerce.erp_browser_frame">
+                                        <t t-set="src" t-value="erp_products[0]['hero']"/>
+                                        <t t-set="alt" t-value="erp_products[0]['name']"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section" id="erp-products">
+                    <div class="container">
+                        <div class="mk_erp_head text-center">
+                            <span class="mk_erp_kicker">Our software</span>
+                            <h2>Choose the solution for your organisation</h2>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-lg-6" t-foreach="erp_products" t-as="p">
+                                <div t-attf-class="mk_erp_product_card mk_erp_accent_#{p['accent']}">
+                                    <a t-attf-href="/erp-software/#{p['slug']}" class="mk_erp_product_shot">
+                                        <img t-att-src="p['hero']" t-att-alt="p['name']" loading="lazy"/>
+                                    </a>
+                                    <div class="mk_erp_product_body">
+                                        <div class="mk_erp_product_title">
+                                            <img t-att-src="p['icon']" alt="" class="mk_erp_app_icon"/>
+                                            <div>
+                                                <h3 t-out="p['name']"/>
+                                                <p t-out="p['tagline']"/>
+                                            </div>
+                                        </div>
+                                        <ul class="mk_erp_ticks">
+                                            <li t-foreach="p['modules']" t-as="m">
+                                                <i class="fa fa-check"/><t t-out="m[1]"/>
+                                            </li>
+                                        </ul>
+                                        <div class="mk_erp_cta">
+                                            <a t-attf-href="/erp-software/#{p['slug']}" class="btn mk_erp_btn mk_erp_btn_primary">
+                                                View details<i class="fa fa-arrow-right ms-2"/>
+                                            </a>
+                                            <a t-att-href="erp_whatsapp_url(p)" target="_blank" class="btn mk_erp_btn mk_erp_btn_wa">
+                                                <i class="fa fa-whatsapp me-2"/>Ask for demo
+                                            </a>
+                                            <a t-if="p.get('video')" t-attf-href="/erp-software/#{p['slug']}#erp-video" class="btn mk_erp_btn mk_erp_btn_video">
+                                                <i class="fa fa-play-circle me-2"/>Watch video
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section mk_erp_why">
+                    <div class="container">
+                        <div class="row g-4 text-center">
+                            <div class="col-6 col-lg-3"><div class="mk_erp_why_item"><i class="fa fa-hand-pointer-o"/><b>Easy to use</b><span>Simple screens, learned in a day</span></div></div>
+                            <div class="col-6 col-lg-3"><div class="mk_erp_why_item"><i class="fa fa-sliders"/><b>Fully customizable</b><span>Shaped to your workflow</span></div></div>
+                            <div class="col-6 col-lg-3"><div class="mk_erp_why_item"><i class="fa fa-mobile"/><b>Any device</b><span>Computer, tablet or mobile</span></div></div>
+                            <div class="col-6 col-lg-3"><div class="mk_erp_why_item"><i class="fa fa-life-ring"/><b>Local support</b><span>Setup, training and help</span></div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <t t-call="miyako_ecommerce.erp_customizable_grid"/>
+                <t t-call="miyako_ecommerce.erp_contact">
+                    <t t-set="product" t-value="None"/>
+                </t>
+                <div class="oe_structure" id="oe_structure_erp_index"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- ======================================================== product page -->
+    <template id="erp_software_product" name="ERP Software Product">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="product['name']"/>
+            <div id="wrap" t-attf-class="mk_erp mk_erp_accent_#{product['accent']}">
+                <section class="mk_erp_hero mk_erp_hero_product">
+                    <div class="container">
+                        <nav class="mk_erp_crumbs">
+                            <a href="/">Home</a><i class="fa fa-angle-right"/>
+                            <a href="/erp-software">ERP Software</a><i class="fa fa-angle-right"/>
+                            <span t-out="product['short']"/>
+                        </nav>
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-5">
+                                <img t-att-src="product['icon']" alt="" class="mk_erp_app_icon mk_erp_app_icon_lg"/>
+                                <h1 t-out="product['name']"/>
+                                <p class="mk_erp_tagline" t-out="product['tagline']"/>
+                                <p class="lead" t-out="product['intro']"/>
+                                <div class="mk_erp_cta">
+                                    <a t-att-href="erp_whatsapp_url(product)" target="_blank" class="btn mk_erp_btn mk_erp_btn_wa">
+                                        <i class="fa fa-whatsapp me-2"/>Get a free demo
+                                    </a>
+                                    <a t-att-href="'tel:' + erp_contact['phone_intl']" class="btn mk_erp_btn mk_erp_btn_light">
+                                        <i class="fa fa-phone me-2"/><t t-out="erp_contact['phone']"/>
+                                    </a>
+                                    <a t-if="product.get('video')" href="#erp-video" class="btn mk_erp_btn mk_erp_btn_video">
+                                        <i class="fa fa-play-circle me-2"/>Watch demo video
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <t t-call="miyako_ecommerce.erp_browser_frame">
+                                    <t t-set="src" t-value="product['hero']"/>
+                                    <t t-set="alt" t-value="product['name']"/>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="mk_erp_stats">
+                            <div t-foreach="product['stats']" t-as="s" class="mk_erp_stat">
+                                <b t-out="s[0]"/><span t-out="s[1]"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section mk_erp_video" id="erp-video" t-if="product.get('video')">
+                    <div class="container">
+                        <div class="mk_erp_head text-center">
+                            <span class="mk_erp_kicker">Video demo</span>
+                            <h2>Watch the full demo</h2>
+                            <p>A 3-minute tour of the real software, from patient registration to billing.</p>
+                        </div>
+                        <div class="mk_erp_video_frame">
+                            <div class="ratio ratio-16x9">
+                                <iframe t-attf-src="https://www.youtube-nocookie.com/embed/#{product['video']}?rel=0&amp;modestbranding=1"
+                                        t-att-title="product.get('video_title') or product['name']"
+                                        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowfullscreen="allowfullscreen"/>
+                            </div>
+                        </div>
+                        <div class="mk_erp_chapters" t-if="product.get('video_chapters')">
+                            <a t-foreach="product['video_chapters']" t-as="c" target="_blank" rel="noopener"
+                               t-attf-href="https://www.youtube.com/watch?v=#{product['video']}&amp;t=#{int(c[0].split(':')[0]) * 60 + int(c[0].split(':')[1])}s">
+                                <b t-out="c[0]"/><t t-out="c[1]"/>
+                            </a>
+                        </div>
+                        <div class="text-center mt-4">
+                            <a t-attf-href="https://youtu.be/#{product['video']}" target="_blank" rel="noopener" class="btn mk_erp_btn mk_erp_btn_yt">
+                                <i class="fa fa-youtube-play me-2"/>Watch on YouTube
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section">
+                    <div class="container">
+                        <div class="mk_erp_head text-center">
+                            <span class="mk_erp_kicker">Screenshots</span>
+                            <h2>See the software in action</h2>
+                            <p>Real screens from the software. Click any picture to see it full size.</p>
+                        </div>
+                        <div t-foreach="product['gallery']" t-as="g"
+                             t-attf-class="row align-items-center g-5 mk_erp_shot_row #{'flex-lg-row-reverse' if g_index % 2 else ''}">
+                            <div class="col-lg-8">
+                                <t t-call="miyako_ecommerce.erp_browser_frame">
+                                    <t t-set="src" t-value="g[0]"/>
+                                    <t t-set="alt" t-value="g[1]"/>
+                                </t>
+                            </div>
+                            <div class="col-lg-4">
+                                <span class="mk_erp_step" t-out="'%02d' % (g_index + 1)"/>
+                                <h3 t-out="g[1]"/>
+                                <p t-out="g[2]"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section mk_erp_soft">
+                    <div class="container">
+                        <div class="mk_erp_head text-center">
+                            <span class="mk_erp_kicker">Features</span>
+                            <h2>Everything you need in one system</h2>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-sm-6 col-lg-3" t-foreach="product['modules']" t-as="m">
+                                <div class="mk_erp_module">
+                                    <i t-attf-class="fa #{m[0]}"/>
+                                    <h3 t-out="m[1]"/>
+                                    <ul><li t-foreach="m[2]" t-as="line" t-out="line"/></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section">
+                    <div class="container">
+                        <div class="mk_erp_head text-center">
+                            <span class="mk_erp_kicker">Benefits</span>
+                            <h2>Why use <t t-out="product['name']"/>?</h2>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4" t-foreach="product['benefits']" t-as="b">
+                                <div class="mk_erp_benefit">
+                                    <i t-attf-class="fa #{b[0]}"/>
+                                    <div><h3 t-out="b[1]"/><p t-out="b[2]"/></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mk_erp_section mk_erp_friendly">
+                    <div class="container">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-5">
+                                <span class="mk_erp_kicker mk_erp_kicker_light">User friendly</span>
+                                <h2>Simple enough for every staff member</h2>
+                                <p>No technical knowledge needed. If your staff can use a mobile phone, they can use this software.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <ul class="mk_erp_friendly_list">
+                                    <li t-foreach="product['friendly']" t-as="f"><i class="fa fa-check-circle"/><t t-out="f"/></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <t t-call="miyako_ecommerce.erp_customizable_grid"/>
+
+                <section class="mk_erp_section pt-0" t-if="other_products">
+                    <div class="container">
+                        <a t-foreach="other_products" t-as="o" t-attf-href="/erp-software/#{o['slug']}" class="mk_erp_other">
+                            <img t-att-src="o['icon']" alt="" class="mk_erp_app_icon"/>
+                            <div><small>Also available</small><b t-out="o['name']"/><span t-out="o['tagline']"/></div>
+                            <i class="fa fa-arrow-right ms-auto"/>
+                        </a>
+                    </div>
+                </section>
+
+                <t t-call="miyako_ecommerce.erp_contact">
+                    <t t-set="contact_for" t-value="'madrasha' if product['slug'] == 'madrasha-management' else 'hospital'"/>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

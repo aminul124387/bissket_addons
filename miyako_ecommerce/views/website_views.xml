@@ -15,6 +15,7 @@
                             <field name="miyako_use_text_logo"/>
                             <field name="miyako_brand_name" invisible="not miyako_use_text_logo"/>
                             <field name="miyako_brand_tagline" invisible="not miyako_use_text_logo"/>
+                            <field name="miyako_brand_mark" widget="image" options="{'size': [64, 64]}" invisible="not miyako_use_text_logo"/>
                             <field name="logo" widget="image" invisible="miyako_use_text_logo" options="{'size': [180, 60]}"/>
                             <field name="miyako_top_notice"/>
                         </group>

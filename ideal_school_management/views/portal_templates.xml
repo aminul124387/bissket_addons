@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Portal home card -->
+    <template id="portal_my_home_school" name="My Children" inherit_id="portal.portal_my_home" priority="15">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/ideal_school_management/static/src/img/school.svg'"/>
+                <t t-set="title">My Children</t>
+                <t t-set="url" t-value="'/my/children'"/>
+                <t t-set="text">Results, attendance, homework, fees, meetings and certificates</t>
+                <t t-set="placeholder_count" t-value="'school_children_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumbs_school" inherit_id="portal.portal_breadcrumbs" priority="40">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'school_children'" class="breadcrumb-item">My Children</li>
+            <t t-if="page_name in ('school_child', 'school_result', 'school_meeting')">
+                <li class="breadcrumb-item"><a href="/my/children">My Children</a></li>
+                <li t-if="page_name == 'school_child'" class="breadcrumb-item" t-out="child.name"/>
+                <li t-else="" class="breadcrumb-item"><a t-attf-href="/my/children/#{child.id}" t-out="child.name"/></li>
+                <li t-if="page_name == 'school_result'" class="breadcrumb-item" t-out="result.exam_id.name"/>
+                <li t-if="page_name == 'school_meeting'" class="breadcrumb-item">Book a Meeting</li>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_alerts">
+        <div t-if="message" class="alert alert-success alert-dismissible fade show" role="alert">
+            <t t-out="message"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+        </div>
+        <div t-if="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <t t-out="error"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+        </div>
+    </template>
+
+    <!-- Children list -->
+    <template id="portal_my_children" name="My Children">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <h3 class="my-3">My Children</h3>
+            <div t-if="not children" class="alert alert-info">No student is linked to your account yet. Please contact the school office.</div>
+            <div class="row g-3 o_ism_portal">
+                <div t-foreach="children" t-as="child" class="col-12 col-sm-6 col-lg-4">
+                    <a t-attf-href="/my/children/#{child.id}" class="card h-100 text-decoration-none o_ism_child_card">
+                        <div class="card-body d-flex gap-3 align-items-center">
+                            <img t-att-src="image_data_uri(child.image_128) if child.image_128 else '/web/static/img/placeholder.png'"
+                                 class="rounded-circle o_ism_avatar" alt="Photo"/>
+                            <div class="min-w-0">
+                                <h5 class="mb-1 text-truncate" t-out="child.name"/>
+                                <div class="text-muted small" t-out="child.student_code"/>
+                                <div class="small"><t t-out="child.section_id.display_name or child.class_id.name"/> · Roll <t t-out="child.roll_no"/></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Child profile with tabs -->
+    <template id="portal_child" name="Student">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="o_ism_portal">
+                <t t-call="ideal_school_management.portal_alerts"/>
+                <div class="card mb-3">
+                    <div class="card-body d-flex flex-wrap gap-3 align-items-center o_ism_child_head">
+                        <img t-att-src="image_data_uri(child.image_128) if child.image_128 else '/web/static/img/placeholder.png'"
+                             class="rounded-circle o_ism_avatar_lg" alt="Photo"/>
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="mb-1" t-out="child.name"/>
+                            <div class="text-muted" t-if="child.name_bn" t-out="child.name_bn"/>
+                            <div>
+                                <span class="badge text-bg-primary" t-out="child.class_id.name"/>
+                                <span t-if="child.section_id" class="badge text-bg-secondary" t-out="child.section_id.display_name"/>
+                                <span class="badge text-bg-light border">Roll <t t-out="child.roll_no"/></span>
+                                <span class="badge text-bg-light border">ID <t t-out="child.student_code"/></span>
+                            </div>
+                        </div>
+                        <a t-attf-href="/my/children/#{child.id}/meeting" class="btn btn-primary o_ism_book_btn"><i class="fa fa-calendar-plus-o me-1"/>Book a Meeting</a>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3 o_ism_portal_kpis">
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center h-100"><div class="fs-4 fw-bold" t-out="str(round(child.attendance_rate, 1)) + '%'"/><small class="text-muted">Attendance</small></div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center h-100"><div class="fs-4 fw-bold" t-out="'%.2f' % results[0].gpa if results else '-'"/><small class="text-muted">Latest GPA</small></div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center h-100"><div class="fs-4 fw-bold" t-out="child.homework_pending"/><small class="text-muted">Homework Due</small></div></div>
+                    <div class="col-6 col-md-3"><div t-attf-class="border rounded p-2 text-center h-100 #{'border-danger text-danger' if fee_due else ''}"><div class="fs-4 fw-bold" t-out="fee_due" t-options="{'widget': 'monetary', 'display_currency': currency}"/><small class="text-muted">Fee Due</small></div></div>
+                </div>
+
+                <t t-set="tabs" t-value="[('overview', 'Overview', 'fa-home'), ('results', 'Results', 'fa-trophy'), ('attendance', 'Attendance', 'fa-check-square-o'), ('homework', 'Homework', 'fa-book'), ('fees', 'Fees', 'fa-money'), ('routine', 'Routine', 'fa-calendar'), ('notices', 'Notices', 'fa-bullhorn'), ('leave', 'Leave', 'fa-plane'), ('meetings', 'Meetings', 'fa-handshake-o'), ('certificates', 'Certificates', 'fa-certificate')]"/>
+                <ul class="nav nav-tabs flex-nowrap overflow-x-auto mb-3 o_ism_tabs">
+                    <li t-foreach="tabs" t-as="t" class="nav-item">
+                        <a t-attf-href="/my/children/#{child.id}?tab=#{t[0]}" t-attf-class="nav-link text-nowrap position-relative #{'active' if tab == t[0] else ''}">
+                            <i t-attf-class="fa #{t[2]} o_ism_tab_icon"/><span class="o_ism_tab_label" t-out="t[1]"/>
+                            <span t-if="t[0] == 'notices' and notices" class="badge rounded-pill text-bg-danger o_ism_tab_count" t-out="len(notices)"/>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Overview -->
+                <div t-if="tab == 'overview'" class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100"><div class="card-body">
+                            <h5>Profile</h5>
+                            <table class="table table-sm mb-0">
+                                <tr><td class="text-muted">Session</td><td t-out="child.academic_year_id.name"/></tr>
+                                <tr><td class="text-muted">Shift / Version</td><td><t t-out="dict(child.section_id._fields['shift'].selection).get(child.shift, '')"/> / <t t-out="dict(child.section_id._fields['version'].selection).get(child.version, '')"/></td></tr>
+                                <tr t-if="child.group"><td class="text-muted">Group</td><td t-out="dict(child._fields['group'].selection).get(child.group)"/></tr>
+                                <tr><td class="text-muted">Date of Birth</td><td t-out="child.date_of_birth and child.date_of_birth.strftime('%d %b %Y') or ''"/></tr>
+                                <tr><td class="text-muted">Class Teacher</td><td t-out="child.section_id.teacher_id.name or child.class_id.class_teacher_id.name or ''"/></tr>
+                            </table>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100"><div class="card-body">
+                            <h5>Upcoming</h5>
+                            <t t-set="open_hw" t-value="submissions.filtered(lambda s: s.status == 'pending')[:4]"/>
+                            <t t-set="next_meetings" t-value="meetings.filtered(lambda m: m.state in ('requested', 'confirmed'))[:3]"/>
+                            <div t-if="not open_hw and not next_meetings" class="text-muted">Nothing pending.</div>
+                            <div t-foreach="open_hw" t-as="s" class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fa fa-book me-1"/><t t-out="s.homework_id.name"/> <small class="text-muted">(<t t-out="s.subject_id.name"/>)</small></span>
+                                <small t-attf-class="#{'text-danger' if s.due_date and s.due_date &lt; datetime.date.today() else 'text-muted'}">Due <t t-out="s.due_date and s.due_date.strftime('%d %b') or ''"/></small>
+                            </div>
+                            <div t-foreach="next_meetings" t-as="m" class="d-flex justify-content-between border-bottom py-1">
+                                <span><i class="fa fa-handshake-o me-1"/>Meeting with <t t-out="m.teacher_id.name"/></span>
+                                <small class="text-muted" t-out="to_local(m.start).strftime('%d %b, %I:%M %p') if m.start else ''"/>
+                            </div>
+                        </div></div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div t-if="tab == 'results'">
+                    <div t-if="not results" class="alert alert-info">No published result yet.</div>
+                    <t t-if="results" t-call="portal.portal_table">
+                        <thead><tr><th>Exam</th><th class="text-end">Marks</th><th class="text-end">GPA</th><th class="text-center">Grade</th><th class="text-center d-none d-md-table-cell">Merit</th><th class="text-center">Result</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="results" t-as="r">
+                                <td><a t-attf-href="/my/school/result/#{r.id}" t-out="r.exam_id.name"/></td>
+                                <td class="text-end" t-out="'%g' % r.total_marks"/>
+                                <td class="text-end fw-bold" t-out="'%.2f' % r.gpa"/>
+                                <td class="text-center" t-out="r.grade_id.name"/>
+                                <td class="text-center d-none d-md-table-cell" t-out="r.position or '-'"/>
+                                <td class="text-center"><span t-attf-class="badge #{'text-bg-success' if r.result == 'pass' else 'text-bg-danger'}" t-out="'Passed' if r.result == 'pass' else 'Failed'"/></td>
+                                <td class="text-end"><a t-attf-href="/my/school/result/#{r.id}?download=1" title="Download PDF"><i class="fa fa-download"/></a></td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+
+                <!-- Attendance -->
+                <div t-if="tab == 'attendance'">
+                    <p class="text-muted">Last 60 days: <b t-out="present_count"/> present, <b class="text-danger" t-out="absent_count"/> absent.</p>
+                    <div t-if="not attendance_lines" class="alert alert-info">No attendance recorded yet.</div>
+                    <t t-set="att_badges" t-value="{'present': 'text-bg-success', 'late': 'text-bg-warning', 'absent': 'text-bg-danger', 'leave': 'text-bg-info'}"/>
+                    <t t-if="attendance_lines" t-call="portal.portal_table">
+                        <thead><tr><th>Date</th><th>Status</th><th class="d-none d-sm-table-cell">Remark</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="attendance_lines" t-as="l">
+                                <td t-out="l.date.strftime('%a, %d %b %Y')"/>
+                                <td><span t-att-class="'badge ' + att_badges.get(l.status, '')" t-out="dict(l._fields['status'].selection).get(l.status)"/></td>
+                                <td class="d-none d-sm-table-cell" t-out="l.remark or ''"/>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+
+                <!-- Homework -->
+                <div t-if="tab == 'homework'">
+                    <t t-set="hw_badges" t-value="{'pending': 'text-bg-warning', 'submitted': 'text-bg-info', 'late': 'text-bg-info', 'checked': 'text-bg-success', 'missing': 'text-bg-danger'}"/>
+                    <div t-if="not submissions" class="alert alert-info">No homework yet.</div>
+                    <div t-foreach="submissions" t-as="s" class="card mb-2">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <div>
+                                    <h6 class="mb-0" t-out="s.homework_id.name"/>
+                                    <small class="text-muted"><t t-out="s.subject_id.name"/> · <t t-out="s.teacher_id.name or ''"/></small>
+                                </div>
+                                <div class="text-end">
+                                    <span t-att-class="'badge ' + hw_badges.get(s.status, '')" t-out="dict(s._fields['status'].selection).get(s.status)"/>
+                                    <div><small class="text-muted">Due <t t-out="s.due_date and s.due_date.strftime('%d %b %Y') or ''"/></small></div>
+                                </div>
+                            </div>
+                            <div class="mt-2 small o_ism_hw_desc" t-out="s.homework_id.description"/>
+                            <div t-if="s.homework_id.attachment_ids" class="small">
+                                <t t-foreach="s.homework_id.attachment_ids" t-as="a">
+                                    <a t-attf-href="/web/content/#{a.id}?download=true&amp;access_token=#{a.sudo().generate_access_token()[0]}" class="me-2"><i class="fa fa-paperclip"/> <t t-out="a.name"/></a>
+                                </t>
+                            </div>
+                            <div t-if="s.status == 'checked'" class="mt-1 small">
+                                <b>Marks:</b> <t t-out="'%g' % s.marks"/><t t-if="s.max_marks"> / <t t-out="'%g' % s.max_marks"/></t>
+                                <t t-if="s.teacher_remark"> · <i t-out="s.teacher_remark"/></t>
+                            </div>
+                            <form t-if="s.homework_state == 'assigned' and s.homework_id.submission_mode == 'portal' and s.status in ('pending', 'submitted', 'late', 'missing')"
+                                  t-attf-action="/my/school/homework/#{s.id}/submit" method="post" enctype="multipart/form-data" class="mt-2 row g-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="col-12 col-md-5"><input type="file" name="files" multiple="multiple" class="form-control form-control-sm"/></div>
+                                <div class="col-12 col-md-5"><input type="text" name="note" class="form-control form-control-sm" placeholder="Note to the teacher (optional)"/></div>
+                                <div class="col-12 col-md-2 d-grid"><button type="submit" class="btn btn-sm btn-primary" t-out="'Re-submit' if s.status in ('submitted', 'late') else 'Submit'"/></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fees -->
+                <div t-if="tab == 'fees'">
+                    <div t-if="not invoices" class="alert alert-info">No fee invoice yet.</div>
+                    <t t-if="invoices" t-call="portal.portal_table">
+                        <thead><tr><th>Invoice</th><th class="d-none d-sm-table-cell">For</th><th class="text-end">Amount</th><th class="text-end">Due</th><th class="text-center">Status</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="invoices" t-as="inv">
+                                <td><a t-att-href="inv.get_portal_url()" t-out="inv.name"/><div class="small text-muted" t-out="inv.invoice_date and inv.invoice_date.strftime('%d %b %Y') or ''"/></td>
+                                <td class="d-none d-sm-table-cell">
+                                    <t t-out="dict(inv._fields['ism_fee_category'].selection).get(inv.ism_fee_category, '')"/>
+                                    <small t-if="inv.ism_fee_month" class="text-muted"> (<t t-out="inv.ism_fee_month.strftime('%b %Y')"/>)</small>
+                                </td>
+                                <td class="text-end" t-out="inv.amount_total" t-options="{'widget': 'monetary', 'display_currency': inv.currency_id}"/>
+                                <td class="text-end" t-out="inv.amount_residual" t-options="{'widget': 'monetary', 'display_currency': inv.currency_id}"/>
+                                <td class="text-center">
+                                    <span t-if="inv.payment_state in ('paid', 'in_payment')" class="badge text-bg-success">Paid</span>
+                                    <a t-else="" t-att-href="inv.get_portal_url()" class="badge text-bg-warning text-decoration-none">Pay</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+
+                <!-- Meetings -->
+                <div t-if="tab == 'meetings'">
+                    <div class="mb-2"><a t-attf-href="/my/children/#{child.id}/meeting" class="btn btn-sm btn-primary"><i class="fa fa-calendar-plus-o me-1"/>Book a Meeting</a></div>
+                    <t t-set="meeting_badges" t-value="{'requested': 'text-bg-warning', 'confirmed': 'text-bg-info', 'done': 'text-bg-success'}"/>
+                    <div t-if="not meetings" class="alert alert-info">No meeting yet.</div>
+                    <t t-if="meetings" t-call="portal.portal_table">
+                        <thead><tr><th>When</th><th>Teacher</th><th class="d-none d-md-table-cell">Where</th><th class="text-center">Status</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="meetings" t-as="m">
+                                <td t-out="to_local(m.start).strftime('%d %b %Y, %I:%M %p') if m.start else ''"/>
+                                <td t-out="m.teacher_id.name"/>
+                                <td class="d-none d-md-table-cell">
+                                    <a t-if="m.mode == 'online' and m.online_link and m.state == 'confirmed'" t-att-href="m.online_link" target="_blank">Join online</a>
+                                    <t t-else="" t-out="m.location or dict(m._fields['mode'].selection).get(m.mode)"/>
+                                </td>
+                                <td class="text-center"><span t-att-class="'badge ' + meeting_badges.get(m.state, 'text-bg-secondary')" t-out="dict(m._fields['state'].selection).get(m.state)"/></td>
+                                <td class="text-end">
+                                    <form t-if="m.state in ('requested', 'confirmed') and m.start and m.start &gt; datetime.datetime.now()" t-attf-action="/my/school/meeting/#{m.id}/cancel" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+
+                <!-- Certificates -->
+                <div t-if="tab == 'certificates'">
+                    <div t-if="cert_types" class="card mb-3"><div class="card-body">
+                        <h6>Request a certificate</h6>
+                        <form t-attf-action="/my/children/#{child.id}/certificate" method="post" class="row g-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-12 col-md-4">
+                                <select name="type_id" class="form-select" required="required">
+                                    <option t-foreach="cert_types" t-as="ct" t-att-value="ct.id" t-out="ct.name"/>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6"><input type="text" name="purpose" class="form-control" placeholder="Purpose (e.g. visa, admission to another school)"/></div>
+                            <div class="col-12 col-md-2 d-grid"><button type="submit" class="btn btn-primary">Request</button></div>
+                        </form>
+                    </div></div>
+                    <div t-if="not certificates" class="alert alert-info">No certificate yet.</div>
+                    <t t-if="certificates" t-call="portal.portal_table">
+                        <thead><tr><th>Certificate</th><th class="d-none d-sm-table-cell">Serial</th><th>Date</th><th class="text-center">Status</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="certificates" t-as="c">
+                                <td t-out="c.type_id.name"/>
+                                <td class="d-none d-sm-table-cell" t-out="c.name if c.state == 'issued' else ''"/>
+                                <td t-out="c.issue_date and c.issue_date.strftime('%d %b %Y') or ''"/>
+                                <td class="text-center"><span t-attf-class="badge #{'text-bg-success' if c.state == 'issued' else 'text-bg-warning'}" t-out="dict(c._fields['state'].selection).get(c.state)"/></td>
+                                <td class="text-end"><a t-if="c.state == 'issued'" t-attf-href="/my/school/certificate/#{c.id}/pdf" title="Download"><i class="fa fa-download"/></a></td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+
+                <!-- Class routine -->
+                <div t-if="tab == 'routine'">
+                    <div t-if="not routine_lines" class="alert alert-info">The class routine has not been published yet.</div>
+                    <div t-if="routine_lines" class="d-md-none">
+                        <t t-set="day_keys" t-value="[d[0] for d in routine['days']]"/>
+                        <t t-set="start" t-value="day_keys.index(today_key) if today_key in day_keys else 0"/>
+                        <t t-foreach="routine['days'][start:] + routine['days'][:start]" t-as="d">
+                            <div t-attf-class="card mb-2 #{'border-warning' if d[0] == today_key else ''}">
+                                <div t-attf-class="card-header py-2 fw-bold d-flex justify-content-between #{'bg-warning-subtle' if d[0] == today_key else ''}">
+                                    <span t-out="d[1]"/><span t-if="d[0] == today_key" class="badge text-bg-warning">Today</span>
+                                </div>
+                                <ul class="list-group list-group-flush">
+                                    <t t-foreach="routine['periods']" t-as="p">
+                                        <t t-set="cell" t-value="routine['cells'].get((d[0], p.id), [])"/>
+                                        <li t-if="p.is_break" class="list-group-item py-1 small text-muted bg-light"><i class="fa fa-coffee me-1"/><t t-out="p.name"/> · <t t-out="p.time_label"/></li>
+                                        <li t-elif="cell" class="list-group-item py-2 d-flex gap-2">
+                                            <div class="text-muted small text-nowrap o_ism_rt_time"><div t-out="p.name"/><div t-out="p.time_label.split(' - ')[0]"/></div>
+                                            <div class="min-w-0">
+                                                <t t-foreach="cell" t-as="c">
+                                                    <div class="fw-semibold" t-out="c.subject_id.name"/>
+                                                    <div class="small text-muted"><t t-out="c.teacher_id.name or ''"/><t t-if="c.room"> · Room <t t-out="c.room"/></t></div>
+                                                </t>
+                                            </div>
+                                        </li>
+                                    </t>
+                                </ul>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="routine_lines" class="table-responsive d-none d-md-block">
+                        <table class="table table-bordered table-sm text-center align-middle o_ism_routine">
+                            <thead class="table-light">
+                                <tr><th>Day</th>
+                                    <th t-foreach="routine['periods']" t-as="p"><div t-out="p.name"/><small class="text-muted fw-normal" t-out="p.time_label"/></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="routine['days']" t-as="d" t-attf-class="#{'table-warning' if d[0] == today_key else ''}">
+                                    <th class="text-start text-nowrap"><t t-out="d[1]"/><span t-if="d[0] == today_key" class="badge text-bg-warning ms-1">Today</span></th>
+                                    <t t-foreach="routine['periods']" t-as="p">
+                                        <td t-if="p.is_break" class="text-muted bg-light small">Break</td>
+                                        <td t-else="">
+                                            <t t-foreach="routine['cells'].get((d[0], p.id), [])" t-as="c">
+                                                <div class="fw-semibold" t-out="c.subject_id.name"/>
+                                                <small class="text-muted" t-out="c.teacher_id.name or ''"/>
+                                            </t>
+                                        </td>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Notices -->
+                <div t-if="tab == 'notices'">
+                    <div t-if="not notices" class="alert alert-info">No notice right now.</div>
+                    <div t-foreach="notices" t-as="n" t-attf-class="card mb-2 #{'border-danger' if n.category == 'urgent' else ('border-warning' if n.pinned else '')}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between flex-wrap gap-2">
+                                <h5 class="mb-1"><i t-if="n.pinned" class="fa fa-thumb-tack text-warning me-1"/><t t-out="n.name"/></h5>
+                                <small class="text-muted"><span class="badge text-bg-light border me-1" t-out="dict(n._fields['category'].selection).get(n.category)"/><t t-out="n.date.strftime('%d %b %Y')"/></small>
+                            </div>
+                            <div t-out="n.body"/>
+                            <div t-if="n.attachment_ids" class="mt-2">
+                                <a t-foreach="n.attachment_ids" t-as="a" t-attf-href="/web/content/#{a.id}?download=true&amp;access_token=#{a.sudo().generate_access_token()[0]}" class="btn btn-sm btn-outline-secondary me-1"><i class="fa fa-paperclip me-1"/><t t-out="a.name"/></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leave -->
+                <div t-if="tab == 'leave'">
+                    <div class="card mb-3"><div class="card-body">
+                        <h5>Apply for Leave</h5>
+                        <form t-attf-action="/my/children/#{child.id}/leave" method="post" enctype="multipart/form-data" class="row g-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-6 col-md-2"><label class="form-label small mb-0">From</label><input type="date" name="date_from" class="form-control" required="required" t-att-value="today"/></div>
+                            <div class="col-6 col-md-2"><label class="form-label small mb-0">To</label><input type="date" name="date_to" class="form-control" required="required" t-att-value="today"/></div>
+                            <div class="col-12 col-md-2"><label class="form-label small mb-0">Reason</label>
+                                <select name="reason" class="form-select"><option t-foreach="leave_reasons" t-as="r" t-att-value="r[0]" t-out="r[1]"/></select></div>
+                            <div class="col-12 col-md-4"><label class="form-label small mb-0">Details</label><input type="text" name="note" class="form-control" maxlength="1000" placeholder="e.g. fever, doctor advised rest"/></div>
+                            <div class="col-12 col-md-2"><label class="form-label small mb-0">Document (optional)</label><input type="file" name="document" class="form-control" accept="image/*,.pdf"/></div>
+                            <div class="col-12 d-grid d-md-block"><button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane me-1"/>Send to Class Teacher</button></div>
+                        </form>
+                    </div></div>
+                    <div t-if="not leaves" class="alert alert-info">No leave application yet.</div>
+                    <t t-if="leaves" t-call="portal.portal_table">
+                        <thead><tr><th>Dates</th><th class="text-center">Days</th><th class="d-none d-sm-table-cell">Reason</th><th class="text-center">Status</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="leaves" t-as="l">
+                                <td><t t-out="l.date_from.strftime('%d %b')"/><t t-if="l.days &gt; 1"> - <t t-out="l.date_to.strftime('%d %b')"/></t> <t t-out="l.date_from.strftime('%Y')"/>
+                                    <div t-if="l.decision_note" class="small text-muted" t-out="l.decision_note"/></td>
+                                <td class="text-center" t-out="l.days"/>
+                                <td class="d-none d-sm-table-cell" t-out="dict(l._fields['reason'].selection).get(l.reason)"/>
+                                <td class="text-center"><t t-set="badge" t-value="{'approved': 'text-bg-success', 'submitted': 'text-bg-warning', 'rejected': 'text-bg-danger'}.get(l.state, 'text-bg-secondary')"/><span t-attf-class="badge #{badge}" t-out="dict(l._fields['state'].selection).get(l.state)"/></td>
+                                <td class="text-end">
+                                    <form t-if="l.state == 'submitted'" t-attf-action="/my/school/leave/#{l.id}/cancel" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Result detail -->
+    <template id="portal_result" name="Exam Result">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="o_ism_portal">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3">
+                    <div>
+                        <h3 class="mb-0" t-out="result.exam_id.name"/>
+                        <div class="text-muted"><t t-out="child.name"/> · <t t-out="result.section_id.display_name or result.class_id.name"/> · Roll <t t-out="result.roll_no"/></div>
+                    </div>
+                    <a t-attf-href="/my/school/result/#{result.id}?download=1" class="btn btn-primary"><i class="fa fa-download me-1"/>Mark Sheet (PDF)</a>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="fs-3 fw-bold" t-out="'%.2f' % result.gpa"/><small class="text-muted">GPA</small></div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="fs-3 fw-bold" t-out="result.grade_id.name"/><small class="text-muted">Grade</small></div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="fs-3 fw-bold" t-out="'%g' % result.total_marks"/><small class="text-muted">of <t t-out="'%g' % result.total_full_marks"/></small></div></div>
+                    <div class="col-6 col-md-3"><div t-attf-class="border rounded p-2 text-center #{'border-success text-success' if result.result == 'pass' else 'border-danger text-danger'}"><div class="fs-3 fw-bold" t-out="'Passed' if result.result == 'pass' else 'Failed'"/><small>Merit <t t-out="result.position or '-'"/></small></div></div>
+                </div>
+                <t t-call="portal.portal_table">
+                    <thead><tr><th>Subject</th><th class="text-end">Full</th><th class="text-end">Obtained</th><th class="text-end d-none d-md-table-cell">Highest</th><th class="text-center">Grade</th><th class="text-end">GP</th></tr></thead>
+                    <tbody>
+                        <t t-foreach="units" t-as="u">
+                            <tr t-foreach="u['lines']" t-as="l" t-att-class="'table-danger' if not l.passed else ''">
+                                <td><t t-out="l.subject_id.name"/> <small t-if="l.is_optional" class="text-muted">(4th)</small> <small t-if="l.is_absent" class="text-danger">(Absent)</small></td>
+                                <td class="text-end" t-out="'%g' % l.full_marks"/>
+                                <td class="text-end fw-bold" t-out="'%g' % l.obtained_marks"/>
+                                <td class="text-end d-none d-md-table-cell" t-out="'%g' % l.highest_marks"/>
+                                <td class="text-center" t-out="u['grade'].name"/>
+                                <td class="text-end" t-out="'%.2f' % u['gp']"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </t>
+                <p t-if="result.remark" class="mt-3"><b>Remark:</b> <t t-out="result.remark"/></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- Meeting booking -->
+    <template id="portal_book_meeting" name="Book a Meeting">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <div class="o_ism_portal">
+                <h3 class="my-3">Book a meeting about <t t-out="child.name"/></h3>
+                <t t-call="ideal_school_management.portal_alerts"/>
+                <div t-if="not slots" class="alert alert-info">No free slot in the next 30 days. Please check again later or call the school office.</div>
+                <form t-if="slots" t-attf-action="/my/children/#{child.id}/meeting" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-foreach="slots.teacher_id" t-as="teacher">
+                        <h5 class="mt-3"><t t-out="teacher.name"/> <small class="text-muted" t-out="dict(teacher._fields['designation'].selection).get(teacher.designation)"/></h5>
+                        <div class="d-flex flex-wrap gap-2 o_ism_slots">
+                            <t t-foreach="slots.filtered(lambda s: s.teacher_id == teacher)" t-as="slot">
+                                <input type="radio" class="btn-check" name="slot_id" t-att-id="'slot_%s' % slot.id" t-att-value="slot.id" required="required"/>
+                                <label class="btn btn-outline-primary btn-sm" t-att-for="'slot_%s' % slot.id">
+                                    <t t-out="to_local(slot.start).strftime('%a %d %b, %I:%M %p')"/>
+                                    <small class="d-block opacity-75" t-out="dict(slot._fields['mode'].selection).get(slot.mode)"/>
+                                </label>
+                            </t>
+                        </div>
+                    </t>
+                    <div class="row g-2 mt-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="purpose">Purpose</label>
+                            <select name="purpose" id="purpose" class="form-select">
+                                <option t-foreach="purposes" t-as="p" t-att-value="p[0]" t-out="p[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label" for="agenda">What would you like to discuss?</label>
+                            <textarea name="agenda" id="agenda" rows="2" class="form-control" maxlength="2000"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Request Meeting</button>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

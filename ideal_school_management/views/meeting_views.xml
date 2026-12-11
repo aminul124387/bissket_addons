@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_meeting_slot_list" model="ir.ui.view">
+        <field name="name">ism.meeting.slot.list</field>
+        <field name="model">ism.meeting.slot</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="is_booked">
+                <field name="teacher_id"/>
+                <field name="start"/>
+                <field name="stop"/>
+                <field name="duration" widget="float_time" optional="show"/>
+                <field name="mode"/>
+                <field name="location" optional="show"/>
+                <field name="online_link" optional="hide"/>
+                <field name="is_booked"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_slot_calendar" model="ir.ui.view">
+        <field name="name">ism.meeting.slot.calendar</field>
+        <field name="model">ism.meeting.slot</field>
+        <field name="arch" type="xml">
+            <calendar date_start="start" date_stop="stop" color="teacher_id" mode="week" quick_create="0">
+                <field name="teacher_id" filters="1"/>
+                <field name="is_booked"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_slot_search" model="ir.ui.view">
+        <field name="name">ism.meeting.slot.search</field>
+        <field name="model">ism.meeting.slot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teacher_id"/>
+                <filter name="free" string="Free" domain="[('is_booked', '=', False)]"/>
+                <filter name="upcoming" string="Upcoming" domain="[('start', '&gt;=', datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="mine" string="My Slots" domain="[('teacher_id.user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_meeting_slot" model="ir.actions.act_window">
+        <field name="name">Meeting Slots</field>
+        <field name="res_model">ism.meeting.slot</field>
+        <field name="view_mode">list,kanban,calendar</field>
+        <field name="context">{'search_default_upcoming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open meeting slots</p>
+            <p>Teachers publish free time slots; guardians book them from the parent portal.</p>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_list" model="ir.ui.view">
+        <field name="name">ism.meeting.list</field>
+        <field name="model">ism.meeting</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="start"/>
+                <field name="teacher_id"/>
+                <field name="student_id"/>
+                <field name="guardian_id"/>
+                <field name="purpose" optional="show"/>
+                <field name="mode" optional="show"/>
+                <field name="requested_by" optional="hide"/>
+                <field name="state" widget="badge" decoration-warning="state == 'requested'" decoration-info="state == 'confirmed'" decoration-success="state == 'done'" decoration-danger="state in ('no_show', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_form" model="ir.ui.view">
+        <field name="name">ism.meeting.form</field>
+        <field name="model">ism.meeting</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'requested'"/>
+                    <button name="action_done" type="object" string="Mark Held" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_no_show" type="object" string="No Show" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('requested', 'confirmed')"/>
+                    <button name="action_reset" type="object" string="Reset" invisible="state not in ('cancel', 'no_show')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="student_id"/>
+                            <field name="guardian_id" domain="[('student_ids', 'in', student_id)]"/>
+                            <field name="teacher_id"/>
+                            <field name="purpose"/>
+                            <field name="requested_by"/>
+                        </group>
+                        <group>
+                            <field name="slot_id" domain="[('teacher_id', '=', teacher_id), ('is_booked', '=', False)]"/>
+                            <field name="start"/>
+                            <field name="stop"/>
+                            <field name="mode"/>
+                            <field name="location" invisible="mode == 'online'"/>
+                            <field name="online_link" widget="url" invisible="mode != 'online'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="agenda"/>
+                        <field name="cancel_reason" invisible="state != 'cancel'"/>
+                    </group>
+                    <notebook>
+                        <page string="Minutes" name="minutes">
+                            <field name="minutes" placeholder="What was discussed..."/>
+                            <group><field name="follow_up"/></group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_calendar" model="ir.ui.view">
+        <field name="name">ism.meeting.calendar</field>
+        <field name="model">ism.meeting</field>
+        <field name="arch" type="xml">
+            <calendar date_start="start" date_stop="stop" color="teacher_id" mode="week" quick_create="0">
+                <field name="student_id"/>
+                <field name="guardian_id"/>
+                <field name="teacher_id" filters="1"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_ism_meeting_search" model="ir.ui.view">
+        <field name="name">ism.meeting.search</field>
+        <field name="model">ism.meeting</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="guardian_id"/>
+                <field name="teacher_id"/>
+                <filter name="requested" string="Requests" domain="[('state', '=', 'requested')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="mine" string="My Meetings" domain="[('teacher_id.user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_meeting" model="ir.actions.act_window">
+        <field name="name">Parent-Teacher Meetings</field>
+        <field name="res_model">ism.meeting</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+    </record>
+</odoo>

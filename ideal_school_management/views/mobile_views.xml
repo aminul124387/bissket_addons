@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Card views: phones open these automatically (ir.actions.act_window.mobile_view_mode = kanban) -->
+    <record id="view_ism_attendance_sheet_kanban" model="ir.ui.view">
+        <field name="name">ism.attendance.sheet.kanban.mobile</field>
+        <field name="model">ism.attendance.sheet</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="section_id" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+                        </div>
+                        <div class="text-muted small"><field name="date"/> <span invisible="not subject_id">· <field name="subject_id"/></span></div>
+                        <footer class="pt-1"><span class="badge text-bg-success">P <field name="present_count"/></span> <span class="badge text-bg-danger">A <field name="absent_count"/></span> <span class="badge text-bg-light border">Total <field name="total_count"/></span> <span class="ms-auto fw-bold"><field name="attendance_rate"/>%</span></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_teacher_attendance_kanban" model="ir.ui.view">
+        <field name="name">ism.teacher.attendance.kanban.mobile</field>
+        <field name="model">ism.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="date" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+                        </div>
+                        <footer class="pt-1"><span class="badge text-bg-success">Present <field name="present_count"/></span> <span class="badge text-bg-danger">Absent <field name="absent_count"/></span> <span class="badge text-bg-info">Leave <field name="leave_count"/></span></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_leave_request_kanban" model="ir.ui.view">
+        <field name="name">ism.leave.request.kanban.mobile</field>
+        <field name="model">ism.leave.request</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="student_id" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'submitted'" decoration-danger="state == 'rejected'"/>
+                        </div>
+                        <div class="text-muted small"><field name="section_id"/></div>
+                        <div class="small"><i class="fa fa-calendar me-1"/><field name="date_from"/> → <field name="date_to"/> (<field name="days"/> d) · <field name="reason"/></div>
+                        <footer class="pt-1"><button name="action_approve" type="object" string="Approve" class="btn btn-sm btn-primary" invisible="state != 'submitted'"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_routine_line_kanban" model="ir.ui.view">
+        <field name="name">ism.routine.line.kanban.mobile</field>
+        <field name="model">ism.routine.line</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="subject_id" class="fw-bold"/>
+                            <field name="day" class="badge text-bg-light border"/>
+                        </div>
+                        <div class="text-muted small"><field name="section_id"/></div>
+                        <div class="small"><i class="fa fa-clock-o me-1"/><field name="period_id"/></div><div class="small text-muted" invisible="not teacher_id and not room"><span invisible="not teacher_id"><i class="fa fa-user me-1"/><field name="teacher_id"/></span> <span invisible="not room">· Room <field name="room"/></span></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_homework_kanban" model="ir.ui.view">
+        <field name="name">ism.homework.kanban.mobile</field>
+        <field name="model">ism.homework</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'assigned'" decoration-info="state == 'draft'"/>
+                        </div>
+                        <div class="text-muted small"><field name="subject_id"/> · <field name="section_id"/></div>
+                        <div class="small">Due <field name="due_date"/></div>
+                        <footer class="pt-1"><span class="small">Submitted <field name="submission_rate"/>%</span><span class="badge text-bg-warning ms-auto">Pending <field name="pending_count"/></span></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_homework_submission_kanban" model="ir.ui.view">
+        <field name="name">ism.homework.submission.kanban.mobile</field>
+        <field name="model">ism.homework.submission</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="student_id" class="fw-bold"/>
+                            <field name="status" widget="badge" decoration-success="status in ('submitted', 'checked')" decoration-warning="status in ('pending', 'late')" decoration-danger="status == 'missing'"/>
+                        </div>
+                        <div class="text-muted small"><field name="homework_id"/> · <field name="subject_id"/></div>
+                        <div class="small">Due <field name="due_date"/> <span invisible="not marks">· Marks <field name="marks"/></span></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_meeting_kanban" model="ir.ui.view">
+        <field name="name">ism.meeting.kanban.mobile</field>
+        <field name="model">ism.meeting</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="student_id" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state in ('confirmed', 'done')" decoration-warning="state == 'requested'" decoration-danger="state in ('no_show', 'cancel')"/>
+                        </div>
+                        <div class="text-muted small"><field name="guardian_id"/> ↔ <field name="teacher_id"/></div>
+                        <div class="small"><i class="fa fa-clock-o me-1"/><field name="start"/> · <field name="purpose"/> · <field name="mode"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_meeting_slot_kanban" model="ir.ui.view">
+        <field name="name">ism.meeting.slot.kanban.mobile</field>
+        <field name="model">ism.meeting.slot</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="teacher_id" class="fw-bold"/>
+                            <span class="badge text-bg-secondary" invisible="not is_booked">Booked</span><span class="badge text-bg-success" invisible="is_booked">Free</span>
+                        </div>
+                        <div class="text-muted small"><field name="start"/> (<field name="duration" widget="float_time"/>)</div>
+                        <div class="small text-muted"><field name="mode"/> <span invisible="not location">· <field name="location"/></span></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_exam_kanban" model="ir.ui.view">
+        <field name="name">ism.exam.kanban.mobile</field>
+        <field name="model">ism.exam</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'published'" decoration-warning="state == 'marking'" decoration-info="state in ('draft', 'scheduled')"/>
+                        </div>
+                        <div class="text-muted small"><field name="exam_type_id"/> · <field name="academic_year_id"/></div>
+                        <div class="small"><field name="date_start"/> → <field name="date_end"/></div><field name="class_ids" widget="many2many_tags"/>
+                        <footer class="pt-1"><span class="small">Results <field name="result_count"/></span><span class="small ms-auto">Pass <field name="pass_rate"/>%</span></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_exam_result_kanban" model="ir.ui.view">
+        <field name="name">ism.exam.result.kanban.mobile</field>
+        <field name="model">ism.exam.result</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="student_id" class="fw-bold"/>
+                            <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                        </div>
+                        <div class="text-muted small"><field name="exam_id"/> · Roll <field name="roll_no"/></div>
+                        <footer class="pt-1"><span class="small">GPA <b><field name="gpa"/></b> · <field name="grade_id"/></span><span class="small ms-auto">Marks <field name="total_marks"/> · Pos <field name="position"/></span></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_guardian_kanban" model="ir.ui.view">
+        <field name="name">ism.guardian.kanban.mobile</field>
+        <field name="model">ism.guardian</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="name" class="fw-bold"/>
+                            <span class="badge text-bg-success" invisible="not portal_access">Portal</span>
+                        </div>
+                        <div class="text-muted small"><field name="relation"/> · <field name="mobile" widget="phone"/></div>
+                        <field name="student_ids" widget="many2many_tags"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_certificate_kanban" model="ir.ui.view">
+        <field name="name">ism.certificate.kanban.mobile</field>
+        <field name="model">ism.certificate</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="student_id" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state == 'issued'" decoration-warning="state == 'requested'" decoration-muted="state == 'cancel'"/>
+                        </div>
+                        <div class="text-muted small"><field name="type_id"/> · <field name="class_id"/></div>
+                        <div class="small text-muted"><field name="issue_date"/> <span invisible="not purpose">· <field name="purpose"/></span></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_whatsapp_message_kanban" model="ir.ui.view">
+        <field name="name">ism.whatsapp.message.kanban.mobile</field>
+        <field name="model">ism.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <kanban class="o_ism_mobile_kanban">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <field name="recipient" class="fw-bold"/>
+                            <field name="state" widget="badge"/>
+                        </div>
+                        <div class="text-muted small"><field name="number"/> · <field name="purpose"/></div>
+                        <div class="small text-truncate"><field name="body"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

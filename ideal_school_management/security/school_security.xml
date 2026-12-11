@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_school" model="ir.module.category">
+        <field name="name">School</field>
+        <field name="sequence">6</field>
+    </record>
+
+    <record id="privilege_school" model="res.groups.privilege">
+        <field name="name">School</field>
+        <field name="sequence">6</field>
+        <field name="category_id" ref="module_category_school"/>
+    </record>
+
+    <!-- Teacher: attendance, marks entry, homework, meetings; reads students and setup -->
+    <record id="group_school_teacher" model="res.groups">
+        <field name="name">Teacher</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_school"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Office & Accounts: admission, students, guardians, fees, results sending, certificates -->
+    <record id="group_school_office" model="res.groups">
+        <field name="name">Office &amp; Accounts</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_school"/>
+        <field name="implied_ids" eval="[(4, ref('group_school_teacher')), (4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <!-- Headmaster / Principal: everything including setup -->
+    <record id="group_school_manager" model="res.groups">
+        <field name="name">Headmaster / Administrator</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_school"/>
+        <field name="implied_ids" eval="[(4, ref('group_school_office'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company -->
+    <record id="rule_ism_student_company" model="ir.rule">
+        <field name="name">Students: own companies</field>
+        <field name="model_id" ref="model_ism_student"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ism_teacher_company" model="ir.rule">
+        <field name="name">Teachers: own companies</field>
+        <field name="model_id" ref="model_ism_teacher"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ism_guardian_company" model="ir.rule">
+        <field name="name">Guardians: own companies</field>
+        <field name="model_id" ref="model_ism_guardian"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- Notices: teachers read published notices only; the office prepares drafts -->
+    <record id="rule_ism_notice_teacher" model="ir.rule">
+        <field name="name">Notice: teachers see published notices</field>
+        <field name="model_id" ref="model_ism_notice"/>
+        <field name="domain_force">[('state', '=', 'published')]</field>
+        <field name="groups" eval="[(4, ref('group_school_teacher'))]"/>
+    </record>
+    <record id="rule_ism_notice_office" model="ir.rule">
+        <field name="name">Notice: office sees all notices</field>
+        <field name="model_id" ref="model_ism_notice"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_school_office'))]"/>
+    </record>
+</odoo>

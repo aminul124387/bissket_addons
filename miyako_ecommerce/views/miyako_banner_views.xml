@@ -36,6 +36,7 @@
                             <field name="subtitle" placeholder="e.g. Up to 20% off this week"/>
                             <field name="position"/>
                             <field name="style"/>
+                            <field name="product_image" widget="image" options="{'size': [120, 120]}" invisible="position != 'hero'"/>
                         </group>
                         <group>
                             <field name="button_text"/>

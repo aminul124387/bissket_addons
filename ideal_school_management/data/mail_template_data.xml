@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_result" model="mail.template">
+        <field name="name">School: Exam Result</field>
+        <field name="model_id" ref="model_ism_exam_result"/>
+        <field name="subject">Result: {{ object.exam_id.name }} - {{ object.student_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="report_template_ids" eval="[(4, ref('ideal_school_management.action_report_marksheet'))]"/>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear Guardian,</p>
+    <p>The result of <strong t-out="object.exam_id.name or ''"/> has been published.</p>
+    <table style="border-collapse: collapse;" cellpadding="6">
+        <tr><td>Student</td><td><strong t-out="object.student_id.name or ''"/> (ID <t t-out="object.student_code or ''"/>)</td></tr>
+        <tr><td>Class</td><td><t t-out="object.section_id.display_name or object.class_id.name or ''"/>, Roll <t t-out="object.roll_no or ''"/></td></tr>
+        <tr><td>GPA</td><td><strong t-out="'%.2f' % object.gpa"/> (<t t-out="object.grade_id.name or ''"/>)</td></tr>
+        <tr><td>Total Marks</td><td><t t-out="'%g / %g' % (object.total_marks, object.total_full_marks)"/></td></tr>
+        <tr><td>Merit Position</td><td><t t-out="object.position or '-'"/></td></tr>
+        <tr><td>Result</td><td><strong t-out="'Passed' if object.result == 'pass' else 'Failed'"/></td></tr>
+    </table>
+    <p>The mark sheet is attached. You can also see it in the parent portal.</p>
+    <p>Regards,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_absent_alert" model="mail.template">
+        <field name="name">School: Absent Alert</field>
+        <field name="model_id" ref="model_ism_attendance_line"/>
+        <field name="subject">Absent today: {{ object.student_id.name }}</field>
+        <field name="email_from">{{ (object.student_id.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear Guardian,</p>
+    <p><strong t-out="object.student_id.name or ''"/> (Roll <t t-out="object.roll_no or ''"/>,
+        <t t-out="object.section_id.display_name or object.class_id.name or ''"/>) was absent from school on
+        <t t-out="object.date.strftime('%d %B %Y') if object.date else ''"/>.</p>
+    <p>Please inform the class teacher of the reason.</p>
+    <p>Regards,<br/><t t-out="object.student_id.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_fee_due" model="mail.template">
+        <field name="name">School: Fee Due Reminder</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Fee due: {{ object.ism_student_id.name }} - {{ object.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear Guardian,</p>
+    <p>This is a kind reminder that the following fee of <strong t-out="object.ism_student_id.name or ''"/>
+        (ID <t t-out="object.ism_student_id.student_code or ''"/>, <t t-out="object.ism_class_id.name or ''"/>) is due:</p>
+    <ul>
+        <li>Invoice: <strong t-out="object.name or ''"/></li>
+        <li t-if="object.ism_fee_month">Month: <t t-out="object.ism_fee_month.strftime('%B %Y')"/></li>
+        <li>Due amount: <strong t-out="format_amount(object.amount_residual, object.currency_id)"/></li>
+    </ul>
+    <p>Please pay at the school office or online from the parent portal.</p>
+    <p>Regards,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_fee_receipt" model="mail.template">
+        <field name="name">School: Money Receipt</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Money receipt {{ object.name }} - {{ object.ism_student_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="report_template_ids" eval="[(4, ref('ideal_school_management.action_report_money_receipt'))]"/>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear Guardian,</p>
+    <p>We have received <strong t-out="format_amount(object.amount_total - object.amount_residual, object.currency_id)"/>
+        for <strong t-out="object.ism_student_id.name or ''"/>. The money receipt is attached.</p>
+    <p t-if="object.amount_residual">Remaining due: <t t-out="format_amount(object.amount_residual, object.currency_id)"/></p>
+    <p>Thank you,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_meeting_confirmed" model="mail.template">
+        <field name="name">School: Meeting Confirmed</field>
+        <field name="model_id" ref="model_ism_meeting"/>
+        <field name="subject">Meeting confirmed: {{ object.teacher_id.name }} - {{ object.student_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.guardian_id.partner_id.id }}</field>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear <t t-out="object.guardian_id.name or ''"/>,</p>
+    <p>Your meeting with <strong t-out="object.teacher_id.name or ''"/> about
+        <strong t-out="object.student_id.name or ''"/> is confirmed.</p>
+    <ul>
+        <li>When: <strong t-out="object._when_text()"/></li>
+        <li>Where: <t t-out="(object.online_link if object.mode == 'online' else object.location) or '-'"/></li>
+        <li>Reference: <t t-out="object.name or ''"/></li>
+    </ul>
+    <p t-if="object.agenda">Agenda: <t t-out="object.agenda"/></p>
+    <p>Regards,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_money_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <t t-set="student" t-value="o.ism_student_id"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size:10pt;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'MONEY RECEIPT'"/>
+                        </t>
+                        <table style="width:100%; margin-bottom:8px;">
+                            <tr>
+                                <td><b>Receipt / Invoice:</b> <t t-out="o.name"/></td>
+                                <td class="text-end"><b>Date:</b> <t t-out="o.invoice_date and o.invoice_date.strftime('%d-%m-%Y') or ''"/></td>
+                            </tr>
+                            <tr t-if="student">
+                                <td><b>Student:</b> <t t-out="student.name"/> (<t t-out="student.student_code"/>)</td>
+                                <td class="text-end"><b>Class:</b> <t t-out="o.ism_section_id.display_name or o.ism_class_id.name or ''"/>, Roll <t t-out="student.roll_no"/></td>
+                            </tr>
+                            <tr t-else="">
+                                <td colspan="2"><b>Received from:</b> <t t-out="o.partner_id.name"/></td>
+                            </tr>
+                        </table>
+                        <table class="table table-bordered table-sm" style="width:100%;">
+                            <thead><tr style="background:#0A3D62; color:#fff;"><th>Particulars</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')" t-as="l">
+                                    <td t-out="l.name"/>
+                                    <td class="text-end" t-out="l.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </tr>
+                                <tr><td class="text-end"><b>Total</b></td><td class="text-end"><b t-out="o.amount_total" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr>
+                                <tr><td class="text-end">Paid</td><td class="text-end" t-out="o.amount_total - o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></tr>
+                                <tr><td class="text-end">Due</td><td class="text-end" t-out="o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></tr>
+                            </tbody>
+                        </table>
+                        <t t-set="payments" t-value="o._ism_payments()"/>
+                        <div t-if="payments" style="font-size:9pt;">
+                            <b>Payments:</b>
+                            <t t-foreach="payments" t-as="p"><t t-out="p.get('date')"/> - <t t-out="p.get('journal_name')"/>: <t t-out="p.get('amount')" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>; </t>
+                        </div>
+                        <div style="margin-top:6px; font-size:9pt;"><b>In words:</b> <t t-out="o.currency_id.amount_to_text(o.amount_total - o.amount_residual)"/></div>
+                        <t t-call="ideal_school_management.report_school_signatures">
+                            <t t-set="labels" t-value="['Depositor', 'Accountant']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

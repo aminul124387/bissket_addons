@@ -1,6 +1,6 @@
 {
     'name': 'Miyako Electronics eCommerce Theme',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.2.0',
     'category': 'Website/Website',
     'summary': 'Professional electronics shop: custom header/footer, dynamic homepage, '
                'hover-zoom product page, Buy Now + Add to Cart, stock display and WhatsApp ordering',
@@ -39,11 +39,15 @@ Banners:  Website > Configuration > Homepage Banners.
         'views/home_templates.xml',
         'views/product_templates.xml',
         'views/shop_templates.xml',
+        'views/erp_templates.xml',
+        'data/erp_menu_data.xml',
     ],
     'assets': {
         'web.assets_frontend': [
             'miyako_ecommerce/static/src/scss/miyako.scss',
+            'miyako_ecommerce/static/src/scss/miyako_erp.scss',
             'miyako_ecommerce/static/src/js/miyako_zoom.js',
+            'miyako_ecommerce/static/src/js/miyako_buy_now.js',
         ],
     },
     'post_init_hook': 'post_init_hook',

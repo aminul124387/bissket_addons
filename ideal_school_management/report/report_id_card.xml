@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_student_id_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="page" style="font-family: Arial, sans-serif; width:54mm; height:86mm; overflow:hidden; position:relative; page-break-after:always;">
+                    <div style="background:#0A3D62; color:#fff; text-align:center; padding:6px 4px 10px;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:22px;" alt="Logo"/>
+                        <div style="font-size:8pt; font-weight:bold; line-height:1.15;" t-out="company.ism_name_bn or company.name"/>
+                        <div style="font-size:5.5pt;" t-if="company.ism_eiin">EIIN: <t t-out="company.ism_eiin"/></div>
+                    </div>
+                    <div style="text-align:center; margin-top:-6px;">
+                        <img t-if="o.image_128" t-att-src="image_data_uri(o.image_256 or o.image_128)" style="width:20mm; height:24mm; object-fit:cover; border:2px solid #fff; border-radius:4px; box-shadow:0 0 0 1px #0A3D62;" alt="Photo"/>
+                        <div t-else="" style="width:20mm; height:24mm; margin:auto; border:1px dashed #999;"/>
+                    </div>
+                    <div style="text-align:center; font-size:8.5pt; font-weight:bold; margin-top:3px; color:#0A3D62;" t-out="o.name"/>
+                    <div style="text-align:center; font-size:6pt; margin-bottom:3px;">STUDENT</div>
+                    <table style="width:100%; font-size:6.5pt; line-height:1.4; padding:0 6px;">
+                        <tr><td style="padding-left:6px; width:38%;">Student ID</td><td>: <b t-out="o.student_code"/></td></tr>
+                        <tr><td style="padding-left:6px;">Class</td><td>: <t t-out="o.class_id.name"/></td></tr>
+                        <tr t-if="o.section_id"><td style="padding-left:6px;">Section</td><td>: <t t-out="o.section_id.name"/> (<t t-out="dict(o.section_id._fields['shift'].selection).get(o.shift)"/>)</td></tr>
+                        <tr><td style="padding-left:6px;">Roll</td><td>: <t t-out="o.roll_no"/></td></tr>
+                        <tr t-if="o.blood_group"><td style="padding-left:6px;">Blood</td><td>: <t t-out="dict(o._fields['blood_group'].selection).get(o.blood_group)"/></td></tr>
+                        <tr t-if="o.guardian_mobile"><td style="padding-left:6px;">Guardian</td><td>: <t t-out="o.guardian_mobile"/></td></tr>
+                        <tr t-if="o.academic_year_id"><td style="padding-left:6px;">Session</td><td>: <t t-out="o.academic_year_id.name"/></td></tr>
+                    </table>
+                    <div style="position:absolute; bottom:0; left:0; right:0; background:#E58E26; color:#fff; font-size:5.5pt; text-align:center; padding:3px;">
+                        If found, please return to <t t-out="company.name"/><t t-if="company.phone"> - <t t-out="company.phone"/></t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_teacher_id_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id"/>
+                <div class="page" style="font-family: Arial, sans-serif; width:54mm; height:86mm; overflow:hidden; position:relative; page-break-after:always;">
+                    <div style="background:#1E5631; color:#fff; text-align:center; padding:6px 4px 10px;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:22px;" alt="Logo"/>
+                        <div style="font-size:8pt; font-weight:bold; line-height:1.15;" t-out="company.ism_name_bn or company.name"/>
+                    </div>
+                    <div style="text-align:center; margin-top:-6px;">
+                        <img t-if="o.image_128" t-att-src="image_data_uri(o.image_256 or o.image_128)" style="width:20mm; height:24mm; object-fit:cover; border:2px solid #fff; border-radius:4px; box-shadow:0 0 0 1px #1E5631;" alt="Photo"/>
+                        <div t-else="" style="width:20mm; height:24mm; margin:auto; border:1px dashed #999;"/>
+                    </div>
+                    <div style="text-align:center; font-size:8.5pt; font-weight:bold; margin-top:3px; color:#1E5631;" t-out="o.name"/>
+                    <div style="text-align:center; font-size:6.5pt; margin-bottom:3px;" t-out="dict(o._fields['designation'].selection).get(o.designation)"/>
+                    <table style="width:100%; font-size:6.5pt; line-height:1.4;">
+                        <tr><td style="padding-left:6px; width:38%;">Teacher ID</td><td>: <b t-out="o.teacher_code"/></td></tr>
+                        <tr t-if="o.department"><td style="padding-left:6px;">Department</td><td>: <t t-out="o.department"/></td></tr>
+                        <tr t-if="o.mpo_index"><td style="padding-left:6px;">MPO Index</td><td>: <t t-out="o.mpo_index"/></td></tr>
+                        <tr t-if="o.mobile"><td style="padding-left:6px;">Mobile</td><td>: <t t-out="o.mobile"/></td></tr>
+                        <tr t-if="o.blood_group"><td style="padding-left:6px;">Blood</td><td>: <t t-out="dict(o._fields['blood_group'].selection).get(o.blood_group)"/></td></tr>
+                    </table>
+                    <div style="position:absolute; bottom:0; left:0; right:0; background:#E58E26; color:#fff; font-size:5.5pt; text-align:center; padding:3px;">
+                        <t t-out="company.name"/><t t-if="company.phone"> - <t t-out="company.phone"/></t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

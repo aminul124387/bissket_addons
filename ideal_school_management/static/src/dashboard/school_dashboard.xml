@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ideal_school_management.Dashboard">
+        <div class="o_action o_ism_dashboard">
+            <!-- Header -->
+            <div class="ism-head">
+                <div class="ism-head-title">
+                    <h1 t-esc="state.options.name_bn or state.options.company"/>
+                    <div t-if="state.options.name_bn" class="ism-head-en" t-esc="state.options.company"/>
+                    <div class="ism-head-sub">
+                        <span>School Dashboard</span>
+                        <span t-if="state.options.eiin"> · EIIN <t t-esc="state.options.eiin"/></span>
+                    </div>
+                </div>
+                <div class="ism-head-date">
+                    <div class="ism-time" t-esc="time"/>
+                    <div t-esc="todayLabel"/>
+                    <div class="ism-bn" t-esc="banglaDate"/>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="ism-filters">
+                <div class="btn-group ism-periods" role="group">
+                    <t t-foreach="periods" t-as="p" t-key="p[0]">
+                        <button type="button" t-attf-class="btn btn-sm #{state.filters.period === p[0] ? 'btn-primary' : 'btn-outline-primary'}"
+                                t-on-click="() => this.setPeriod(p[0])" t-esc="p[1]"/>
+                    </t>
+                </div>
+                <div t-if="state.filters.period === 'custom'" class="ism-dates">
+                    <input type="date" class="form-control form-control-sm" t-att-value="state.filters.date_from" t-on-change="(ev) => this.onDateChange('date_from', ev)"/>
+                    <span>-</span>
+                    <input type="date" class="form-control form-control-sm" t-att-value="state.filters.date_to" t-on-change="(ev) => this.onDateChange('date_to', ev)"/>
+                </div>
+                <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('class_id', ev)">
+                    <option value="0" t-att-selected="!state.filters.class_id">All Classes</option>
+                    <t t-foreach="state.options.classes" t-as="c" t-key="c.id">
+                        <option t-att-value="c.id" t-att-selected="state.filters.class_id === c.id" t-esc="c.name"/>
+                    </t>
+                </select>
+                <select class="form-select form-select-sm" t-on-change="(ev) => this.onFilterChange('section_id', ev)">
+                    <option value="0" t-att-selected="!state.filters.section_id">All Sections</option>
+                    <t t-foreach="sectionOptions" t-as="s" t-key="s.id">
+                        <option t-att-value="s.id" t-att-selected="state.filters.section_id === s.id" t-esc="s.display_name"/>
+                    </t>
+                </select>
+                <button type="button" class="btn btn-sm btn-light" t-on-click="resetFilters" title="Reset"><i class="fa fa-undo"/></button>
+                <span t-if="state.loading" class="ism-loading"><i class="fa fa-circle-o-notch fa-spin"/></span>
+            </div>
+
+            <t t-set="d" t-value="state.data"/>
+            <t t-if="d">
+                <t t-set="k" t-value="d.kpis"/>
+                <!-- KPI cards -->
+                <div class="ism-kpis">
+                    <div class="ism-kpi ism-blue" t-on-click="() => this.openStudents()">
+                        <i class="fa fa-users"/>
+                        <div class="ism-kpi-body">
+                            <div class="ism-kpi-value" t-esc="k.students"/>
+                            <div class="ism-kpi-label">Students</div>
+                            <div class="ism-kpi-sub">Boys <t t-esc="k.boys"/> · Girls <t t-esc="k.girls"/></div>
+                        </div>
+                    </div>
+                    <div class="ism-kpi ism-green" t-on-click="() => this.openAttendance()">
+                        <i class="fa fa-calendar-check-o"/>
+                        <div class="ism-kpi-body">
+                            <div t-attf-class="ism-kpi-value #{rateClass(k.attendance_rate)}"><t t-esc="k.attendance_rate"/>%</div>
+                            <div class="ism-kpi-label">Attendance (<t t-esc="d.period_label"/>)</div>
+                            <div class="ism-kpi-sub">
+                                <t t-esc="k.present"/> present · <a href="#" class="text-danger" t-on-click.prevent.stop="() => this.openAttendance('absent')"><t t-esc="k.absent"/> absent</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ism-kpi ism-teal" t-on-click="openTeachers">
+                        <i class="fa fa-user-circle"/>
+                        <div class="ism-kpi-body">
+                            <div class="ism-kpi-value" t-esc="k.teachers"/>
+                            <div class="ism-kpi-label">Teachers</div>
+                            <div class="ism-kpi-sub">Present <t t-esc="k.teacher_rate"/>% · Absent <t t-esc="k.teacher_absent"/></div>
+                        </div>
+                    </div>
+                    <div t-if="d.can_see_fees" class="ism-kpi ism-orange" t-on-click="() => this.openFees(false)">
+                        <i class="fa fa-money"/>
+                        <div class="ism-kpi-body">
+                            <div class="ism-kpi-value" t-esc="money(k.collected)"/>
+                            <div class="ism-kpi-label">Collected (<t t-esc="d.period_label"/>)</div>
+                            <div class="ism-kpi-sub">Billed <t t-esc="money(k.billed)"/></div>
+                        </div>
+                    </div>
+                    <div t-if="d.can_see_fees" class="ism-kpi ism-red" t-on-click="() => this.openFees(true)">
+                        <i class="fa fa-exclamation-circle"/>
+                        <div class="ism-kpi-body">
+                            <div class="ism-kpi-value" t-esc="money(k.outstanding)"/>
+                            <div class="ism-kpi-label">Total Fee Due</div>
+                            <div class="ism-kpi-sub">This period <t t-esc="money(k.due)"/></div>
+                        </div>
+                    </div>
+                    <div class="ism-kpi ism-purple" t-on-click="() => this.openAdmissions()">
+                        <i class="fa fa-user-plus"/>
+                        <div class="ism-kpi-body">
+                            <div class="ism-kpi-value" t-esc="k.pending_admissions"/>
+                            <div class="ism-kpi-label">Admissions in Progress</div>
+                            <div class="ism-kpi-sub"><t t-esc="k.applications"/> applied · <t t-esc="k.admitted"/> admitted</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action chips -->
+                <div class="ism-chips">
+                    <button type="button" class="ism-chip" t-on-click="openMeetingRequests"><i class="fa fa-handshake-o"/> <b t-esc="k.meeting_requests"/> meeting requests</button>
+                    <button type="button" class="ism-chip" t-on-click="openHomework"><i class="fa fa-book"/> <b t-esc="k.homework_open"/> open homework · <t t-esc="k.pending_submissions"/> pending</button>
+                    <button type="button" class="ism-chip" t-on-click="openCertificateRequests"><i class="fa fa-certificate"/> <b t-esc="k.certificate_requests"/> certificate requests</button>
+                    <button type="button" class="ism-chip" t-on-click="() => this.quick('ideal_school_management.action_ism_exam')"><i class="fa fa-pencil-square-o"/> <b t-esc="k.upcoming_exams"/> upcoming exams</button>
+                </div>
+
+                <div class="ism-grid">
+                    <!-- Attendance trend -->
+                    <div class="ism-card ism-span-2">
+                        <div class="ism-card-head"><h3>Attendance Trend</h3><small t-esc="d.date_from + ' → ' + d.date_to"/></div>
+                        <div class="ism-trend">
+                            <t t-foreach="d.trend" t-as="t" t-key="t.date">
+                                <div class="ism-trend-col" t-att-title="t.label + ': ' + (t.has_data ? t.rate + '%' : 'no data')">
+                                    <div class="ism-trend-bar-wrap">
+                                        <div t-if="t.has_data" class="ism-trend-bar" t-att-style="barStyle(t.rate)"/>
+                                        <div t-else="" class="ism-trend-empty"/>
+                                    </div>
+                                    <div class="ism-trend-label" t-esc="t.label"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Admission pipeline -->
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Admission Pipeline</h3></div>
+                        <div t-foreach="d.pipeline" t-as="p" t-key="p.state" class="ism-pipe" t-on-click="() => this.openAdmissions(p.state)">
+                            <span class="ism-pipe-label" t-esc="p.label"/>
+                            <div class="ism-pipe-bar"><div t-att-style="'width:' + (p.count * 100 / pipelineMax) + '%'"/></div>
+                            <b t-esc="p.count"/>
+                        </div>
+                    </div>
+
+                    <!-- Sections -->
+                    <div class="ism-card ism-span-2">
+                        <div class="ism-card-head"><h3>Sections</h3><small>Attendance <t t-esc="d.period_label"/></small></div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 ism-table">
+                                <thead>
+                                    <tr>
+                                        <th>Section</th>
+                                        <th class="d-none d-md-table-cell">Class Teacher</th>
+                                        <th class="text-end">Students</th>
+                                        <th class="text-end">Present</th>
+                                        <th class="text-end">Absent</th>
+                                        <th class="text-end">Rate</th>
+                                        <th t-if="d.can_see_fees" class="text-end d-none d-sm-table-cell">Due</th>
+                                        <th/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!d.sections.length"><td colspan="8" class="text-muted text-center">No section yet.</td></tr>
+                                    <tr t-foreach="d.sections" t-as="row" t-key="row.id">
+                                        <td><a href="#" t-on-click.prevent="() => this.openSection(row)" t-esc="row.name"/></td>
+                                        <td class="d-none d-md-table-cell" t-esc="row.teacher"/>
+                                        <td class="text-end" t-esc="row.students"/>
+                                        <td class="text-end" t-esc="row.taken ? row.present : '-'"/>
+                                        <td class="text-end text-danger" t-esc="row.taken ? row.absent : '-'"/>
+                                        <td t-attf-class="text-end fw-bold #{row.taken ? rateClass(row.rate) : 'text-muted'}" t-esc="row.taken ? row.rate + '%' : '-'"/>
+                                        <td t-if="d.can_see_fees" class="text-end d-none d-sm-table-cell" t-esc="money(row.due)"/>
+                                        <td class="text-end">
+                                            <button t-if="!row.taken and d.period === 'today'" type="button" class="btn btn-sm btn-outline-primary py-0" t-on-click="() => this.takeAttendance(row)">Take</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Fees by category -->
+                    <div t-if="d.can_see_fees" class="ism-card">
+                        <div class="ism-card-head"><h3>Fees by Type</h3><small t-esc="d.period_label"/></div>
+                        <div t-if="!d.fee_categories.length" class="text-muted">No invoice in this period.</div>
+                        <div t-foreach="d.fee_categories" t-as="f" t-key="f.name" class="ism-fee">
+                            <div class="d-flex justify-content-between"><span t-esc="f.name"/><b t-esc="money(f.collected) + ' / ' + money(f.billed)"/></div>
+                            <div class="progress" style="height: 6px;"><div class="progress-bar bg-success" t-att-style="'width:' + collectedPct(f) + '%'"/></div>
+                        </div>
+                    </div>
+
+                    <!-- Exams -->
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Upcoming Exams</h3></div>
+                        <div t-if="!d.upcoming_exams.length" class="text-muted">No exam scheduled.</div>
+                        <div t-foreach="d.upcoming_exams" t-as="e" t-key="e.id" class="ism-item" t-on-click="() => this.openExam(e.id)">
+                            <div class="ism-item-date" t-esc="e.date"/>
+                            <div class="ism-item-body"><b t-esc="e.name"/><small t-esc="e.classes"/></div>
+                        </div>
+                    </div>
+
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Published Results</h3></div>
+                        <div t-if="!d.published_exams.length" class="text-muted">No result published yet.</div>
+                        <div t-foreach="d.published_exams" t-as="e" t-key="e.id" class="ism-item" t-on-click="() => this.openExam(e.id)">
+                            <div t-attf-class="ism-item-date #{rateClass(e.pass_rate)}"><t t-esc="Math.round(e.pass_rate)"/>%</div>
+                            <div class="ism-item-body"><b t-esc="e.name"/><small><t t-esc="e.students"/> students · <t t-esc="e.gpa5"/> GPA 5.00</small></div>
+                        </div>
+                    </div>
+
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Meetings</h3><small t-esc="d.period_label"/></div>
+                        <div t-if="!d.meetings.length" class="text-muted">No meeting.</div>
+                        <div t-foreach="d.meetings" t-as="m" t-key="m.id" class="ism-item" t-on-click="() => this.openRecord('ism.meeting', m.id)">
+                            <div t-attf-class="ism-item-date #{m.state === 'requested' ? 'text-warning' : 'text-primary'}"><i class="fa fa-handshake-o"/></div>
+                            <div class="ism-item-body"><b t-esc="m.when"/><small><t t-esc="m.guardian"/> ↔ <t t-esc="m.teacher"/> (<t t-esc="m.student"/>)</small></div>
+                        </div>
+                    </div>
+
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Open Homework</h3></div>
+                        <div t-if="!d.homework.length" class="text-muted">No open homework.</div>
+                        <div t-foreach="d.homework" t-as="h" t-key="h.id" class="ism-item" t-on-click="() => this.openRecord('ism.homework', h.id)">
+                            <div t-attf-class="ism-item-date #{h.overdue ? 'text-danger' : ''}" t-esc="h.due"/>
+                            <div class="ism-item-body"><b t-esc="h.name"/><small><t t-esc="h.subject"/> · <t t-esc="h.where"/> · <t t-esc="h.rate"/>% submitted</small></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="ism-card">
+                        <div class="ism-card-head"><h3>Quick Actions</h3></div>
+                        <div class="ism-quick">
+                            <button type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_attendance_sheet')"><i class="fa fa-check-square-o"/> Attendance</button>
+                            <button type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_marks_entry')"><i class="fa fa-pencil"/> Marks Entry</button>
+                            <button type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_homework')"><i class="fa fa-book"/> Homework</button>
+                            <button t-if="d.can_see_fees" type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_fee_generate')"><i class="fa fa-file-text-o"/> Bill Fees</button>
+                            <button t-if="d.can_see_fees" type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_admission')"><i class="fa fa-user-plus"/> Admission</button>
+                            <button t-if="d.can_see_fees" type="button" class="btn btn-light" t-on-click="() => this.quick('ideal_school_management.action_ism_whatsapp_message')"><i class="fa fa-whatsapp"/> Outbox</button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

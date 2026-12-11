@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_homework_list" model="ir.ui.view">
+        <field name="name">ism.homework.list</field>
+        <field name="model">ism.homework</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'assigned' and due_date &lt; current_date">
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="subject_id"/>
+                <field name="teacher_id" optional="show"/>
+                <field name="assign_date" optional="hide"/>
+                <field name="due_date"/>
+                <field name="submission_rate" widget="progressbar"/>
+                <field name="pending_count" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'assigned'" decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_homework_form" model="ir.ui.view">
+        <field name="name">ism.homework.form</field>
+        <field name="model">ism.homework</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assign" type="object" string="Assign" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_all_submitted" type="object" string="All Submitted" invisible="state != 'assigned'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'assigned'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'closed'"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'assigned'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Exercise 3.2 - Fractions"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="class_id" readonly="state != 'draft'"/>
+                            <field name="section_id" readonly="state != 'draft'" placeholder="All sections"/>
+                            <field name="subject_id"/>
+                            <field name="teacher_id"/>
+                        </group>
+                        <group>
+                            <field name="assign_date"/>
+                            <field name="due_date"/>
+                            <field name="max_marks"/>
+                            <field name="submission_mode"/>
+                            <field name="notify_guardians"/>
+                        </group>
+                    </group>
+                    <div class="d-flex flex-wrap gap-3 mb-2" invisible="state == 'draft'">
+                        <span class="badge text-bg-secondary">Students <field name="total_count" class="d-inline"/></span>
+                        <span class="badge text-bg-success">Submitted <field name="submitted_count" class="d-inline"/></span>
+                        <span class="badge text-bg-warning">Pending <field name="pending_count" class="d-inline"/></span>
+                        <span class="badge text-bg-info">Checked <field name="checked_count" class="d-inline"/></span>
+                        <span class="badge text-bg-primary"><field name="submission_rate" class="d-inline"/>%</span>
+                    </div>
+                    <notebook>
+                        <page string="Task" name="task">
+                            <field name="description" placeholder="Describe the homework..."/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Submissions" name="submissions" invisible="state == 'draft'">
+                            <field name="submission_ids">
+                                <list editable="bottom" create="false" decoration-danger="status == 'missing'" decoration-warning="status == 'late'" decoration-success="status == 'checked'">
+                                    <field name="roll_no" readonly="1"/>
+                                    <field name="student_id" readonly="1"/>
+                                    <field name="status"/>
+                                    <field name="submitted_on" readonly="1" optional="show"/>
+                                    <field name="attachment_ids" widget="many2many_binary" optional="show"/>
+                                    <field name="parent_note" optional="hide"/>
+                                    <field name="marks"/>
+                                    <field name="teacher_remark"/>
+                                    <button name="action_mark_submitted" type="object" icon="fa-check" title="Submitted" invisible="status not in ('pending', 'missing')"/>
+                                    <button name="action_mark_checked" type="object" icon="fa-check-square-o" title="Checked" invisible="status not in ('submitted', 'late')"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_homework_calendar" model="ir.ui.view">
+        <field name="name">ism.homework.calendar</field>
+        <field name="model">ism.homework</field>
+        <field name="arch" type="xml">
+            <calendar date_start="due_date" color="subject_id" mode="month" quick_create="0">
+                <field name="class_id"/>
+                <field name="subject_id" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_ism_homework_search" model="ir.ui.view">
+        <field name="name">ism.homework.search</field>
+        <field name="model">ism.homework</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="subject_id"/>
+                <field name="teacher_id"/>
+                <filter name="mine" string="My Homework" domain="[('teacher_id.user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'assigned')]"/>
+                <filter name="overdue" string="Past Due" domain="[('state', '=', 'assigned'), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_subject" string="Subject" context="{'group_by': 'subject_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_homework" model="ir.actions.act_window">
+        <field name="name">Homework</field>
+        <field name="res_model">ism.homework</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Give homework</p>
+            <p>Assigning homework creates a submission line for every student and alerts guardians.
+                Guardians can upload the completed work from the parent portal.</p>
+        </field>
+    </record>
+
+    <record id="view_ism_homework_submission_list" model="ir.ui.view">
+        <field name="name">ism.homework.submission.list</field>
+        <field name="model">ism.homework.submission</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="status == 'missing'" decoration-warning="status == 'late'">
+                <field name="due_date"/>
+                <field name="homework_id"/>
+                <field name="subject_id"/>
+                <field name="student_id"/>
+                <field name="class_id" optional="show"/>
+                <field name="status"/>
+                <field name="submitted_on" optional="show"/>
+                <field name="marks"/>
+                <field name="teacher_remark" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_homework_submission_search" model="ir.ui.view">
+        <field name="name">ism.homework.submission.search</field>
+        <field name="model">ism.homework.submission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="homework_id"/>
+                <field name="subject_id"/>
+                <filter name="pending" string="Pending" domain="[('status', '=', 'pending')]"/>
+                <filter name="to_check" string="To Check" domain="[('status', 'in', ('submitted', 'late'))]"/>
+                <filter name="missing" string="Not Submitted" domain="[('status', '=', 'missing')]"/>
+                <group>
+                    <filter name="group_student" string="Student" context="{'group_by': 'student_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_homework_submission" model="ir.actions.act_window">
+        <field name="name">Homework Submissions</field>
+        <field name="res_model">ism.homework.submission</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>

@@ -121,6 +121,9 @@
                                                         <p t-if="banner.subtitle" class="miyako_slide_sub" t-out="banner.subtitle"/>
                                                         <a t-if="banner.button_text" t-att-href="banner.button_url or '/shop'" class="btn miyako_btn_buy btn-lg" t-out="banner.button_text"/>
                                                     </div>
+                                                    <a t-if="banner.product_image" t-att-href="banner.button_url or '/shop'" class="miyako_slide_product">
+                                                        <img t-att-src="'/web/image/miyako.home.banner/%s/product_image' % banner.id" t-att-alt="banner.name"/>
+                                                    </a>
                                                 </div>
                                             </t>
                                         </div>
@@ -245,6 +248,52 @@
                     <t t-set="section_link" t-valuef="/shop"/>
                     <t t-set="section_products" t-value="featured_products"/>
                 </t>
+
+                <!-- Our ERP software (short features, links to /erp-software) -->
+                <section class="miyako_section miyako_home_erp mk_erp o_not_editable" t-if="erp_products">
+                    <div class="container">
+                        <div class="miyako_section_head">
+                            <h2 class="miyako_section_title"><i class="fa fa-desktop me-2"/>Our ERP Software</h2>
+                            <a href="/erp-software" class="miyako_view_all">View all <i class="fa fa-long-arrow-right ms-1"/></a>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-lg-6" t-foreach="erp_products" t-as="p">
+                                <div t-attf-class="mk_home_erp_card mk_erp_accent_#{p['accent']}">
+                                    <a t-attf-href="/erp-software/#{p['slug']}" class="mk_home_erp_shot">
+                                        <img t-att-src="p['hero']" t-att-alt="p['name']" loading="lazy"/>
+                                    </a>
+                                    <div class="mk_home_erp_body">
+                                        <div class="mk_erp_product_title">
+                                            <img t-att-src="p['icon']" alt="" class="mk_erp_app_icon"/>
+                                            <div>
+                                                <h3 t-out="p['name']"/>
+                                                <p t-out="p['tagline']"/>
+                                            </div>
+                                        </div>
+                                        <ul class="mk_erp_ticks">
+                                            <li t-foreach="p['modules'][:6]" t-as="m">
+                                                <i class="fa fa-check" role="presentation"/><t t-out="m[1]"/>
+                                            </li>
+                                        </ul>
+                                        <div class="mk_home_erp_tags">
+                                            <span><i class="fa fa-hand-pointer-o" role="presentation"/>User friendly</span>
+                                            <span><i class="fa fa-sliders" role="presentation"/>Fully customizable</span>
+                                            <span><i class="fa fa-mobile" role="presentation"/>Any device</span>
+                                        </div>
+                                        <div class="mk_erp_cta">
+                                            <a t-attf-href="/erp-software/#{p['slug']}" class="btn mk_erp_btn mk_erp_btn_primary">
+                                                View details<i class="fa fa-arrow-right ms-2" role="presentation"/>
+                                            </a>
+                                            <a t-att-href="erp_whatsapp_url(p)" target="_blank" rel="noopener" class="btn mk_erp_btn mk_erp_btn_wa">
+                                                <i class="fa fa-whatsapp me-2" role="presentation"/>Free demo
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
                 <t t-call="miyako_ecommerce.product_section">
                     <t t-set="section_title">Hot Deals</t>
                     <t t-set="section_icon" t-valuef="fa-fire"/>

@@ -1,0 +1,62 @@
+.o_ism_portal {
+    .o_ism_avatar { width: 56px; height: 56px; object-fit: cover; flex: 0 0 auto; }
+    .o_ism_avatar_lg { width: 84px; height: 84px; object-fit: cover; flex: 0 0 auto; }
+    .o_ism_child_card { color: inherit; transition: box-shadow .15s; &:hover { box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .1); } }
+    .min-w-0 { min-width: 0; }
+    .o_ism_tabs {
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        .nav-link { padding: .5rem .8rem; }
+        .o_ism_tab_icon { margin-right: .35rem; }
+        .o_ism_tab_count { font-size: .65rem; margin-left: .25rem; }
+    }
+    .o_ism_rt_time { width: 4.8rem; flex: 0 0 auto; }
+    .o_ism_routine th { white-space: nowrap; }
+    // Phones: all ten sections as a 5 x 2 grid of icon buttons, nothing hidden off-screen
+    @media (max-width: 767.98px) {
+        .o_ism_tabs {
+            flex-wrap: wrap !important;
+            overflow: visible !important;
+            border-bottom: 0;
+            gap: .3rem;
+            .nav-item { flex: 0 0 calc(20% - .24rem); }
+            .nav-link {
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                padding: .4rem .1rem; height: 100%;
+                border: 1px solid $border-color; border-radius: .5rem;
+                font-size: .68rem; line-height: 1.1;
+                white-space: normal !important; text-align: center;
+                &.active { background: $primary; border-color: $primary; color: color-contrast($primary); }
+            }
+            .o_ism_tab_icon { margin: 0 0 .2rem; font-size: 1.1rem; }
+            .o_ism_tab_count { position: absolute; top: -.35rem; right: -.1rem; margin: 0; }
+        }
+        .o_ism_child_head {
+            gap: .75rem !important;
+            .o_ism_avatar_lg { width: 52px; height: 52px; }
+            .o_ism_book_btn { width: 100%; }
+        }
+        .o_ism_portal_kpis small { font-size: .75rem; }
+        // wide tables scroll inside their card instead of squeezing
+        .o_portal_my_doc_table { font-size: .875rem; }
+        form .btn[type="submit"] { width: 100%; }
+    }
+    .o_ism_hw_desc img { max-width: 100%; height: auto; }
+    .o_ism_slots .btn { min-width: 9.5rem; }
+    .o_portal_my_doc_table td, .o_portal_my_doc_table th { white-space: nowrap; }
+    @media (max-width: 575.98px) {
+        .o_ism_avatar_lg { width: 64px; height: 64px; }
+        h3 { font-size: 1.25rem; }
+        .o_ism_slots .btn { min-width: calc(50% - .25rem); }
+        .o_ism_portal_kpis .fs-4 { font-size: 1.1rem !important; }
+    }
+}
+
+.o_ism_public {
+    .o_ism_public_logo { max-height: 64px; max-width: 96px; object-fit: contain; }
+    .min-w-0 { min-width: 0; }
+    @media (max-width: 575.98px) {
+        .o_ism_public_head h2 { font-size: 1.3rem; }
+        .o_ism_public_logo { max-height: 48px; }
+    }
+}

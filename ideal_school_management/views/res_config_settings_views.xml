@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ism" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.ism</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="School" string="School" name="ideal_school_management" groups="ideal_school_management.group_school_manager">
+                    <block title="Institution" name="ism_institution">
+                        <setting string="Institution Details" help="Printed on ID cards, mark sheets, admit cards and certificates">
+                            <div class="content-group">
+                                <div class="row mt-2"><label for="ism_name_bn" class="col-lg-4 o_light_label"/><field name="ism_name_bn" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_eiin" class="col-lg-4 o_light_label"/><field name="ism_eiin" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_institute_code" class="col-lg-4 o_light_label"/><field name="ism_institute_code" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_board" class="col-lg-4 o_light_label"/><field name="ism_board" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_established" class="col-lg-4 o_light_label"/><field name="ism_established" class="col-lg-8"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Head of Institution" help="Name, title and signature on certificates">
+                            <div class="content-group">
+                                <div class="row mt-2"><label for="ism_head_name" class="col-lg-4 o_light_label"/><field name="ism_head_name" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_head_title" class="col-lg-4 o_light_label"/><field name="ism_head_title" class="col-lg-8" placeholder="Headmaster / Principal"/></div>
+                                <div class="row"><label for="ism_head_signature" class="col-lg-4 o_light_label"/><field name="ism_head_signature" widget="image" class="col-lg-8" options="{'size': [0, 50]}"/></div>
+                            </div>
+                        </setting>
+                        <setting help="Saturday is the first day of the school week in Bangladesh">
+                            <field name="ism_week_start"/>
+                        </setting>
+                    </block>
+                    <block title="Admission &amp; Attendance" name="ism_admission">
+                        <setting help="Guardians can apply online at /school/admission">
+                            <field name="ism_online_admission"/>
+                        </setting>
+                        <setting help="WhatsApp / e-mail the guardian when an attendance register marks a student absent">
+                            <field name="ism_absent_alert"/>
+                        </setting>
+                    </block>
+                    <block title="WhatsApp" name="ism_whatsapp">
+                        <setting string="WhatsApp Sending" help="Click-to-chat needs no account: messages queue in the outbox and open in WhatsApp. The Cloud API (Meta) sends automatically, including the PDF mark sheet.">
+                            <field name="ism_whatsapp_mode" widget="radio"/>
+                            <div class="content-group mt-2" invisible="ism_whatsapp_mode != 'cloud'">
+                                <div class="row"><label for="ism_whatsapp_phone_id" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_phone_id" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_whatsapp_token" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_token" password="True" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_whatsapp_api_version" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_api_version" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_whatsapp_template" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_template" class="col-lg-8" placeholder="Approved template name (optional)"/></div>
+                                <div class="row"><label for="ism_whatsapp_template_lang" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_template_lang" class="col-lg-8"/></div>
+                                <div class="row"><label for="ism_whatsapp_template_document" class="col-lg-4 o_light_label"/><field name="ism_whatsapp_template_document" class="col-lg-8"/></div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ism_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'ideal_school_management', 'bin_size': False}</field>
+    </record>
+</odoo>

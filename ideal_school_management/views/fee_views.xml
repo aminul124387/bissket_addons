@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_fee_type_list" model="ir.ui.view">
+        <field name="name">ism.fee.type.list</field>
+        <field name="model">ism.fee.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="amount"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="apply_scholarship" optional="show"/>
+                <field name="product_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_fee_type_form" model="ir.ui.view">
+        <field name="name">ism.fee.type.form</field>
+        <field name="model">ism.fee.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Monthly Tuition Fee"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="category"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="apply_scholarship"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <label for="line_ids" string="Class-wise Amount"/>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="class_id"/>
+                            <field name="amount"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                    <field name="description" placeholder="Description..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ism_fee_type" model="ir.actions.act_window">
+        <field name="name">Fee Structure</field>
+        <field name="res_model">ism.fee.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Fee invoices: account.move with school fields -->
+    <record id="view_ism_fee_invoice_list" model="ir.ui.view">
+        <field name="name">account.move.ism.fee.list</field>
+        <field name="model">account.move</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="amount_residual &gt; 0 and invoice_date_due and invoice_date_due &lt; current_date" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="invoice_date"/>
+                <field name="ism_student_id"/>
+                <field name="ism_class_id"/>
+                <field name="ism_section_id" optional="hide"/>
+                <field name="ism_fee_category"/>
+                <field name="ism_fee_month" optional="show" widget="date" options="{'format': 'MMM yyyy'}"/>
+                <field name="partner_id" string="Guardian" optional="show"/>
+                <field name="invoice_date_due" optional="hide"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_residual" string="Due" sum="Due"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="payment_state" widget="badge" decoration-success="payment_state in ('paid', 'in_payment')" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'not_paid'"/>
+                <field name="state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_fee_invoice_search" model="ir.ui.view">
+        <field name="name">account.move.ism.fee.search</field>
+        <field name="model">account.move</field>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ism_student_id"/>
+                <field name="name"/>
+                <field name="partner_id" string="Guardian"/>
+                <field name="ism_class_id"/>
+                <field name="ism_section_id"/>
+                <filter name="unpaid" string="Unpaid" domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial'))]"/>
+                <filter name="paid" string="Paid" domain="[('payment_state', 'in', ('paid', 'in_payment'))]"/>
+                <filter name="overdue" string="Overdue" domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('invoice_date_due', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="monthly" string="Monthly Fees" domain="[('ism_fee_category', '=', 'monthly')]"/>
+                <filter name="exam" string="Exam Fees" domain="[('ism_fee_category', '=', 'exam')]"/>
+                <filter name="admission" string="Admission Fees" domain="[('ism_fee_category', '=', 'admission')]"/>
+                <separator/>
+                <filter name="invoice_date" string="Date" date="invoice_date"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'ism_class_id'}"/>
+                    <filter name="group_category" string="Fee Type" context="{'group_by': 'ism_fee_category'}"/>
+                    <filter name="group_month" string="Fee Month" context="{'group_by': 'ism_fee_month:month'}"/>
+                    <filter name="group_student" string="Student" context="{'group_by': 'ism_student_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_move_form_ism" model="ir.ui.view">
+        <field name="name">account.move.form.ism</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_print_money_receipt" type="object" string="Money Receipt"
+                        invisible="not ism_student_id or state != 'posted'" groups="ideal_school_management.group_school_office"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="School" name="ism_school" invisible="move_type != 'out_invoice'" groups="ideal_school_management.group_school_office">
+                    <group>
+                        <group>
+                            <field name="ism_student_id"/>
+                            <field name="ism_class_id"/>
+                            <field name="ism_section_id"/>
+                        </group>
+                        <group>
+                            <field name="ism_fee_category"/>
+                            <field name="ism_fee_month"/>
+                            <field name="ism_exam_id"/>
+                            <field name="ism_admission_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ism_fee_invoice" model="ir.actions.act_window">
+        <field name="name">Fee Collection</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('ism_student_id', '!=', False), ('move_type', '=', 'out_invoice')]</field>
+        <field name="context">{'default_move_type': 'out_invoice', 'create': False}</field>
+        <field name="search_view_id" ref="view_ism_fee_invoice_search"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_ism_fee_invoice_list')}), (0, 0, {'view_mode': 'kanban', 'view_id': ref('account.view_account_move_kanban')}), (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No fee invoice yet</p>
+            <p>Use <b>Bill Fees</b> to create monthly / session fee invoices for a class, or bill exam fees from an exam.
+                Register payments from the invoice and print a money receipt.</p>
+        </field>
+    </record>
+
+    <record id="action_ism_fee_due" model="ir.actions.act_window">
+        <field name="name">Fee Due</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('ism_student_id', '!=', False), ('move_type', '=', 'out_invoice')]</field>
+        <field name="context">{'default_move_type': 'out_invoice', 'create': False, 'search_default_unpaid': 1, 'search_default_group_class': 1}</field>
+        <field name="search_view_id" ref="view_ism_fee_invoice_search"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_ism_fee_invoice_list')}), (0, 0, {'view_mode': 'kanban', 'view_id': ref('account.view_account_move_kanban')}), (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+    </record>
+</odoo>

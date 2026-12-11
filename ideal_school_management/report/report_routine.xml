@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_section_routine" model="ir.actions.report">
+        <field name="name">Class Routine</field>
+        <field name="model">ism.section</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ideal_school_management.report_section_routine</field>
+        <field name="report_file">ideal_school_management.report_section_routine</field>
+        <field name="print_report_name">'Routine - %s' % object.display_name</field>
+        <field name="paperformat_id" ref="paperformat_a4_landscape"/>
+        <field name="binding_model_id" ref="model_ism_section"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_teacher_routine" model="ir.actions.report">
+        <field name="name">Teacher Routine</field>
+        <field name="model">ism.teacher</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ideal_school_management.report_teacher_routine</field>
+        <field name="report_file">ideal_school_management.report_teacher_routine</field>
+        <field name="print_report_name">'Routine - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_a4_landscape"/>
+        <field name="binding_model_id" ref="model_ism_teacher"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- grid: needs `lines` and `show` ('teacher' or 'section') -->
+    <template id="report_routine_grid">
+        <t t-set="grid" t-value="o.env['ism.routine.line']._grid(lines)"/>
+        <p t-if="not lines" style="text-align:center; color:#888; margin-top:30px;">No routine entered for the current session.</p>
+        <table t-else="" style="width:100%; border-collapse:collapse; font-size:9pt; margin-top:8px;">
+            <thead>
+                <tr>
+                    <th style="border:1px solid #555; background:#0A3D62; color:#fff; padding:4px; width:90px;">Day</th>
+                    <th t-foreach="grid['periods']" t-as="p" style="border:1px solid #555; background:#0A3D62; color:#fff; padding:4px; text-align:center;">
+                        <div t-out="p.name"/>
+                        <div style="font-weight:normal; font-size:8pt;" t-out="p.time_label"/>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="grid['days']" t-as="d">
+                    <td style="border:1px solid #555; padding:4px; font-weight:bold; background:#f2f6fa;" t-out="d[1]"/>
+                    <t t-foreach="grid['periods']" t-as="p">
+                        <td t-if="p.is_break" style="border:1px solid #555; background:#eee; text-align:center; color:#777;">Break</td>
+                        <td t-else="" style="border:1px solid #555; padding:4px; text-align:center; vertical-align:middle;">
+                            <t t-foreach="grid['cells'].get((d[0], p.id), [])" t-as="c">
+                                <div style="font-weight:bold;" t-out="c.subject_id.name"/>
+                                <div style="font-size:8pt; color:#444;">
+                                    <t t-if="show == 'teacher'" t-out="c.teacher_id.name or ''"/>
+                                    <t t-else="" t-out="c.section_id.display_name"/>
+                                    <t t-if="c.room"> · <t t-out="c.room"/></t>
+                                </div>
+                            </t>
+                        </td>
+                    </t>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_section_routine">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="res_company"/>
+                    <div class="page" style="font-family: Arial, sans-serif;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'CLASS ROUTINE'"/>
+                            <t t-set="subtitle" t-value="'%s  |  Session %s' % (o.display_name, o.env['ism.academic.year']._get_current().name or '')"/>
+                        </t>
+                        <div style="font-size:9pt;">Class Teacher: <b t-out="o.teacher_id.name or '-'"/>
+                            <t t-if="o.room">  |  Room: <b t-out="o.room"/></t></div>
+                        <t t-set="lines" t-value="o._current_routine()"/>
+                        <t t-set="show" t-value="'teacher'"/>
+                        <t t-call="ideal_school_management.report_routine_grid"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_teacher_routine">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id or res_company"/>
+                    <div class="page" style="font-family: Arial, sans-serif;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'TEACHER ROUTINE'"/>
+                            <t t-set="subtitle" t-value="'%s  |  Session %s' % (o.name, o.env['ism.academic.year']._get_current().name or '')"/>
+                        </t>
+                        <t t-set="lines" t-value="o._current_routine()"/>
+                        <div style="font-size:9pt;">Classes per week: <b t-out="len(lines)"/></div>
+                        <t t-set="show" t-value="'section'"/>
+                        <t t-call="ideal_school_management.report_routine_grid"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

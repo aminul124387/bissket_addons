@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_result_send_form" model="ir.ui.view">
+        <field name="name">ism.result.send.form</field>
+        <field name="model">ism.result.send</field>
+        <field name="arch" type="xml">
+            <form string="Send Results">
+                <field name="whatsapp_mode" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="whatsapp_mode != 'link'">
+                    WhatsApp is in <b>click-to-chat</b> mode: messages are queued in the outbox, where each one opens in WhatsApp.
+                    Set up the Cloud API in Settings to send automatically with the PDF mark sheet.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="no_contact_count == 0">
+                    <field name="no_contact_count" class="d-inline"/> student(s) have no guardian mobile or e-mail.
+                </div>
+                <group>
+                    <group>
+                        <field name="result_count" string="Results"/>
+                        <field name="send_email"/>
+                        <field name="send_whatsapp"/>
+                        <field name="only_unsent"/>
+                    </group>
+                </group>
+                <field name="result_ids" invisible="1"/>
+                <footer>
+                    <button name="action_send" type="object" string="Send" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_ism_result_send" model="ir.actions.act_window">
+        <field name="name">Send Results</field>
+        <field name="res_model">ism.result.send</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_ism_exam_result"/>
+        <field name="context">{'default_result_ids': active_ids}</field>
+    </record>
+</odoo>

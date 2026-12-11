@@ -1,7 +1,7 @@
 import re
 from urllib.parse import quote
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.fields import Domain
 
 
@@ -13,6 +13,9 @@ class Website(models.Model):
         help="Show the Miyako electronics homepage at '/'. Untick to use the normal editable Odoo homepage.")
     miyako_brand_name = fields.Char('Brand Name', default='MIYAKO', translate=True)
     miyako_brand_tagline = fields.Char('Brand Tagline', default='Electronics', translate=True)
+    miyako_brand_mark = fields.Image(
+        'Logo Emblem', max_width=256, max_height=256,
+        help="Square emblem shown left of the brand name in the header and footer (PNG, at least 128x128).")
     miyako_use_text_logo = fields.Boolean(
         'Use Text Logo', default=True,
         help="Show the brand name as a styled text logo. Untick to show the website logo image instead.")
@@ -74,3 +77,40 @@ class Website(models.Model):
     def miyako_published_product_domain(self):
         self.ensure_one()
         return Domain.AND([self.sale_product_domain(), [('is_published', '=', True)]])
+
+    # ---------------------------------------------------------------- ERP menu
+    ERP_MENU_URL = '/erp-software'
+    ERP_MENU_ITEMS = [
+        ('Madrasha Management Software', '/erp-software/madrasha-management'),
+        ('Hospital Management Software', '/erp-software/hospital-management'),
+    ]
+
+    @api.model
+    def _miyako_ensure_erp_menu(self):
+        """Add an "ERP Software" dropdown (with its two products) to every website's top menu,
+        just before "Contact us". Safe to run on every module update."""
+        Menu = self.env['website.menu'].sudo()
+        for website in self.sudo().search([]):
+            root = website.menu_id
+            if not root:
+                continue
+            # Odoo stores a dropdown parent's url as '#', so find it through its items or its name.
+            parent = Menu.search([('url', 'in', [u for _n, u in self.ERP_MENU_ITEMS]),
+                                  ('website_id', '=', website.id)], limit=1).parent_id
+            if not parent or parent == root:
+                parent = Menu.search([('parent_id', '=', root.id), '|', ('url', '=', self.ERP_MENU_URL),
+                                      ('name', '=', 'ERP Software')], limit=1)
+            if not parent:
+                parent = Menu.create({'name': 'ERP Software', 'url': self.ERP_MENU_URL,
+                                      'parent_id': root.id, 'website_id': website.id})
+                siblings = root.child_id.sorted('sequence') - parent
+                contact = siblings.filtered(lambda m: 'contact' in (m.url or ''))[:1]
+                ordered = list(siblings)
+                ordered.insert(ordered.index(contact) if contact else len(ordered), parent)
+                for seq, menu in enumerate(ordered, start=1):
+                    menu.sequence = seq * 10
+            for seq, (name, url) in enumerate(self.ERP_MENU_ITEMS, start=1):
+                if not Menu.search([('parent_id', '=', parent.id), ('url', '=', url)], limit=1):
+                    Menu.create({'name': name, 'url': url, 'parent_id': parent.id,
+                                 'website_id': website.id, 'sequence': seq * 10})
+        return True

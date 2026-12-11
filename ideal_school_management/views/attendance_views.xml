@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_attendance_sheet_list" model="ir.ui.view">
+        <field name="name">ism.attendance.sheet.list</field>
+        <field name="model">ism.attendance.sheet</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="subject_id" optional="show"/>
+                <field name="teacher_id" optional="show"/>
+                <field name="total_count"/>
+                <field name="present_count"/>
+                <field name="absent_count"/>
+                <field name="attendance_rate" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_attendance_sheet_form" model="ir.ui.view">
+        <field name="name">ism.attendance.sheet.form</field>
+        <field name="model">ism.attendance.sheet</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_students" type="object" string="Load Students" invisible="state != 'draft'"/>
+                    <button name="action_mark_all_present" type="object" string="All Present" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_send_absent_alerts" type="object" string="Alert Guardians of Absentees" icon="fa-whatsapp"
+                            invisible="state != 'done' or absent_count == 0"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'done'"
+                            groups="ideal_school_management.group_school_office"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="class_id" readonly="state == 'done'"/>
+                            <field name="section_id" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="subject_id" readonly="state == 'done'" placeholder="Empty = daily roll call"/>
+                            <field name="teacher_id"/>
+                            <field name="academic_year_id"/>
+                            <field name="alert_sent" invisible="state != 'done'"/>
+                        </group>
+                    </group>
+                    <div class="d-flex flex-wrap gap-3 mb-2 o_ism_att_counts">
+                        <span class="badge text-bg-secondary">Total <field name="total_count" class="d-inline"/></span>
+                        <span class="badge text-bg-success">Present <field name="present_count" class="d-inline"/></span>
+                        <span class="badge text-bg-warning">Late <field name="late_count" class="d-inline"/></span>
+                        <span class="badge text-bg-danger">Absent <field name="absent_count" class="d-inline"/></span>
+                        <span class="badge text-bg-info">Leave <field name="leave_count" class="d-inline"/></span>
+                        <span class="badge text-bg-primary"><field name="attendance_rate" class="d-inline"/>%</span>
+                    </div>
+                    <field name="line_ids" readonly="state == 'done'" class="o_ism_rollcall">
+                        <list editable="bottom" create="false" decoration-danger="status == 'absent'" decoration-warning="status == 'late'" decoration-info="status == 'leave'">
+                            <field name="roll_no" string="Roll"/>
+                            <field name="student_id" readonly="1"/>
+                            <field name="status" widget="radio" options="{'horizontal': true}"/>
+                            <field name="remark"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_attendance_sheet_search" model="ir.ui.view">
+        <field name="name">ism.attendance.sheet.search</field>
+        <field name="model">ism.attendance.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="teacher_id"/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="draft" string="Not Confirmed" domain="[('state', '=', 'draft')]"/>
+                <filter name="roll_call" string="Daily Roll Call" domain="[('subject_id', '=', False)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_attendance_sheet" model="ir.actions.act_window">
+        <field name="name">Student Attendance</field>
+        <field name="res_model">ism.attendance.sheet</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Take today's attendance</p>
+            <p>Create a register for a section, load the students, mark absentees and confirm.
+                Guardians of absent students get a WhatsApp / e-mail alert when enabled in Settings.</p>
+        </field>
+    </record>
+
+    <!-- Attendance lines (report) -->
+    <record id="view_ism_attendance_line_list" model="ir.ui.view">
+        <field name="name">ism.attendance.line.list</field>
+        <field name="model">ism.attendance.line</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="status == 'absent'" decoration-warning="status == 'late'">
+                <field name="date"/>
+                <field name="student_id"/>
+                <field name="roll_no"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="subject_id" optional="hide"/>
+                <field name="status"/>
+                <field name="remark"/>
+                <field name="present_value" string="Rate" widget="percentage" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_attendance_line_pivot" model="ir.ui.view">
+        <field name="name">ism.attendance.line.pivot</field>
+        <field name="model">ism.attendance.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis">
+                <field name="section_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ism_attendance_line_graph" model="ir.ui.view">
+        <field name="name">ism.attendance.line.graph</field>
+        <field name="model">ism.attendance.line</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance" type="line">
+                <field name="date" interval="day"/>
+                <field name="present_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_ism_attendance_line_search" model="ir.ui.view">
+        <field name="name">ism.attendance.line.search</field>
+        <field name="model">ism.attendance.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'done')]"/>
+                <filter name="absent" string="Absent" domain="[('status', '=', 'absent')]"/>
+                <filter name="roll_call" string="Daily Roll Call" domain="[('subject_id', '=', False)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_student" string="Student" context="{'group_by': 'student_id'}"/>
+                    <filter name="group_section" string="Section" context="{'group_by': 'section_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_attendance_line" model="ir.actions.act_window">
+        <field name="name">Attendance Report</field>
+        <field name="res_model">ism.attendance.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_confirmed': 1, 'search_default_roll_call': 1}</field>
+    </record>
+
+    <!-- Teacher attendance -->
+    <record id="view_ism_teacher_attendance_list" model="ir.ui.view">
+        <field name="name">ism.teacher.attendance.list</field>
+        <field name="model">ism.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="total_count"/>
+                <field name="present_count"/>
+                <field name="absent_count"/>
+                <field name="leave_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_teacher_attendance_form" model="ir.ui.view">
+        <field name="name">ism.teacher.attendance.form</field>
+        <field name="model">ism.teacher.attendance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_teachers" type="object" string="Load Teachers" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group><field name="date" readonly="state == 'done'"/></group>
+                        <group>
+                            <field name="present_count"/>
+                            <field name="absent_count"/>
+                            <field name="leave_count"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'done'">
+                        <list editable="bottom" decoration-danger="status == 'absent'" decoration-warning="status in ('late', 'half_day')">
+                            <field name="teacher_id"/>
+                            <field name="status"/>
+                            <field name="check_in" widget="float_time"/>
+                            <field name="check_out" widget="float_time"/>
+                            <field name="worked_hours" widget="float_time" sum="Hours"/>
+                            <field name="remark"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ism_teacher_attendance" model="ir.actions.act_window">
+        <field name="name">Teacher Attendance</field>
+        <field name="res_model">ism.teacher.attendance</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>

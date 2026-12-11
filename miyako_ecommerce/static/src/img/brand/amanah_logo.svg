@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="820" height="220">
+  <defs>
+    <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e7a531"/>
+      <stop offset="1" stop-color="#c47d12"/>
+    </linearGradient>
+  </defs>
+  <svg x="10" y="10" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8cf64"/>
+      <stop offset="0.55" stop-color="#e7a531"/>
+      <stop offset="1" stop-color="#c47d12"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f4fb3"/>
+      <stop offset="1" stop-color="#072b66"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="46" fill="url(#navy)"/>
+  <g transform="translate(100 100)">
+    <!-- Eight-pointed star (two overlapping squares) -->
+    <rect x="-56" y="-56" width="112" height="112" rx="4" fill="url(#gold)"/>
+    <rect x="-56" y="-56" width="112" height="112" rx="4" fill="url(#gold)" transform="rotate(45)"/>
+    <!-- Inner medallion -->
+    <circle r="49" fill="url(#navy)"/>
+    <circle r="42" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+    <g fill="url(#gold)">
+      <circle cx="0" cy="-45.5" r="2.4"/><circle cx="0" cy="45.5" r="2.4"/>
+      <circle cx="-45.5" cy="0" r="2.4"/><circle cx="45.5" cy="0" r="2.4"/>
+    </g>
+    <!-- Lightning bolt: electronics -->
+    <path d="M9 -33 L-19 5 H-2 L-9 33 L20 -7 H3 Z" fill="url(#gold)"/>
+  </g>
+</svg>
+  <text x="246" y="122" font-family="Montserrat, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif"
+        font-size="98" font-weight="800" letter-spacing="6" fill="#0a3d91">AMANAH</text>
+  <rect x="250" y="146" width="44" height="4" rx="2" fill="url(#gold2)"/>
+  <text x="306" y="160" font-family="'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif"
+        font-size="30" font-weight="700" letter-spacing="11" fill="#c47d12">ELECTRONICS</text>
+  <text x="250" y="204" font-family="'DejaVu Sans', 'Noto Sans Arabic', sans-serif"
+        font-size="28" fill="#0a3d91" opacity="0.85">أمانة للإلكترونيات</text>
+</svg>

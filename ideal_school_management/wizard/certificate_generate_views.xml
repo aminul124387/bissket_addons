@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_certificate_generate_form" model="ir.ui.view">
+        <field name="name">ism.certificate.generate.form</field>
+        <field name="model">ism.certificate.generate</field>
+        <field name="arch" type="xml">
+            <form string="Generate Certificates">
+                <field name="needs_exam" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="class_id"/>
+                        <field name="section_ids" widget="many2many_tags" placeholder="All sections"/>
+                        <field name="type_id"/>
+                        <field name="exam_id" invisible="not needs_exam" required="needs_exam"/>
+                        <field name="passed_only" invisible="not needs_exam"/>
+                    </group>
+                    <group>
+                        <field name="issue_date"/>
+                        <field name="issue_now"/>
+                        <field name="student_ids" widget="many2many_tags" placeholder="All students" domain="[('class_id', '=', class_id)]"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_ism_certificate_generate" model="ir.actions.act_window">
+        <field name="name">Generate Certificates for a Class</field>
+        <field name="res_model">ism.certificate.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -6,7 +6,10 @@
     <!-- ============================================================ -->
     <template id="miyako_brand" name="Miyako Brand">
         <a t-if="website.miyako_use_text_logo" href="/" class="miyako_brand navbar-brand text-decoration-none" aria-label="Home">
-            <span class="miyako_brand_mark"><i class="fa fa-bolt" role="presentation"/></span>
+            <img t-if="website.miyako_brand_mark" class="miyako_brand_mark_img"
+                 t-att-src="'/web/image/website/%s/miyako_brand_mark?unique=%s' % (website.id, website.write_date and website.write_date.timestamp() or '')"
+                 t-att-alt="website.miyako_brand_name" width="44" height="44"/>
+            <span t-else="" class="miyako_brand_mark"><i class="fa fa-bolt" role="presentation"/></span>
             <span class="miyako_brand_text">
                 <span class="miyako_brand_name" t-out="website.miyako_brand_name or website.name"/>
                 <span class="miyako_brand_tag" t-out="website.miyako_brand_tagline"/>
@@ -37,10 +40,10 @@
                                 <li t-if="wa_url">
                                     <a t-att-href="wa_url" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-1" role="presentation"/>WhatsApp</a>
                                 </li>
-                                <li t-if="website.miyako_support_email">
+                                <li t-if="website.miyako_support_email" class="miyako_tb_optional">
                                     <a t-attf-href="mailto:#{website.miyako_support_email}"><i class="fa fa-envelope-o me-1" role="presentation"/><t t-out="website.miyako_support_email"/></a>
                                 </li>
-                                <li><a href="/my/orders"><i class="fa fa-truck me-1" role="presentation"/>Track Order</a></li>
+                                <li class="miyako_tb_optional"><a href="/my/orders"><i class="fa fa-truck me-1" role="presentation"/>Track Order</a></li>
                             </ul>
                         </div>
                     </div>
@@ -222,6 +225,13 @@
                     </div>
                 </div>
             </div>
+        </xpath>
+    </template>
+
+    <!-- Copyright line with the real company name (replaces Odoo's "Company name" placeholder) -->
+    <template id="miyako_copyright" inherit_id="website.layout" name="Miyako Copyright" priority="99">
+        <xpath expr="//footer//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 small">Copyright &amp;copy; <t t-out="datetime.date.today().year"/> <t t-out="res_company.name"/>. All rights reserved.</span>
         </xpath>
     </template>
 

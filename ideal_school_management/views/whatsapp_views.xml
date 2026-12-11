@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_whatsapp_message_list" model="ir.ui.view">
+        <field name="name">ism.whatsapp.message.list</field>
+        <field name="model">ism.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="state == 'failed'" decoration-success="state == 'sent'" decoration-muted="state == 'cancel'">
+                <header>
+                    <button name="action_send_now" type="object" string="Send via Cloud API"/>
+                    <button name="action_cancel" type="object" string="Cancel"/>
+                </header>
+                <field name="create_date" string="Queued"/>
+                <field name="recipient"/>
+                <field name="number"/>
+                <field name="student_id" optional="show"/>
+                <field name="purpose"/>
+                <field name="body" optional="show"/>
+                <field name="mode" optional="hide"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-info="state == 'opened'" decoration-success="state == 'sent'" decoration-danger="state == 'failed'"/>
+                <button name="action_open_link" type="object" string="Open in WhatsApp" icon="fa-whatsapp" class="btn-link text-success"
+                        invisible="state in ('sent', 'cancel') or not wa_link"/>
+                <field name="wa_link" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_whatsapp_message_form" model="ir.ui.view">
+        <field name="name">ism.whatsapp.message.form</field>
+        <field name="model">ism.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_open_link" type="object" string="Open in WhatsApp" class="btn-success" icon="fa-whatsapp" invisible="state in ('sent', 'cancel')"/>
+                    <button name="action_send_now" type="object" string="Send via Cloud API" invisible="state in ('sent', 'cancel')"/>
+                    <button name="action_retry" type="object" string="Retry" invisible="state != 'failed'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('sent', 'cancel')"/>
+                    <button name="action_open_record" type="object" string="Open Document" invisible="not res_model"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,opened,sent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="recipient"/>
+                            <field name="number"/>
+                            <field name="number_international"/>
+                            <field name="guardian_id"/>
+                            <field name="student_id"/>
+                        </group>
+                        <group>
+                            <field name="purpose"/>
+                            <field name="mode"/>
+                            <field name="sent_date"/>
+                            <field name="provider_message_id" invisible="not provider_message_id"/>
+                            <field name="attachment_id" invisible="not attachment_id"/>
+                            <field name="res_model" invisible="1"/>
+                            <field name="res_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="body" readonly="state in ('sent', 'cancel')"/>
+                    <group invisible="not error">
+                        <field name="error" class="text-danger"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_whatsapp_message_search" model="ir.ui.view">
+        <field name="name">ism.whatsapp.message.search</field>
+        <field name="model">ism.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="recipient"/>
+                <field name="number"/>
+                <field name="student_id"/>
+                <filter name="to_send" string="To Send" domain="[('state', '=', 'pending')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="sent" string="Sent / Opened" domain="[('state', 'in', ('sent', 'opened'))]"/>
+                <group>
+                    <filter name="group_purpose" string="Purpose" context="{'group_by': 'purpose'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_whatsapp_message" model="ir.actions.act_window">
+        <field name="name">WhatsApp Outbox</field>
+        <field name="res_model">ism.whatsapp.message</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_to_send': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">The outbox is empty</p>
+            <p>Results, absent alerts, fee reminders, homework and meeting notices queue here. In click-to-chat mode,
+                press <b>Open in WhatsApp</b> to send each message from your phone or WhatsApp Web. Configure the
+                WhatsApp Cloud API in Settings to send automatically.</p>
+        </field>
+    </record>
+</odoo>

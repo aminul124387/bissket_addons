@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Periods -->
+    <record id="view_ism_period_list" model="ir.ui.view">
+        <field name="name">ism.period.list</field>
+        <field name="model">ism.period</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="is_break">
+                <field name="name"/>
+                <field name="shift" optional="show"/>
+                <field name="start_time" widget="float_time"/>
+                <field name="end_time" widget="float_time"/>
+                <field name="is_break"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ism_period" model="ir.actions.act_window">
+        <field name="name">Periods</field>
+        <field name="res_model">ism.period</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Routine lines -->
+    <record id="view_ism_routine_line_list" model="ir.ui.view">
+        <field name="name">ism.routine.line.list</field>
+        <field name="model">ism.routine.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_group_by="section_id">
+                <field name="academic_year_id" optional="hide"/>
+                <field name="section_id"/>
+                <field name="day"/>
+                <field name="period_id" options="{'no_create': True}"/>
+                <field name="start_time" widget="float_time" optional="show"/>
+                <field name="end_time" widget="float_time" optional="hide"/>
+                <field name="subject_id" options="{'no_create': True}"/>
+                <field name="teacher_id" options="{'no_create': True}"/>
+                <field name="room" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ism_routine_line_search" model="ir.ui.view">
+        <field name="name">ism.routine.line.search</field>
+        <field name="model">ism.routine.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="section_id"/>
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <field name="subject_id"/>
+                <field name="room"/>
+                <filter name="current_year" string="Current Session" domain="[('academic_year_id.is_current', '=', True)]"/>
+                <filter name="mine" string="My Classes" domain="[('teacher_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="sat" string="Saturday" domain="[('day', '=', 'sat')]"/>
+                <filter name="sun" string="Sunday" domain="[('day', '=', 'sun')]"/>
+                <filter name="mon" string="Monday" domain="[('day', '=', 'mon')]"/>
+                <filter name="tue" string="Tuesday" domain="[('day', '=', 'tue')]"/>
+                <filter name="wed" string="Wednesday" domain="[('day', '=', 'wed')]"/>
+                <filter name="thu" string="Thursday" domain="[('day', '=', 'thu')]"/>
+                <group>
+                    <filter name="group_section" string="Section" context="{'group_by': 'section_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'day'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_ism_routine_line_pivot" model="ir.ui.view">
+        <field name="name">ism.routine.line.pivot</field>
+        <field name="model">ism.routine.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Teacher Load" disable_linking="0">
+                <field name="teacher_id" type="row"/>
+                <field name="day" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_ism_routine_line" model="ir.actions.act_window">
+        <field name="name">Class Routine</field>
+        <field name="res_model">ism.routine.line</field>
+        <field name="view_mode">list,kanban,pivot</field>
+        <field name="context">{'search_default_current_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Build the weekly class routine</p>
+            <p>Add one line per class period: section, day, period, subject and teacher.
+               A teacher or a room can never be booked twice at the same time.
+               Print the routine from a section or a teacher.</p>
+        </field>
+    </record>
+
+    <!-- Section and teacher buttons -->
+    <record id="view_ism_section_list_routine" model="ir.ui.view">
+        <field name="name">ism.section.list.routine</field>
+        <field name="model">ism.section</field>
+        <field name="inherit_id" ref="ideal_school_management.view_ism_section_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='student_count']" position="after">
+                <field name="routine_count" string="Classes / Week" optional="show"/>
+                <button name="action_view_routine" type="object" string="Routine" icon="fa-calendar"/>
+                <button name="action_print_routine" type="object" string="Print" icon="fa-print"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_ism_teacher_form_routine" model="ir.ui.view">
+        <field name="name">ism.teacher.form.routine</field>
+        <field name="model">ism.teacher</field>
+        <field name="inherit_id" ref="ideal_school_management.view_ism_teacher_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_routine" type="object" class="oe_stat_button" icon="fa-calendar">
+                    <field name="weekly_class_count" widget="statinfo" string="Classes / Week"/>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_print_routine" type="object" string="Routine" icon="fa-print"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_meeting_slot_generate_form" model="ir.ui.view">
+        <field name="name">ism.meeting.slot.generate.form</field>
+        <field name="model">ism.meeting.slot.generate</field>
+        <field name="arch" type="xml">
+            <form string="Create Meeting Slots">
+                <group>
+                    <group>
+                        <field name="teacher_ids" widget="many2many_tags"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <label for="hour_from" string="Time"/>
+                        <div class="o_row">
+                            <field name="hour_from" widget="float_time"/> to <field name="hour_to" widget="float_time"/>
+                        </div>
+                        <field name="duration"/>
+                    </group>
+                    <group>
+                        <field name="mode"/>
+                        <field name="location" invisible="mode == 'online'"/>
+                        <field name="online_link" invisible="mode != 'online'"/>
+                    </group>
+                </group>
+                <group string="Days">
+                    <group>
+                        <field name="sat"/><field name="sun"/><field name="mon"/><field name="tue"/>
+                    </group>
+                    <group>
+                        <field name="wed"/><field name="thu"/><field name="fri"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Create Slots" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_ism_meeting_slot_generate" model="ir.actions.act_window">
+        <field name="name">Create Meeting Slots</field>
+        <field name="res_model">ism.meeting.slot.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

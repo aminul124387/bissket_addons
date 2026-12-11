@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bangodda Ideal Secondary School, Nangalkot, Cumilla (secondary: Class 6-10).
+         EIIN, head of institution and phone are left empty: fill them in Settings. -->
+    <record id="base.main_company" model="res.company">
+        <field name="name">Bangodda Ideal Secondary School</field>
+        <field name="ism_name_bn">বাঙ্গড্ডা আইডিয়াল মাধ্যমিক স্কুল</field>
+        <field name="street">Bangodda Bazar</field>
+        <field name="street2">Bangodda</field>
+        <field name="city">Nangalkot, Cumilla</field>
+        <field name="country_id" ref="base.bd"/>
+        <field name="ism_board">cumilla</field>
+        <field name="ism_head_title">Headmaster</field>
+    </record>
+
+    <!-- A secondary school teaches Class 6 to 10 -->
+    <function model="ism.class" name="write">
+        <value eval="[ref('class_play'), ref('class_nursery'), ref('class_kg'), ref('class_1'), ref('class_2'), ref('class_3'), ref('class_4'), ref('class_5'), ref('class_11'), ref('class_12')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+
+    <record id="demo_teacher_math" model="ism.teacher">
+        <field name="name">Md. Jamal Uddin</field>
+        <field name="designation">senior_teacher</field>
+        <field name="department">Mathematics</field>
+        <field name="mobile">01711000101</field>
+        <field name="email">jamal.uddin@example.com</field>
+        <field name="gender">male</field>
+        <field name="joining_date" eval="(DateTime.today() - relativedelta(years=8)).strftime('%Y-%m-%d')"/>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_math'), ref('subject_higher_math')])]"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_9'), ref('class_10')])]"/>
+    </record>
+    <record id="demo_teacher_bangla" model="ism.teacher">
+        <field name="name">Shirin Akter</field>
+        <field name="designation">assistant_teacher</field>
+        <field name="department">Bangla</field>
+        <field name="mobile">01711000102</field>
+        <field name="gender">female</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_bangla_1'), ref('subject_bangla_2')])]"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_9')])]"/>
+    </record>
+    <record id="demo_teacher_english" model="ism.teacher">
+        <field name="name">Farhana Yasmin</field>
+        <field name="designation">assistant_teacher</field>
+        <field name="department">English</field>
+        <field name="mobile">01711000103</field>
+        <field name="gender">female</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_english_1'), ref('subject_english_2')])]"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_9'), ref('class_10')])]"/>
+    </record>
+    <record id="demo_teacher_science" model="ism.teacher">
+        <field name="name">Dr. Kamrul Hasan</field>
+        <field name="designation">senior_teacher</field>
+        <field name="department">Science</field>
+        <field name="mobile">01711000104</field>
+        <field name="gender">male</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_science'), ref('subject_physics'), ref('subject_chemistry')])]"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_9'), ref('class_10')])]"/>
+    </record>
+    <record id="demo_teacher_ict" model="ism.teacher">
+        <field name="name">Sajid Mahmud</field>
+        <field name="designation">assistant_teacher</field>
+        <field name="department">ICT</field>
+        <field name="mobile">01711000105</field>
+        <field name="gender">male</field>
+        <field name="subject_ids" eval="[(6, 0, [ref('subject_ict'), ref('subject_biology')])]"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_9'), ref('class_10')])]"/>
+    </record>
+
+    <record id="class_6" model="ism.class">
+        <field name="class_teacher_id" ref="demo_teacher_bangla"/>
+        <field name="capacity">80</field>
+    </record>
+    <record id="class_9" model="ism.class">
+        <field name="class_teacher_id" ref="demo_teacher_science"/>
+        <field name="capacity">60</field>
+    </record>
+
+    <record id="demo_section_6a" model="ism.section">
+        <field name="name">A</field>
+        <field name="class_id" ref="class_6"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_bangla"/>
+        <field name="room">101</field>
+        <field name="capacity">40</field>
+    </record>
+    <record id="demo_section_6b" model="ism.section">
+        <field name="name">B</field>
+        <field name="class_id" ref="class_6"/>
+        <field name="shift">day</field>
+        <field name="version">english</field>
+        <field name="teacher_id" ref="demo_teacher_english"/>
+        <field name="room">102</field>
+        <field name="capacity">40</field>
+    </record>
+    <record id="demo_section_9sci" model="ism.section">
+        <field name="name">Science</field>
+        <field name="class_id" ref="class_9"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_science"/>
+        <field name="room">201</field>
+        <field name="capacity">50</field>
+    </record>
+    <record id="demo_section_7a" model="ism.section">
+        <field name="name">A</field>
+        <field name="class_id" ref="class_7"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_english"/>
+        <field name="room">103</field>
+    </record>
+    <record id="demo_section_8a" model="ism.section">
+        <field name="name">A</field>
+        <field name="class_id" ref="class_8"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_ict"/>
+        <field name="room">104</field>
+    </record>
+    <record id="demo_section_9hum" model="ism.section">
+        <field name="name">Humanities</field>
+        <field name="class_id" ref="class_9"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_bangla"/>
+        <field name="room">202</field>
+    </record>
+    <record id="demo_section_10sci" model="ism.section">
+        <field name="name">Science</field>
+        <field name="class_id" ref="class_10"/>
+        <field name="shift">morning</field>
+        <field name="version">bangla</field>
+        <field name="teacher_id" ref="demo_teacher_math"/>
+        <field name="room">301</field>
+        <field name="capacity">50</field>
+    </record>
+
+    <function model="ir.config_parameter" name="set_param" eval="('ideal_school_management.online_admission', 'True')"/>
+    <function model="ir.config_parameter" name="set_param" eval="('ideal_school_management.absent_alert', 'True')"/>
+    <function model="ism.demo.data" name="create_demo_data"/>
+</odoo>

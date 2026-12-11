@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="public_layout" name="School Public Layout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="False"/>
+            <div class="o_ism_public py-4">
+                <div class="container">
+                    <div class="d-flex align-items-center gap-3 mb-4 o_ism_public_head">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo" class="o_ism_public_logo"/>
+                        <div class="min-w-0">
+                            <h2 class="mb-0 text-break" t-out="company.ism_name_bn or company.name"/>
+                            <div t-if="company.ism_name_bn" class="fw-semibold" t-out="company.name"/>
+                            <div class="text-muted small">
+                                <t t-out="', '.join(p for p in [company.street, company.city] if p)"/>
+                                <t t-if="company.ism_eiin"> · EIIN <t t-out="company.ism_eiin"/></t>
+                            </div>
+                        </div>
+                    </div>
+                    <t t-out="0"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="public_message" name="School Message">
+        <t t-call="ideal_school_management.public_layout">
+            <div class="card"><div class="card-body text-center py-5">
+                <h3 t-out="title"/>
+                <p class="text-muted mb-0" t-out="message"/>
+            </div></div>
+        </t>
+    </template>
+
+    <template id="public_admission_form" name="Online Admission">
+        <t t-call="ideal_school_management.public_layout">
+            <h3 class="mb-1">Online Admission Application</h3>
+            <p class="text-muted">Session <t t-out="year.name or ''"/>. Fields marked * are required.</p>
+            <div t-if="errors.get('form')" class="alert alert-danger" t-out="errors.get('form')"/>
+            <div t-if="errors and not errors.get('form')" class="alert alert-danger">Please correct the highlighted fields.</div>
+            <form action="/school/admission" method="post" enctype="multipart/form-data" class="o_ism_admission_form">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="card mb-3"><div class="card-body">
+                    <h5>Admission For</h5>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" for="class_id">Class *</label>
+                            <select name="class_id" id="class_id" t-attf-class="form-select #{'is-invalid' if errors.get('class_id') else ''}" required="required">
+                                <option value="">Choose...</option>
+                                <option t-foreach="classes" t-as="c" t-att-value="c.id" t-att-selected="str(c.id) == str(form.get('class_id'))" t-att-data-groups="'1' if c.has_groups else '0'" t-out="c.name"/>
+                            </select>
+                            <div class="invalid-feedback" t-out="errors.get('class_id')"/>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="shift">Shift</label>
+                            <select name="shift" id="shift" class="form-select">
+                                <option t-foreach="shifts" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('shift')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="version">Version</label>
+                            <select name="version" id="version" class="form-select">
+                                <option t-foreach="versions" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('version')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="group">Group (Class 9-12)</label>
+                            <select name="group" id="group" class="form-select">
+                                <option value="">-</option>
+                                <option t-foreach="groups" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('group')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                    </div>
+                </div></div>
+
+                <div class="card mb-3"><div class="card-body">
+                    <h5>Student</h5>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="student_name">Name (English) *</label>
+                            <input type="text" name="student_name" id="student_name" maxlength="128" required="required" t-att-value="form.get('student_name')"
+                                   t-attf-class="form-control #{'is-invalid' if errors.get('student_name') else ''}"/>
+                            <div class="invalid-feedback" t-out="errors.get('student_name')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="name_bn">নাম (বাংলা)</label>
+                            <input type="text" name="name_bn" id="name_bn" maxlength="128" class="form-control" t-att-value="form.get('name_bn')"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="date_of_birth">Date of Birth *</label>
+                            <input type="date" name="date_of_birth" id="date_of_birth" required="required" t-att-value="form.get('date_of_birth')"
+                                   t-attf-class="form-control #{'is-invalid' if errors.get('date_of_birth') else ''}"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="gender">Gender</label>
+                            <select name="gender" id="gender" class="form-select">
+                                <option t-foreach="genders" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('gender')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="religion">Religion</label>
+                            <select name="religion" id="religion" class="form-select">
+                                <option t-foreach="religions" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('religion')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="birth_reg_no">Birth Reg. No.</label>
+                            <input type="text" name="birth_reg_no" id="birth_reg_no" inputmode="numeric" maxlength="17" t-att-value="form.get('birth_reg_no')"
+                                   t-attf-class="form-control #{'is-invalid' if errors.get('birth_reg_no') else ''}"/>
+                            <div class="invalid-feedback" t-out="errors.get('birth_reg_no')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="previous_school">Previous School</label>
+                            <input type="text" name="previous_school" id="previous_school" maxlength="128" class="form-control" t-att-value="form.get('previous_school')"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="previous_class">Previous Class</label>
+                            <input type="text" name="previous_class" id="previous_class" maxlength="64" class="form-control" t-att-value="form.get('previous_class')"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="previous_result">Previous Result</label>
+                            <input type="text" name="previous_result" id="previous_result" maxlength="64" class="form-control" placeholder="e.g. GPA 4.75" t-att-value="form.get('previous_result')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="photo">Photo (max 2 MB)</label>
+                            <input type="file" name="photo" id="photo" accept="image/*" t-attf-class="form-control #{'is-invalid' if errors.get('photo') else ''}"/>
+                            <div class="invalid-feedback" t-out="errors.get('photo')"/>
+                        </div>
+                    </div>
+                </div></div>
+
+                <div class="card mb-3"><div class="card-body">
+                    <h5>Parents &amp; Guardian</h5>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="father_name">Father's Name</label>
+                            <input type="text" name="father_name" id="father_name" maxlength="128" class="form-control" t-att-value="form.get('father_name')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="mother_name">Mother's Name</label>
+                            <input type="text" name="mother_name" id="mother_name" maxlength="128" class="form-control" t-att-value="form.get('mother_name')"/>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label class="form-label" for="guardian_name">Guardian Name *</label>
+                            <input type="text" name="guardian_name" id="guardian_name" maxlength="128" required="required" t-att-value="form.get('guardian_name')"
+                                   t-attf-class="form-control #{'is-invalid' if errors.get('guardian_name') else ''}"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="guardian_relation">Relation</label>
+                            <select name="guardian_relation" id="guardian_relation" class="form-select">
+                                <option t-foreach="relations" t-as="o" t-att-value="o[0]" t-att-selected="o[0] == form.get('guardian_relation')" t-out="o[1]"/>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label" for="guardian_mobile">Mobile (WhatsApp) *</label>
+                            <input type="tel" name="guardian_mobile" id="guardian_mobile" required="required" placeholder="01XXXXXXXXX" t-att-value="form.get('guardian_mobile')"
+                                   t-attf-class="form-control #{'is-invalid' if errors.get('guardian_mobile') else ''}"/>
+                            <div class="invalid-feedback" t-out="errors.get('guardian_mobile')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="guardian_email">E-mail</label>
+                            <input type="email" name="guardian_email" id="guardian_email" maxlength="128" class="form-control" t-att-value="form.get('guardian_email')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="guardian_occupation">Occupation</label>
+                            <input type="text" name="guardian_occupation" id="guardian_occupation" maxlength="64" class="form-control" t-att-value="form.get('guardian_occupation')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="present_address">Present Address</label>
+                            <input type="text" name="present_address" id="present_address" maxlength="200" class="form-control" placeholder="House, road, village" t-att-value="form.get('present_address')"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="upazila">Upazila / Thana</label>
+                            <input type="text" name="upazila" id="upazila" maxlength="64" class="form-control" t-att-value="form.get('upazila')"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="district">District</label>
+                            <input type="text" name="district" id="district" maxlength="64" class="form-control" t-att-value="form.get('district')"/>
+                        </div>
+                    </div>
+                </div></div>
+                <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="public_admission_done" name="Application Received">
+        <t t-call="ideal_school_management.public_layout">
+            <div class="card"><div class="card-body text-center py-5">
+                <i class="fa fa-check-circle fa-4x text-success mb-3"/>
+                <h3>Application received</h3>
+                <p>Your application number is <b t-out="application.name"/>.</p>
+                <p class="text-muted mb-0">The school will contact you on <b t-out="application.guardian_mobile"/> about the admission test and fees.</p>
+            </div></div>
+        </t>
+    </template>
+
+    <template id="public_result_search" name="Result Search">
+        <t t-call="ideal_school_management.public_layout">
+            <h3>Find a Result</h3>
+            <form action="/school/result" method="post" class="row g-2 mb-4">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="col-12 col-md-4"><input type="text" name="student_code" class="form-control" placeholder="Student ID" required="required" t-att-value="student_code"/></div>
+                <div class="col-12 col-md-4"><input type="date" name="date_of_birth" class="form-control" required="required" t-att-value="date_of_birth"/></div>
+                <div class="col-12 col-md-2 d-grid"><button type="submit" class="btn btn-primary">Search</button></div>
+            </form>
+            <div t-if="error" class="alert alert-danger" t-out="error"/>
+            <t t-if="results is not None and not error">
+                <h5><t t-out="student.name"/> <small class="text-muted"><t t-out="student.class_id.name"/>, Roll <t t-out="student.roll_no"/></small></h5>
+                <div t-if="not results" class="alert alert-info">No published result.</div>
+                <div t-else="" class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Exam</th><th class="text-end">Marks</th><th class="text-end">GPA</th><th class="text-center">Grade</th><th class="text-center">Result</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="results" t-as="r">
+                                <td t-out="r.exam_id.name"/>
+                                <td class="text-end" t-out="'%g / %g' % (r.total_marks, r.total_full_marks)"/>
+                                <td class="text-end fw-bold" t-out="'%.2f' % r.gpa"/>
+                                <td class="text-center" t-out="r.grade_id.name"/>
+                                <td class="text-center" t-out="'Passed' if r.result == 'pass' else 'Failed'"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="public_certificate_verify" name="Certificate Verification">
+        <t t-call="ideal_school_management.public_layout">
+            <div t-if="cert and cert.state == 'issued'" class="card border-success"><div class="card-body">
+                <h3 class="text-success"><i class="fa fa-check-circle me-2"/>Genuine certificate</h3>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted">Certificate</td><td t-out="cert.type_id.name"/></tr>
+                    <tr><td class="text-muted">Serial No.</td><td t-out="cert.name"/></tr>
+                    <tr><td class="text-muted">Student</td><td t-out="cert.student_id.name"/></tr>
+                    <tr><td class="text-muted">Student ID</td><td t-out="cert.student_id.student_code"/></tr>
+                    <tr><td class="text-muted">Class</td><td t-out="cert.class_id.name"/></tr>
+                    <tr><td class="text-muted">Issued on</td><td t-out="cert.issue_date.strftime('%d %B %Y')"/></tr>
+                </table>
+            </div></div>
+            <div t-elif="cert" class="card border-danger"><div class="card-body">
+                <h3 class="text-danger"><i class="fa fa-ban me-2"/>Certificate cancelled</h3>
+                <p class="mb-0">Serial <b t-out="cert.name"/> was cancelled by the institution and is not valid.</p>
+            </div></div>
+            <div t-else="" class="card border-danger"><div class="card-body">
+                <h3 class="text-danger"><i class="fa fa-times-circle me-2"/>Not found</h3>
+                <p class="mb-0">No certificate matches the code <b t-out="code"/>.</p>
+            </div></div>
+        </t>
+    </template>
+</odoo>

@@ -116,6 +116,13 @@ header .miyako_navbar {
         font-size: 1.4rem;
         box-shadow: 0 6px 14px rgba($mk-orange, 0.35);
     }
+    .miyako_brand_mark_img {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        object-fit: contain;
+        box-shadow: 0 6px 14px rgba($mk-blue, 0.28);
+    }
     .miyako_brand_text { display: flex; flex-direction: column; line-height: 1; }
     .miyako_brand_name {
         font-size: 1.55rem;
@@ -231,6 +238,7 @@ header .miyako_navbar {
 // Mobile header brand size
 .o_header_mobile .miyako_brand {
     .miyako_brand_mark { width: 36px; height: 36px; font-size: 1.1rem; }
+    .miyako_brand_mark_img { width: 38px; height: 38px; border-radius: 10px; }
     .miyako_brand_name { font-size: 1.2rem; }
     .miyako_brand_tag { font-size: 0.6rem; }
 }
@@ -315,6 +323,24 @@ header .miyako_navbar {
     transform: translateY(-50%);
     font-size: 15rem !important;
     color: rgba(#fff, 0.13);
+}
+
+.miyako_slide_product {
+    position: absolute;
+    z-index: 1;
+    right: 7%;
+    top: 50%;
+    transform: translateY(-50%) rotate(-2deg);
+    width: 36%;
+    max-width: 320px;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border-radius: 22px;
+    padding: 10px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s;
+    img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+    &:hover { transform: translateY(-50%) rotate(0deg) scale(1.03); }
 }
 
 .miyako_side_banner {
@@ -891,6 +917,8 @@ header .miyako_navbar {
     .miyako_slide_content { padding: 36px 28px; }
     .miyako_slide_title { font-size: 1.7rem; }
     .miyako_slide_icon { font-size: 9rem !important; }
+    .miyako_slide_product { width: 34%; right: 4%; padding: 6px; border-radius: 14px; }
+    .miyako_slide:has(.miyako_slide_product) .miyako_slide_content { max-width: 62%; }
     .miyako_trust { grid-template-columns: 1fr; }
 }
 
@@ -900,4 +928,166 @@ header .miyako_navbar {
     .miyako_cat_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .miyako_product_page .miyako_cta_row { flex-wrap: wrap !important; }
     .miyako_wa_float { right: 14px; bottom: 14px; }
+    .miyako_slide_product { display: none; }
+    .miyako_slide:has(.miyako_slide_product) .miyako_slide_content { max-width: none; }
+}
+
+// ==========================================================================
+// Header: no wrapping at laptop widths + compact sticky header on scroll
+// ==========================================================================
+.miyako_header {
+    .miyako_brand { flex-shrink: 0; white-space: nowrap; }
+    .miyako_topbar_links a,
+    .miyako_nav_help,
+    .miyako_menu .nav-link,
+    .miyako_cat_btn,
+    .miyako_icon_label { white-space: nowrap; }
+    .miyako_topbar_notice { min-width: 0; }
+    .miyako_menu { flex-wrap: nowrap; }
+    .miyako_nav_help { flex-shrink: 0; margin-left: 12px; }
+    .miyako_topbar, .miyako_mainbar { transition: padding 0.2s ease; }
+    .miyako_brand_mark_img, .miyako_brand_name { transition: all 0.2s ease; }
+}
+
+// 992px - 1199px: drop the less important items so nothing wraps or overflows
+@media (max-width: 1199.98px) {
+    .miyako_header {
+        .miyako_tb_optional { display: none; }
+        .miyako_nav_help { display: none; }
+        .miyako_mainbar .container { gap: 1rem !important; }
+        .miyako_cat_dropdown { margin-right: 6px; }
+        .miyako_cat_dropdown .miyako_cat_btn { min-width: 0; padding: 13px 16px; }
+        .miyako_navrow .miyako_menu .nav-link { padding: 13px 12px !important; }
+        .miyako_brand_name { font-size: 1.35rem; }
+        .miyako_brand_tag { letter-spacing: 0.22em; }
+        .miyako_brand_mark_img { width: 42px; height: 42px; }
+    }
+}
+
+// Sticky (scrolled) header: hide the thin top bar and slim the logo row
+header#top.o_header_is_scrolled .miyako_header {
+    .miyako_topbar { display: none; }
+    .miyako_mainbar { padding-top: 8px; padding-bottom: 8px; }
+    .miyako_brand_mark_img { width: 38px; height: 38px; border-radius: 10px; }
+    .miyako_brand_mark { width: 38px; height: 38px; font-size: 1.15rem; }
+    .miyako_brand_name { font-size: 1.25rem; }
+    .miyako_brand_tag { font-size: 0.62rem; margin-top: 2px; }
+    .miyako_search_input { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .miyako_navrow .o_main_nav { min-height: 42px; }
+    .miyako_navrow .miyako_menu .nav-link { padding-top: 10px !important; padding-bottom: 10px !important; }
+    .miyako_cat_dropdown .miyako_cat_btn { padding-top: 10px; padding-bottom: 10px; }
+}
+header#top.o_header_is_scrolled { box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12); }
+
+// ==========================================================================
+// Responsive hardening (19.0.1.1.0)
+// ==========================================================================
+// The Website editor's "logo height when scrolled" option writes
+//   .o_header_affixed.o_header_is_scrolled .navbar-brand img { height: <value> }
+// (15rem on box_shop). That stretched the header emblem to 240px on phones, so the
+// sticky header grew to ~256px and covered the page. Lock every logo size here,
+// in every header state, so the header height never jumps.
+header#top {
+    .navbar-brand { min-width: 0; }
+
+    // Emblem of the text logo
+    .miyako_brand .miyako_brand_mark_img {
+        width: 48px !important;
+        height: 48px !important;
+        max-width: none !important;
+        max-height: none !important;
+        flex: 0 0 auto;
+    }
+    // Image logo (when "text logo" is switched off): cap the height
+    .navbar-brand.logo img,
+    .navbar-brand:not(.miyako_brand) img {
+        width: auto !important;
+        max-height: 60px !important;
+        object-fit: contain;
+    }
+
+    // Mobile / tablet header (below 992px)
+    .o_header_mobile {
+        .miyako_brand {
+            max-width: calc(100% - 96px);
+            .miyako_brand_mark_img { width: 38px !important; height: 38px !important; }
+            .miyako_brand_text { min-width: 0; overflow: hidden; }
+            .miyako_brand_name, .miyako_brand_tag { overflow: hidden; text-overflow: ellipsis; }
+        }
+        .navbar-brand.logo img,
+        .navbar-brand:not(.miyako_brand) img { max-height: 40px !important; }
+    }
+
+    // Scrolled (sticky) state
+    &.o_header_is_scrolled {
+        .miyako_brand .miyako_brand_mark_img { width: 38px !important; height: 38px !important; }
+        .navbar-brand.logo img,
+        .navbar-brand:not(.miyako_brand) img { max-height: 44px !important; }
+        .o_header_mobile {
+            .miyako_brand .miyako_brand_mark_img { width: 34px !important; height: 34px !important; }
+            .miyako_brand_name { font-size: 1.1rem; }
+            .miyako_brand_tag { font-size: 0.56rem; margin-top: 2px; }
+            .navbar-brand.logo img,
+            .navbar-brand:not(.miyako_brand) img { max-height: 36px !important; }
+        }
+    }
+}
+
+// Laptop widths: slightly smaller emblem (desktop header only)
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    header#top:not(.o_header_is_scrolled) .miyako_header .miyako_brand .miyako_brand_mark_img {
+        width: 42px !important;
+        height: 42px !important;
+    }
+}
+
+// Tablets: keep the carousel arrows clear of the slide text
+@media (max-width: 991.98px) {
+    .miyako_hero_carousel {
+        .carousel-control-prev, .carousel-control-next { width: 40px; }
+    }
+    .miyako_slide_content { padding-left: 48px; padding-right: 40px; }
+}
+
+// Small tablets and phones
+@media (max-width: 767.98px) {
+    .miyako_hero { padding-top: 14px; }
+    .miyako_slide { min-height: 0; }
+    .miyako_slide_content { padding: 28px 40px 28px 46px; }
+    .miyako_slide_title { font-size: 1.5rem; }
+    .miyako_slide_sub { font-size: 0.95rem; margin-bottom: 18px; }
+    .miyako_slide_icon { font-size: 7rem !important; }
+    .miyako_section { padding-top: 22px; }
+    .miyako_section_title { font-size: 1.15rem; }
+}
+
+// Phones
+@media (max-width: 575.98px) {
+    .miyako_slide_content .btn { padding: 0.55rem 1.4rem; font-size: 1rem; }
+    .miyako_service {
+        gap: 10px;
+        padding: 12px;
+        > .fa { width: 38px; height: 38px; flex-basis: 38px; font-size: 1.1rem; }
+        strong { font-size: 0.85rem; }
+        span { font-size: 0.74rem; }
+    }
+    .miyako_wa_float { padding: 10px; .fa { font-size: 1.6rem; } }
+}
+
+// Small phones (iPhone SE, Galaxy Fold, 320-374px)
+@media (max-width: 374.98px) {
+    header#top .o_header_mobile .miyako_brand {
+        gap: 7px;
+        .miyako_brand_name { font-size: 1.02rem; letter-spacing: 0.04em; }
+        .miyako_brand_tag { font-size: 0.52rem; letter-spacing: 0.2em; }
+    }
+    .miyako_slide_content { padding: 24px 38px 24px 44px; }
+    .miyako_slide_title { font-size: 1.3rem; }
+    .miyako_section_title { font-size: 1.05rem; }
+    .miyako_view_all { font-size: 0.82rem; }
+    .miyako_service {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
 }

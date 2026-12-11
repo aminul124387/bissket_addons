@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Academic year / session -->
+    <record id="view_ism_academic_year_list" model="ir.ui.view">
+        <field name="name">ism.academic.year.list</field>
+        <field name="model">ism.academic.year</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="is_current" widget="boolean_toggle"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ism_academic_year" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">ism.academic.year</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Class -->
+    <record id="view_ism_class_list" model="ir.ui.view">
+        <field name="name">ism.class.list</field>
+        <field name="model">ism.class</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="name_bn" optional="show"/>
+                <field name="code" optional="hide"/>
+                <field name="level"/>
+                <field name="has_groups" optional="show"/>
+                <field name="board_exam" optional="show"/>
+                <field name="class_teacher_id" optional="show"/>
+                <field name="capacity" optional="hide"/>
+                <field name="student_count" sum="Students"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ism_class_form" model="ir.ui.view">
+        <field name="name">ism.class.form</field>
+        <field name="model">ism.class</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_students" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                        <button name="action_generate_certificates" type="object" class="oe_stat_button" icon="fa-certificate"
+                                string="Certificates" groups="ideal_school_management.group_school_office"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Class Six"/></h1>
+                        <field name="name_bn" placeholder="বাংলা নাম"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="level"/>
+                        </group>
+                        <group>
+                            <field name="has_groups"/>
+                            <field name="board_exam" placeholder="PSC / JSC / SSC / HSC"/>
+                            <field name="class_teacher_id"/>
+                            <field name="capacity"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sections" name="sections">
+                            <field name="section_ids" context="{'default_class_id': id}">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="shift"/>
+                                    <field name="version"/>
+                                    <field name="teacher_id"/>
+                                    <field name="room"/>
+                                    <field name="capacity"/>
+                                    <field name="student_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Subjects" name="subjects">
+                            <field name="subject_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="subject_type"/>
+                                    <field name="group"/>
+                                    <field name="religion"/>
+                                    <field name="full_marks"/>
+                                    <field name="pass_marks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Certificates" name="certificates">
+                            <field name="certificate_type_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="needs_exam"/>
+                                    <field name="portal_request"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ism_class" model="ir.actions.act_window">
+        <field name="name">Classes</field>
+        <field name="res_model">ism.class</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Section -->
+    <record id="view_ism_section_list" model="ir.ui.view">
+        <field name="name">ism.section.list</field>
+        <field name="model">ism.section</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="class_id"/>
+                <field name="name"/>
+                <field name="shift"/>
+                <field name="version"/>
+                <field name="teacher_id"/>
+                <field name="room" optional="show"/>
+                <field name="capacity" optional="show"/>
+                <field name="student_count" sum="Students"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ism_section_search" model="ir.ui.view">
+        <field name="name">ism.section.search</field>
+        <field name="model">ism.section</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="teacher_id"/>
+                <filter name="morning" string="Morning Shift" domain="[('shift', '=', 'morning')]"/>
+                <filter name="day" string="Day Shift" domain="[('shift', '=', 'day')]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ism_section" model="ir.actions.act_window">
+        <field name="name">Sections</field>
+        <field name="res_model">ism.section</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Subject -->
+    <record id="view_ism_subject_list" model="ir.ui.view">
+        <field name="name">ism.subject.list</field>
+        <field name="model">ism.subject</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="name_bn" optional="hide"/>
+                <field name="subject_type"/>
+                <field name="group" optional="show"/>
+                <field name="religion" optional="hide"/>
+                <field name="gpa_group" optional="hide"/>
+                <field name="class_ids" widget="many2many_tags" optional="show"/>
+                <field name="full_marks"/>
+                <field name="pass_marks"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ism_subject_form" model="ir.ui.view">
+        <field name="name">ism.subject.form</field>
+        <field name="model">ism.subject</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Mathematics"/></h1>
+                        <field name="name_bn" placeholder="বাংলা নাম"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="subject_type"/>
+                            <field name="group" invisible="subject_type not in ('group', 'optional')"/>
+                            <field name="religion"/>
+                            <field name="gpa_group"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="class_ids" widget="many2many_tags"/>
+                            <field name="teacher_ids" widget="many2many_tags"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Marks Distribution">
+                        <group>
+                            <field name="full_marks"/>
+                            <field name="pass_marks"/>
+                        </group>
+                        <group>
+                            <label for="cq_full" string="Creative (CQ)"/>
+                            <div class="o_row"><field name="cq_full"/> pass <field name="cq_pass"/></div>
+                            <label for="mcq_full" string="MCQ"/>
+                            <div class="o_row"><field name="mcq_full"/> pass <field name="mcq_pass"/></div>
+                            <label for="practical_full" string="Practical"/>
+                            <div class="o_row"><field name="practical_full"/> pass <field name="practical_pass"/></div>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_ism_subject_search" model="ir.ui.view">
+        <field name="name">ism.subject.search</field>
+        <field name="model">ism.subject</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('name_bn', 'ilike', self)]"/>
+                <field name="class_ids"/>
+                <filter name="compulsory" string="Compulsory" domain="[('subject_type', '=', 'compulsory')]"/>
+                <filter name="optional" string="4th Subject" domain="[('subject_type', '=', 'optional')]"/>
+                <separator/>
+                <filter name="science" string="Science" domain="[('group', '=', 'science')]"/>
+                <filter name="business" string="Business" domain="[('group', '=', 'business')]"/>
+                <filter name="humanities" string="Humanities" domain="[('group', '=', 'humanities')]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'subject_type'}"/>
+                    <filter name="group_group" string="Group" context="{'group_by': 'group'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ism_subject" model="ir.actions.act_window">
+        <field name="name">Subjects</field>
+        <field name="res_model">ism.subject</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Grade -->
+    <record id="view_ism_grade_list" model="ir.ui.view">
+        <field name="name">ism.grade.list</field>
+        <field name="model">ism.grade</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="min_percent"/>
+                <field name="max_percent"/>
+                <field name="gpa"/>
+                <field name="min_gpa"/>
+                <field name="remark"/>
+                <field name="is_fail"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ism_grade" model="ir.actions.act_window">
+        <field name="name">Grading System (GPA 5.00)</field>
+        <field name="res_model">ism.grade</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Exam type -->
+    <record id="view_ism_exam_type_list" model="ir.ui.view">
+        <field name="name">ism.exam.type.list</field>
+        <field name="model">ism.exam.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="fee_type_id"/>
+                <field name="publish_to_portal"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ism_exam_type" model="ir.actions.act_window">
+        <field name="name">Exam Types</field>
+        <field name="res_model">ism.exam.type</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

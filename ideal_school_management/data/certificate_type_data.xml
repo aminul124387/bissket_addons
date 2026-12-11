@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cert_type_testimonial" model="ism.certificate.type">
+        <field name="name">Testimonial</field>
+        <field name="name_bn">প্রশংসাপত্র</field>
+        <field name="code">TEST</field>
+        <field name="sequence">10</field>
+        <field name="title">TESTIMONIAL</field>
+        <field name="needs_exam" eval="True"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_10'), ref('class_12')])]"/>
+        <field name="body" type="html">
+<p>This is to certify that <b>{student_name}</b>, son/daughter of <b>{father_name}</b> and <b>{mother_name}</b>,
+was a regular student of this institution. {He_She} appeared in the <b>{exam}</b> from this institution in
+{group} group, bearing Student ID <b>{student_id}</b> and Board Registration No. <b>{board_registration_no}</b>,
+and passed obtaining <b>GPA {gpa}</b> (Grade {grade}). {His_Her} date of birth is <b>{date_of_birth}</b>.</p>
+<p>To the best of my knowledge, {he_she} did not take part in any activity subversive of the state or of discipline.
+{He_She} bears a good moral character. I wish {him_her} every success in life.</p>
+        </field>
+    </record>
+
+    <record id="cert_type_transfer" model="ism.certificate.type">
+        <field name="name">Transfer Certificate</field>
+        <field name="name_bn">ছাড়পত্র (টিসি)</field>
+        <field name="code">TC</field>
+        <field name="sequence">20</field>
+        <field name="title">TRANSFER CERTIFICATE</field>
+        <field name="require_no_due" eval="True"/>
+        <field name="on_issue">transferred</field>
+        <field name="fee_type_id" ref="fee_type_certificate"/>
+        <field name="body" type="html">
+<p>This is to certify that <b>{student_name}</b>, son/daughter of <b>{father_name}</b> and <b>{mother_name}</b>,
+Student ID <b>{student_id}</b>, was a student of <b>{class}</b> (Section {section}, Roll {roll}) of this institution
+in session {session}. {His_Her} date of birth according to the admission register is <b>{date_of_birth}</b>.</p>
+<p>{He_She} has paid all dues of the institution up to the date of leaving. This transfer certificate is issued on
+the request of the guardian. I wish {him_her} all success.</p>
+        </field>
+    </record>
+
+    <record id="cert_type_character" model="ism.certificate.type">
+        <field name="name">Character Certificate</field>
+        <field name="name_bn">চারিত্রিক সনদপত্র</field>
+        <field name="code">CHAR</field>
+        <field name="sequence">30</field>
+        <field name="title">CHARACTER CERTIFICATE</field>
+        <field name="body" type="html">
+<p>This is to certify that <b>{student_name}</b>, son/daughter of <b>{father_name}</b>, Student ID <b>{student_id}</b>,
+is a student of <b>{class}</b> of this institution in session {session}.</p>
+<p>As far as I know, {he_she} bears a good moral character and is not involved in any activity against the state or
+discipline. I wish {him_her} a bright future.</p>
+        </field>
+    </record>
+
+    <record id="cert_type_study" model="ism.certificate.type">
+        <field name="name">Studentship Certificate</field>
+        <field name="name_bn">অধ্যয়ন প্রত্যয়নপত্র</field>
+        <field name="code">STUDY</field>
+        <field name="sequence">40</field>
+        <field name="title">STUDENTSHIP CERTIFICATE</field>
+        <field name="body" type="html">
+<p>This is to certify that <b>{student_name}</b>, son/daughter of <b>{father_name}</b> and <b>{mother_name}</b>,
+is a regular student of <b>{class}</b>, Section {section}, Roll <b>{roll}</b> (Student ID {student_id}) of this
+institution in session {session}. {His_Her} date of birth is <b>{date_of_birth}</b>.</p>
+<p>This certificate is issued on request for official purposes.</p>
+        </field>
+    </record>
+
+    <record id="cert_type_promotion" model="ism.certificate.type">
+        <field name="name">Class Completion Certificate</field>
+        <field name="name_bn">শ্রেণি উত্তীর্ণ সনদ</field>
+        <field name="code">PROM</field>
+        <field name="sequence">50</field>
+        <field name="title">CERTIFICATE OF CLASS COMPLETION</field>
+        <field name="needs_exam" eval="True"/>
+        <field name="portal_request" eval="False"/>
+        <field name="class_ids" eval="[(6, 0, [ref('class_play'), ref('class_nursery'), ref('class_kg'), ref('class_1'), ref('class_2'), ref('class_3'), ref('class_4'), ref('class_5'), ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_11')])]"/>
+        <field name="body" type="html">
+<p>This is to certify that <b>{student_name}</b>, Student ID <b>{student_id}</b>, Roll {roll}, has successfully
+completed <b>{class}</b> in session {session}, obtaining <b>GPA {gpa}</b> (Grade {grade}) in the {exam}, and is
+promoted to the next class.</p>
+<p>We congratulate {him_her} and wish {him_her} continued success.</p>
+        </field>
+    </record>
+
+    <record id="cert_type_merit" model="ism.certificate.type">
+        <field name="name">Certificate of Merit</field>
+        <field name="name_bn">মেধা সনদ</field>
+        <field name="code">MERIT</field>
+        <field name="sequence">60</field>
+        <field name="title">CERTIFICATE OF MERIT</field>
+        <field name="needs_exam" eval="True"/>
+        <field name="portal_request" eval="False"/>
+        <field name="border_color">#B8860B</field>
+        <field name="body" type="html">
+<p>This certificate is proudly presented to <b>{student_name}</b> of <b>{class}</b> (Roll {roll}) for outstanding
+performance in the <b>{exam}</b>, achieving <b>GPA {gpa}</b> (Grade {grade}).</p>
+<p>Keep up the excellent work!</p>
+        </field>
+    </record>
+</odoo>

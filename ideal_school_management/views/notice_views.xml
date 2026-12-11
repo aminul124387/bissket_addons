@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_notice_form" model="ir.ui.view">
+        <field name="name">ism.notice.form</field>
+        <field name="model">ism.notice</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary" invisible="state != 'draft'"
+                            groups="ideal_school_management.group_school_office"/>
+                    <button name="action_archive_notice" type="object" string="Archive" invisible="state != 'published'"
+                            groups="ideal_school_management.group_school_office"/>
+                    <button name="action_draft" type="object" string="Back to Draft" invisible="state == 'draft'"
+                            groups="ideal_school_management.group_school_office"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_whatsapp" type="object" class="oe_stat_button" icon="fa-whatsapp"
+                                invisible="not whatsapp_count" groups="ideal_school_management.group_school_office">
+                            <field name="whatsapp_count" widget="statinfo" string="WhatsApp"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Pinned" bg_color="text-bg-warning" invisible="not pinned"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Half-yearly exam routine published" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="expiry_date"/>
+                            <field name="pinned"/>
+                        </group>
+                        <group>
+                            <field name="audience" readonly="state != 'draft'"/>
+                            <field name="class_ids" widget="many2many_tags" invisible="audience != 'classes'" readonly="state != 'draft'"/>
+                            <field name="section_ids" widget="many2many_tags" invisible="audience != 'classes'" readonly="state != 'draft'"/>
+                            <field name="student_count" invisible="audience == 'teachers'"/>
+                            <field name="notify_whatsapp" invisible="audience == 'teachers'" readonly="state != 'draft'"/>
+                            <field name="published_by" invisible="not published_by"/>
+                        </group>
+                    </group>
+                    <field name="body" placeholder="Write the notice..." readonly="state != 'draft'"/>
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_ism_notice_list" model="ir.ui.view">
+        <field name="name">ism.notice.list</field>
+        <field name="model">ism.notice</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'archived'" decoration-info="state == 'draft'">
+                <field name="pinned" widget="boolean_favorite" nolabel="1"/>
+                <field name="date"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="audience"/>
+                <field name="expiry_date" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ism_notice_kanban" model="ir.ui.view">
+        <field name="name">ism.notice.kanban</field>
+        <field name="model">ism.notice</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="pinned"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <i class="fa fa-thumb-tack text-warning" t-if="record.pinned.raw_value" title="Pinned"/>
+                        </div>
+                        <div class="text-muted small"><field name="date"/> · <field name="category"/></div>
+                        <div class="mt-1"><field name="audience"/></div>
+                        <field name="state" widget="badge" class="mt-1"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_ism_notice_search" model="ir.ui.view">
+        <field name="name">ism.notice.search</field>
+        <field name="model">ism.notice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="class_ids"/>
+                <filter name="visible" string="On Notice Board" domain="[('is_visible', '=', True)]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="archived" string="Archived" domain="[('state', '=', 'archived')]"/>
+                <group>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_audience" string="Audience" context="{'group_by': 'audience'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ism_notice" model="ir.actions.act_window">
+        <field name="name">Notice Board</field>
+        <field name="res_model">ism.notice</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Publish a notice</p>
+            <p>Notices appear on the parent portal for the chosen audience, and guardians get them in the
+               WhatsApp outbox when they are published.</p>
+        </field>
+    </record>
+</odoo>

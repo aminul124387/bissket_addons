@@ -6,6 +6,8 @@ from odoo.http import request
 
 from odoo.addons.website.controllers.main import Website
 
+from .erp import ERP_CONTACT, ERP_PRODUCTS, _whatsapp_url
+
 _logger = logging.getLogger(__name__)
 
 
@@ -59,6 +61,9 @@ class MiyakoWebsite(Website):
             'category_rows': category_rows,
             'miyako_prices': prices,
             'main_object': website,
+            'erp_products': ERP_PRODUCTS,
+            'erp_contact': ERP_CONTACT,
+            'erp_whatsapp_url': _whatsapp_url,
         }
 
 

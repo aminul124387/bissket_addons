@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_certificate_type_list" model="ir.ui.view">
+        <field name="name">ism.certificate.type.list</field>
+        <field name="model">ism.certificate.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="name_bn" optional="show"/>
+                <field name="code"/>
+                <field name="class_ids" widget="many2many_tags" optional="show"/>
+                <field name="needs_exam"/>
+                <field name="require_no_due" optional="show"/>
+                <field name="portal_request" optional="show"/>
+                <field name="certificate_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_certificate_type_form" model="ir.ui.view">
+        <field name="name">ism.certificate.type.form</field>
+        <field name="model">ism.certificate.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Testimonial"/></h1>
+                        <field name="name_bn" placeholder="বাংলা নাম"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="title"/>
+                            <field name="class_ids" widget="many2many_tags" placeholder="All classes"/>
+                            <field name="sequence_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="needs_exam"/>
+                            <field name="require_no_due"/>
+                            <field name="on_issue"/>
+                            <field name="fee_type_id"/>
+                            <field name="portal_request"/>
+                            <field name="orientation"/>
+                            <field name="border_color" widget="color"/>
+                        </group>
+                    </group>
+                    <label for="body" string="Certificate Text"/>
+                    <field name="body" options="{'codeview': true}"/>
+                    <div class="text-muted small mt-2">
+                        Placeholders: {student_name} {student_name_bn} {student_id} {father_name} {mother_name} {class}
+                        {section} {roll} {group} {session} {date_of_birth} {board_registration_no} {exam} {gpa} {grade}
+                        {issue_date} {school} {eiin} {he_she} {He_She} {his_her} {His_Her} {him_her}
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ism_certificate_type" model="ir.actions.act_window">
+        <field name="name">Certificate Types</field>
+        <field name="res_model">ism.certificate.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_ism_certificate_list" model="ir.ui.view">
+        <field name="name">ism.certificate.list</field>
+        <field name="model">ism.certificate</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_issue" type="object" string="Issue"/>
+                    <button name="action_print" type="object" string="Print"/>
+                </header>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="student_id"/>
+                <field name="class_id"/>
+                <field name="section_id" optional="hide"/>
+                <field name="issue_date"/>
+                <field name="requested_by" optional="show"/>
+                <field name="purpose" optional="hide"/>
+                <field name="state" widget="badge" decoration-warning="state == 'requested'" decoration-success="state == 'issued'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_certificate_form" model="ir.ui.view">
+        <field name="name">ism.certificate.form</field>
+        <field name="model">ism.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary" invisible="state not in ('draft', 'requested')"/>
+                    <button name="action_print" type="object" string="Print" icon="fa-print" invisible="state != 'issued'"/>
+                    <button name="action_refresh_text" type="object" string="Refresh Text" invisible="state not in ('draft', 'requested')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancel'"/>
+                    <button name="action_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <field name="needs_exam" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="type_id" readonly="state == 'issued'"/>
+                            <field name="student_id" readonly="state == 'issued'"/>
+                            <field name="class_id"/>
+                            <field name="section_id"/>
+                            <field name="academic_year_id"/>
+                            <field name="result_id" invisible="not needs_exam" required="needs_exam" domain="[('student_id', '=', student_id), ('state', '=', 'published')]"/>
+                        </group>
+                        <group>
+                            <field name="issue_date"/>
+                            <field name="purpose"/>
+                            <field name="requested_by"/>
+                            <field name="issued_by_id" readonly="1"/>
+                            <field name="invoice_id" readonly="1" groups="ideal_school_management.group_school_office"/>
+                            <field name="verification_code" readonly="1"/>
+                            <field name="verification_url" widget="url" readonly="1"/>
+                        </group>
+                    </group>
+                    <label for="body" string="Text"/>
+                    <field name="body" readonly="state == 'issued'"/>
+                    <group><field name="remarks"/></group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_certificate_search" model="ir.ui.view">
+        <field name="name">ism.certificate.search</field>
+        <field name="model">ism.certificate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="type_id"/>
+                <field name="class_id"/>
+                <field name="verification_code"/>
+                <filter name="requested" string="Requests" domain="[('state', '=', 'requested')]"/>
+                <filter name="issued" string="Issued" domain="[('state', '=', 'issued')]"/>
+                <group>
+                    <filter name="group_type" string="Certificate" context="{'group_by': 'type_id'}"/>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_certificate" model="ir.actions.act_window">
+        <field name="name">Certificates</field>
+        <field name="res_model">ism.certificate</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Issue a certificate</p>
+            <p>Testimonial, Transfer Certificate (TC), character, studentship, class completion and merit certificates,
+                each with a QR code anyone can scan to verify. Use <b>Generate for a Class</b> to issue them in bulk.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,83 @@
+// Small backend touches for the School app
+.o_ism_att_counts .badge,
+.o_form_view .badge .o_field_widget {
+    font-size: .85rem;
+}
+.o_ism_exam_stats .fs-4 .o_field_widget { display: inline; }
+
+@media (max-width: 767.98px) {
+    // Attendance radio buttons wrap instead of overflowing on phones
+    .o_field_radio.o_horizontal .o_radio_item { margin-right: .5rem; }
+    .o_ism_att_counts { gap: .4rem !important; }
+}
+
+// ---------------------------------------------------------------------------
+// Roll call: Present / Late / Absent / Leave as one row of tap buttons
+// ---------------------------------------------------------------------------
+.o_ism_rollcall {
+    .o_field_radio > div { display: flex; flex-wrap: nowrap; gap: .25rem; }
+    .o_radio_item {
+        margin: 0 !important;
+        padding: 0;
+        min-height: 0;
+        .o_radio_input { position: absolute; opacity: 0; pointer-events: none; }
+        .form-check-label {
+            display: inline-block;
+            padding: .3rem .55rem;
+            border: 1px solid $border-color;
+            border-radius: 1rem;
+            font-size: .8rem;
+            line-height: 1.1;
+            white-space: nowrap;
+            cursor: pointer;
+            color: $body-color;
+            background: $white;
+        }
+        .o_radio_input:checked + .form-check-label { color: $white; font-weight: 600; }
+        .o_radio_input[data-value="present"]:checked + .form-check-label { background: $success; border-color: $success; }
+        .o_radio_input[data-value="late"]:checked + .form-check-label { background: $warning; border-color: $warning; color: $dark; }
+        .o_radio_input[data-value="absent"]:checked + .form-check-label { background: $danger; border-color: $danger; }
+        .o_radio_input[data-value="leave"]:checked + .form-check-label { background: $info; border-color: $info; }
+        .o_radio_input:disabled:not(:checked) + .form-check-label { opacity: .45; }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_ism_rollcall {
+        // phones: roll, name and the four status buttons; the list's computed widths are overridden
+        th[data-name="remark"], td[name="remark"] { display: none !important; }
+        th[data-name="roll_no"] { width: 2.6rem !important; }
+        th[data-name="status"] { width: 13.6rem !important; }
+        td[name="roll_no"] { padding-left: .2rem !important; padding-right: .2rem !important; }
+        td[name="student_id"] { white-space: normal !important; overflow-wrap: anywhere; }
+        td[name="status"] { overflow: visible !important; padding-left: .2rem !important; padding-right: .2rem !important; }
+        .o_radio_item .form-check-label { padding: .4rem .4rem; font-size: .72rem; }
+        .o_field_radio > div { gap: .2rem; }
+    }
+    // both sheets: full-width table, Student takes whatever the fixed columns leave
+    .o_ism_marks_sheet .o_list_table, .o_ism_rollcall .o_list_table {
+        width: 100% !important;
+        table-layout: fixed !important;
+    }
+    // marks sheet: roll, student, the marks to type and absent; a failed row still turns red
+    .o_ism_marks_sheet {
+        @each $f in section_id, full_marks, pass_marks, grade_id, gpa, obtained_marks, passed {
+            th[data-name="#{$f}"], td[name="#{$f}"] { display: none !important; }
+        }
+        th[data-name="roll_no"] { width: 2.6rem !important; }
+        th[data-name="student_id"] { width: 50% !important; }
+        th[data-name="marks"] { width: 4.4rem !important; }
+        th[data-name="is_absent"] { width: 2.4rem !important; }
+        td[name="student_id"] { white-space: normal !important; overflow-wrap: break-word; }
+        td[name="marks"] input, td[name="cq_marks"] input, td[name="mcq_marks"] input, td[name="practical_marks"] input { font-size: 1rem; }
+    }
+    .o_ism_marks_sheet.o_ism_marks_parts {
+        th[data-name="student_id"] { width: 30% !important; }
+        th[data-name="cq_marks"], th[data-name="mcq_marks"], th[data-name="practical_marks"] { width: 3.4rem !important; }
+    }
+    .o_ism_rollcall th[data-name="student_id"] { width: 34% !important; }
+    // card views
+    .o_ism_mobile_kanban .o_kanban_record { padding: .6rem .75rem; }
+    .o_ism_mobile_kanban .d-flex > :last-child:not(:first-child) { flex-shrink: 0; white-space: nowrap; }
+    .o_ism_mobile_kanban footer { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+}

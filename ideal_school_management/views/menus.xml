@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_school_root" name="School" sequence="6" web_icon="ideal_school_management,static/description/icon.png"
+              groups="group_school_teacher"/>
+
+    <menuitem id="menu_school_dashboard" name="Dashboard" parent="menu_school_root" action="action_ism_dashboard" sequence="1"/>
+
+    <menuitem id="menu_school_students" name="Students" parent="menu_school_root" sequence="10">
+        <menuitem id="menu_school_student" name="Students" action="action_ism_student" sequence="1"/>
+        <menuitem id="menu_school_guardian" name="Parents &amp; Guardians" action="action_ism_guardian" sequence="2"/>
+        <menuitem id="menu_school_admission" name="Admissions" action="action_ism_admission" sequence="3" groups="group_school_office"/>
+        <menuitem id="menu_school_teacher" name="Teachers" action="action_ism_teacher" sequence="4"/>
+    </menuitem>
+
+    <menuitem id="menu_school_attendance" name="Attendance" parent="menu_school_root" sequence="20">
+        <menuitem id="menu_school_attendance_sheet" name="Student Attendance" action="action_ism_attendance_sheet" sequence="1"/>
+        <menuitem id="menu_school_teacher_attendance" name="Teacher Attendance" action="action_ism_teacher_attendance" sequence="2" groups="group_school_office"/>
+        <menuitem id="menu_school_attendance_report" name="Attendance Report" action="action_ism_attendance_line" sequence="3"/>
+        <menuitem id="menu_school_leave_request" name="Leave Applications" action="action_ism_leave_request" sequence="4"/>
+    </menuitem>
+
+    <menuitem id="menu_school_routine" name="Class Routine" parent="menu_school_root" action="action_ism_routine_line" sequence="25"/>
+
+    <menuitem id="menu_school_exam" name="Exams &amp; Results" parent="menu_school_root" sequence="30">
+        <menuitem id="menu_school_exam_list" name="Exams" action="action_ism_exam" sequence="1"/>
+        <menuitem id="menu_school_marks_entry" name="Marks Entry" action="action_ism_marks_entry" sequence="2"/>
+        <menuitem id="menu_school_results" name="Results" action="action_ism_exam_result" sequence="3"/>
+    </menuitem>
+
+    <menuitem id="menu_school_homework" name="Homework" parent="menu_school_root" sequence="40">
+        <menuitem id="menu_school_homework_list" name="Homework" action="action_ism_homework" sequence="1"/>
+        <menuitem id="menu_school_homework_submission" name="Submissions" action="action_ism_homework_submission" sequence="2"/>
+    </menuitem>
+
+    <menuitem id="menu_school_meeting" name="Meetings" parent="menu_school_root" sequence="50">
+        <menuitem id="menu_school_meeting_list" name="Meetings" action="action_ism_meeting" sequence="1"/>
+        <menuitem id="menu_school_meeting_slot" name="Meeting Slots" action="action_ism_meeting_slot" sequence="2"/>
+        <menuitem id="menu_school_meeting_slot_generate" name="Create Slots" action="action_ism_meeting_slot_generate" sequence="3"/>
+    </menuitem>
+
+    <menuitem id="menu_school_fees" name="Fees" parent="menu_school_root" sequence="60" groups="group_school_office">
+        <menuitem id="menu_school_fee_collection" name="Fee Collection" action="action_ism_fee_invoice" sequence="1"/>
+        <menuitem id="menu_school_fee_due" name="Fee Due" action="action_ism_fee_due" sequence="2"/>
+        <menuitem id="menu_school_fee_generate" name="Bill Fees" action="action_ism_fee_generate" sequence="3"/>
+    </menuitem>
+
+    <menuitem id="menu_school_certificates" name="Certificates" parent="menu_school_root" sequence="70" groups="group_school_office">
+        <menuitem id="menu_school_certificate_list" name="Certificates" action="action_ism_certificate" sequence="1"/>
+        <menuitem id="menu_school_certificate_generate" name="Generate for a Class" action="action_ism_certificate_generate" sequence="2"/>
+    </menuitem>
+
+    <menuitem id="menu_school_notice" name="Notice Board" parent="menu_school_root" action="action_ism_notice" sequence="75"/>
+
+    <menuitem id="menu_school_whatsapp" name="WhatsApp Outbox" parent="menu_school_root" action="action_ism_whatsapp_message" sequence="80" groups="group_school_office"/>
+
+    <menuitem id="menu_school_config" name="Configuration" parent="menu_school_root" sequence="100" groups="group_school_manager">
+        <menuitem id="menu_school_settings" name="Settings" action="action_ism_config_settings" sequence="1"/>
+        <menuitem id="menu_school_academic_year" name="Sessions" action="action_ism_academic_year" sequence="10"/>
+        <menuitem id="menu_school_class" name="Classes" action="action_ism_class" sequence="11"/>
+        <menuitem id="menu_school_section" name="Sections" action="action_ism_section" sequence="12"/>
+        <menuitem id="menu_school_subject" name="Subjects" action="action_ism_subject" sequence="13"/>
+        <menuitem id="menu_school_period" name="Periods" action="action_ism_period" sequence="14"/>
+        <menuitem id="menu_school_grade" name="Grading System" action="action_ism_grade" sequence="20"/>
+        <menuitem id="menu_school_exam_type" name="Exam Types" action="action_ism_exam_type" sequence="21"/>
+        <menuitem id="menu_school_fee_type" name="Fee Structure" action="action_ism_fee_type" sequence="30"/>
+        <menuitem id="menu_school_certificate_type" name="Certificate Types" action="action_ism_certificate_type" sequence="40"/>
+    </menuitem>
+</odoo>

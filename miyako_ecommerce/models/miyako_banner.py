@@ -13,6 +13,9 @@ class MiyakoHomeBanner(models.Model):
         max_width=1920, max_height=1080,
         help="Hero slide: wide image (about 1600x600). Promo tile: about 800x400. "
              "Without an image a coloured background is used.")
+    product_image = fields.Image(
+        'Product Picture', max_width=1024, max_height=1024,
+        help="Optional product photo shown in a white card on the right side of a Main Slider banner.")
     button_text = fields.Char(default='Shop Now', translate=True)
     button_url = fields.Char(default='/shop')
     position = fields.Selection(

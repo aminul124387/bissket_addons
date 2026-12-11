@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mark sheet: one page per student -->
+    <template id="report_marksheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size:10.5pt;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'ACADEMIC TRANSCRIPT'"/>
+                            <t t-set="subtitle" t-value="'%s - Session %s' % (o.exam_id.name, o.academic_year_id.name or '')"/>
+                        </t>
+                        <table style="width:100%; margin-bottom:8px;">
+                            <tr>
+                                <td style="width:42%;"><b>Name:</b> <t t-out="o.student_id.name"/></td>
+                                <td><b>Student ID:</b> <t t-out="o.student_code"/></td>
+                                <td rowspan="4" style="text-align:right; width:85px;">
+                                    <img t-if="o.student_id.image_128" t-att-src="image_data_uri(o.student_id.image_128)" style="width:78px; border:1px solid #ccc;" alt="Photo"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><b>Father:</b> <t t-out="o.student_id.father_name or ''"/></td>
+                                <td><b>Class:</b> <t t-out="o.class_id.name"/><t t-if="o.section_id"> (<t t-out="o.section_id.name"/>)</t></td>
+                            </tr>
+                            <tr>
+                                <td><b>Mother:</b> <t t-out="o.student_id.mother_name or ''"/></td>
+                                <td><b>Roll:</b> <t t-out="o.roll_no"/><t t-if="o.group"> | <b>Group:</b> <t t-out="dict(o._fields['group'].selection).get(o.group)"/></t></td>
+                            </tr>
+                            <tr>
+                                <td><b>Date of Birth:</b> <t t-out="o.student_id.date_of_birth and o.student_id.date_of_birth.strftime('%d-%m-%Y') or ''"/></td>
+                                <td><b>Attendance:</b> <t t-out="str(round(o.attendance_rate, 1)) + '%'"/></td>
+                            </tr>
+                        </table>
+                        <t t-set="units" t-value="o._gpa_units()"/>
+                        <table class="table table-bordered table-sm" style="width:100%; font-size:9.5pt;">
+                            <thead>
+                                <tr style="background:#0A3D62; color:#fff;">
+                                    <th>Code</th>
+                                    <th>Subject</th>
+                                    <th class="text-end">Full</th>
+                                    <th class="text-end">CQ</th>
+                                    <th class="text-end">MCQ</th>
+                                    <th class="text-end">Prac.</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Highest</th>
+                                    <th class="text-center">Grade</th>
+                                    <th class="text-end">GP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="units" t-as="u">
+                                    <tr t-foreach="u['lines']" t-as="l" t-att-style="'background:#FDECEA;' if not l.passed else ''">
+                                        <td t-out="l.subject_id.code or ''"/>
+                                        <td>
+                                            <t t-out="l.subject_id.name"/>
+                                            <small t-if="l.is_optional"> (4th Subject)</small>
+                                            <small t-if="l.is_absent" style="color:#c0392b;"> (Absent)</small>
+                                        </td>
+                                        <td class="text-end" t-out="'%g' % l.full_marks"/>
+                                        <td class="text-end" t-out="'%g' % l.cq_marks if l.has_parts and l.cq_full else '-'"/>
+                                        <td class="text-end" t-out="'%g' % l.mcq_marks if l.has_parts and l.mcq_full else '-'"/>
+                                        <td class="text-end" t-out="'%g' % l.practical_marks if l.has_parts and l.practical_full else '-'"/>
+                                        <td class="text-end"><b t-out="'%g' % l.obtained_marks"/></td>
+                                        <td class="text-end" t-out="'%g' % l.highest_marks"/>
+                                        <t t-if="l_first">
+                                            <td class="text-center" t-att-rowspan="len(u['lines'])" style="vertical-align:middle;"><b t-out="u['grade'].name"/></td>
+                                            <td class="text-end" t-att-rowspan="len(u['lines'])" style="vertical-align:middle;" t-out="'%.2f' % u['gp']"/>
+                                        </t>
+                                    </tr>
+                                </t>
+                                <tr t-foreach="o.line_ids.filtered(lambda l: l.subject_type == 'non_gpa')" t-as="l">
+                                    <td t-out="l.subject_id.code or ''"/>
+                                    <td><t t-out="l.subject_id.name"/> <small>(non-GPA)</small></td>
+                                    <td class="text-end" t-out="'%g' % l.full_marks"/>
+                                    <td class="text-end">-</td><td class="text-end">-</td><td class="text-end">-</td>
+                                    <td class="text-end"><b t-out="'%g' % l.obtained_marks"/></td>
+                                    <td class="text-end" t-out="'%g' % l.highest_marks"/>
+                                    <td class="text-center" t-out="l.grade_id.name"/>
+                                    <td class="text-end">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered table-sm" style="width:100%; margin-top:6px;">
+                            <tr style="background:#F2F6FA;">
+                                <td><b>Total Marks:</b> <t t-out="'%g / %g' % (o.total_marks, o.total_full_marks)"/></td>
+                                <td><b>GPA:</b> <t t-out="'%.2f' % o.gpa"/></td>
+                                <td><b>GPA (without 4th):</b> <t t-out="'%.2f' % o.gpa_without_optional"/></td>
+                                <td><b>Letter Grade:</b> <t t-out="o.grade_id.name or ''"/></td>
+                            </tr>
+                            <tr style="background:#F2F6FA;">
+                                <td><b>Result:</b> <b t-att-style="'color:#1E8449;' if o.result == 'pass' else 'color:#C0392B;'" t-out="'PASSED' if o.result == 'pass' else 'FAILED'"/></td>
+                                <td><b>Merit (Class):</b> <t t-out="o.position or '-'"/></td>
+                                <td><b>Merit (Section):</b> <t t-out="o.section_position or '-'"/></td>
+                                <td><b>Failed Subjects:</b> <t t-out="o.failed_subjects"/></td>
+                            </tr>
+                        </table>
+                        <div t-if="o.remark" style="margin-top:6px;"><b>Remark:</b> <t t-out="o.remark"/></div>
+                        <table class="table table-bordered table-sm" style="width:48%; margin-top:10px; font-size:8pt;">
+                            <tr style="background:#eee;"><th>Marks</th><th>Grade</th><th>Point</th></tr>
+                            <tr t-foreach="o.env['ism.grade'].search([])" t-as="g">
+                                <td t-out="'%g - %g' % (g.min_percent, int(g.max_percent))"/><td t-out="g.name"/><td t-out="'%.2f' % g.gpa"/>
+                            </tr>
+                        </table>
+                        <t t-call="ideal_school_management.report_school_signatures">
+                            <t t-set="labels" t-value="['Guardian', 'Class Teacher', company.ism_head_title or 'Headmaster']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Tabulation sheet: one page per exam / class -->
+    <template id="report_tabulation">
+        <t t-call="web.html_container">
+            <t t-set="groups" t-value="{}"/>
+            <t t-foreach="docs" t-as="r">
+                <t t-set="key" t-value="(r.exam_id.id, r.class_id.id)"/>
+                <t t-set="_d" t-value="groups.setdefault(key, r.browse())"/>
+                <t t-set="_d" t-value="groups.update({key: groups[key] | r})"/>
+            </t>
+            <t t-foreach="groups.values()" t-as="results">
+                <t t-call="web.basic_layout">
+                    <t t-set="first" t-value="results[0]"/>
+                    <t t-set="company" t-value="first.company_id"/>
+                    <t t-set="subjects" t-value="results.line_ids.subject_id.sorted(lambda s: (s.sequence, s.code or ''))"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size:8pt;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'TABULATION SHEET'"/>
+                            <t t-set="subtitle" t-value="'%s - %s - Session %s' % (first.exam_id.name, first.class_id.name, first.academic_year_id.name or '')"/>
+                        </t>
+                        <table class="table table-bordered table-sm" style="width:100%;">
+                            <thead>
+                                <tr style="background:#0A3D62; color:#fff;">
+                                    <th>Merit</th>
+                                    <th>Roll</th>
+                                    <th>Student</th>
+                                    <th>Sec.</th>
+                                    <th t-foreach="subjects" t-as="s" class="text-center" t-out="s.code or s.name[:12]"/>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">GPA</th>
+                                    <th class="text-center">Grade</th>
+                                    <th class="text-center">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="results.sorted(lambda r: (r.position or 9999, r.roll_no))" t-as="r"
+                                    t-att-style="'background:#FDECEA;' if r.result != 'pass' else ''">
+                                    <td t-out="r.position or ''"/>
+                                    <td t-out="r.roll_no"/>
+                                    <td t-out="r.student_id.name"/>
+                                    <td t-out="r.section_id.name or ''"/>
+                                    <t t-foreach="subjects" t-as="s">
+                                        <t t-set="l" t-value="r.line_ids.filtered(lambda x: x.subject_id == s)[:1]"/>
+                                        <td class="text-center">
+                                            <t t-if="l"><t t-out="'%g' % l.obtained_marks"/><br/><small t-out="l.grade_id.name"/></t>
+                                        </td>
+                                    </t>
+                                    <td class="text-end" t-out="'%g' % r.total_marks"/>
+                                    <td class="text-end"><b t-out="'%.2f' % r.gpa"/></td>
+                                    <td class="text-center" t-out="r.grade_id.name or ''"/>
+                                    <td class="text-center" t-out="'Pass' if r.result == 'pass' else 'Fail'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div>
+                            <b>Students:</b> <t t-out="len(results)"/> |
+                            <b>Passed:</b> <t t-out="len(results.filtered(lambda r: r.result == 'pass'))"/> |
+                            <b>Failed:</b> <t t-out="len(results.filtered(lambda r: r.result != 'pass'))"/> |
+                            <b>GPA 5.00:</b> <t t-out="len(results.filtered(lambda r: r.result == 'pass' and r.gpa &gt;= 5))"/>
+                        </div>
+                        <t t-call="ideal_school_management.report_school_signatures">
+                            <t t-set="labels" t-value="['Prepared By', 'Exam Controller', company.ism_head_title or 'Headmaster']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

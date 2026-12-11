@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A common Bangladeshi day-shift timetable; edit in School > Configuration > Periods -->
+    <record id="period_1" model="ism.period"><field name="name">1st Period</field><field name="start_time">10.0</field><field name="end_time">10.75</field></record>
+    <record id="period_2" model="ism.period"><field name="name">2nd Period</field><field name="start_time">10.75</field><field name="end_time">11.5</field></record>
+    <record id="period_3" model="ism.period"><field name="name">3rd Period</field><field name="start_time">11.5</field><field name="end_time">12.25</field></record>
+    <record id="period_tiffin" model="ism.period"><field name="name">Tiffin Break</field><field name="start_time">12.25</field><field name="end_time">12.75</field><field name="is_break" eval="True"/></record>
+    <record id="period_4" model="ism.period"><field name="name">4th Period</field><field name="start_time">12.75</field><field name="end_time">13.5</field></record>
+    <record id="period_5" model="ism.period"><field name="name">5th Period</field><field name="start_time">13.5</field><field name="end_time">14.25</field></record>
+    <record id="period_6" model="ism.period"><field name="name">6th Period</field><field name="start_time">14.25</field><field name="end_time">15.0</field></record>
+    <record id="period_7" model="ism.period"><field name="name">7th Period</field><field name="start_time">15.0</field><field name="end_time">15.75</field></record>
+</odoo>

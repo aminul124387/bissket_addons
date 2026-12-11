@@ -1,0 +1,919 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data noupdate="1">
+    <record id="academic_year_current" model="ism.academic.year">
+        <field name="name" eval="time.strftime('%Y')"/>
+        <field name="date_start" eval="time.strftime('%Y-01-01')"/>
+        <field name="date_end" eval="time.strftime('%Y-12-31')"/>
+        <field name="is_current" eval="True"/>
+    </record>
+    <record id="grade_a_plus" model="ism.grade">
+        <field name="name">A+</field>
+        <field name="min_percent" eval="80"/>
+        <field name="max_percent" eval="100"/>
+        <field name="gpa" eval="5.0"/>
+        <field name="min_gpa" eval="5.0"/>
+        <field name="remark">Outstanding</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_a" model="ism.grade">
+        <field name="name">A</field>
+        <field name="min_percent" eval="70"/>
+        <field name="max_percent" eval="79.99"/>
+        <field name="gpa" eval="4.0"/>
+        <field name="min_gpa" eval="4.0"/>
+        <field name="remark">Excellent</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_a_minus" model="ism.grade">
+        <field name="name">A-</field>
+        <field name="min_percent" eval="60"/>
+        <field name="max_percent" eval="69.99"/>
+        <field name="gpa" eval="3.5"/>
+        <field name="min_gpa" eval="3.5"/>
+        <field name="remark">Very Good</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_b" model="ism.grade">
+        <field name="name">B</field>
+        <field name="min_percent" eval="50"/>
+        <field name="max_percent" eval="59.99"/>
+        <field name="gpa" eval="3.0"/>
+        <field name="min_gpa" eval="3.0"/>
+        <field name="remark">Good</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_c" model="ism.grade">
+        <field name="name">C</field>
+        <field name="min_percent" eval="40"/>
+        <field name="max_percent" eval="49.99"/>
+        <field name="gpa" eval="2.0"/>
+        <field name="min_gpa" eval="2.0"/>
+        <field name="remark">Satisfactory</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_d" model="ism.grade">
+        <field name="name">D</field>
+        <field name="min_percent" eval="33"/>
+        <field name="max_percent" eval="39.99"/>
+        <field name="gpa" eval="1.0"/>
+        <field name="min_gpa" eval="1.0"/>
+        <field name="remark">Pass</field>
+        <field name="is_fail" eval="False"/>
+    </record>
+    <record id="grade_f" model="ism.grade">
+        <field name="name">F</field>
+        <field name="min_percent" eval="0"/>
+        <field name="max_percent" eval="32.99"/>
+        <field name="gpa" eval="0.0"/>
+        <field name="min_gpa" eval="0.0"/>
+        <field name="remark">Fail</field>
+        <field name="is_fail" eval="True"/>
+    </record>
+    <record id="fee_type_admission" model="ism.fee.type">
+        <field name="name">Admission Fee</field>
+        <field name="code">ADM</field>
+        <field name="category">admission</field>
+        <field name="amount" eval="5000"/>
+        <field name="apply_scholarship" eval="False"/>
+    </record>
+    <record id="fee_type_session" model="ism.fee.type">
+        <field name="name">Session Fee</field>
+        <field name="code">SES</field>
+        <field name="category">session</field>
+        <field name="amount" eval="3000"/>
+        <field name="apply_scholarship" eval="False"/>
+    </record>
+    <record id="fee_type_monthly" model="ism.fee.type">
+        <field name="name">Monthly Tuition Fee</field>
+        <field name="code">TUI</field>
+        <field name="category">monthly</field>
+        <field name="amount" eval="1200"/>
+        <field name="apply_scholarship" eval="True"/>
+    </record>
+    <record id="fee_type_exam" model="ism.fee.type">
+        <field name="name">Exam Fee</field>
+        <field name="code">EXM</field>
+        <field name="category">exam</field>
+        <field name="amount" eval="500"/>
+        <field name="apply_scholarship" eval="False"/>
+    </record>
+    <record id="fee_type_certificate" model="ism.fee.type">
+        <field name="name">Certificate Fee</field>
+        <field name="code">CRT</field>
+        <field name="category">certificate</field>
+        <field name="amount" eval="200"/>
+        <field name="apply_scholarship" eval="False"/>
+    </record>
+    <record id="exam_type_class_test" model="ism.exam.type">
+        <field name="name">Class Test</field>
+        <field name="code">CT</field>
+        <field name="sequence">10</field>
+        <field name="category">class_test</field>
+    </record>
+    <record id="exam_type_monthly" model="ism.exam.type">
+        <field name="name">Monthly Exam</field>
+        <field name="code">MON</field>
+        <field name="sequence">20</field>
+        <field name="category">monthly</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_quarterly" model="ism.exam.type">
+        <field name="name">Quarterly Exam (1st Term)</field>
+        <field name="code">QTR</field>
+        <field name="sequence">30</field>
+        <field name="category">quarterly</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_half_yearly" model="ism.exam.type">
+        <field name="name">Half-Yearly Exam (2nd Term)</field>
+        <field name="code">HY</field>
+        <field name="sequence">40</field>
+        <field name="category">half_yearly</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_annual" model="ism.exam.type">
+        <field name="name">Annual Exam (Final)</field>
+        <field name="code">ANN</field>
+        <field name="sequence">50</field>
+        <field name="category">annual</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_pre_test" model="ism.exam.type">
+        <field name="name">Pre-Test Exam</field>
+        <field name="code">PRE</field>
+        <field name="sequence">60</field>
+        <field name="category">pre_test</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_test" model="ism.exam.type">
+        <field name="name">Test Exam</field>
+        <field name="code">TEST</field>
+        <field name="sequence">70</field>
+        <field name="category">test</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="exam_type_model_test" model="ism.exam.type">
+        <field name="name">Model Test</field>
+        <field name="code">MOD</field>
+        <field name="sequence">80</field>
+        <field name="category">model_test</field>
+        <field name="fee_type_id" ref="fee_type_exam"/>
+    </record>
+    <record id="class_play" model="ism.class">
+        <field name="name">Play</field>
+        <field name="name_bn">প্লে</field>
+        <field name="code">PL</field>
+        <field name="sequence">1</field>
+        <field name="level">pre_primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_nursery" model="ism.class">
+        <field name="name">Nursery</field>
+        <field name="name_bn">নার্সারি</field>
+        <field name="code">NR</field>
+        <field name="sequence">2</field>
+        <field name="level">pre_primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_kg" model="ism.class">
+        <field name="name">KG</field>
+        <field name="name_bn">কেজি</field>
+        <field name="code">KG</field>
+        <field name="sequence">3</field>
+        <field name="level">pre_primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_1" model="ism.class">
+        <field name="name">Class One</field>
+        <field name="name_bn">প্রথম শ্রেণি</field>
+        <field name="code">01</field>
+        <field name="sequence">20</field>
+        <field name="level">primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_2" model="ism.class">
+        <field name="name">Class Two</field>
+        <field name="name_bn">দ্বিতীয় শ্রেণি</field>
+        <field name="code">02</field>
+        <field name="sequence">30</field>
+        <field name="level">primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_3" model="ism.class">
+        <field name="name">Class Three</field>
+        <field name="name_bn">তৃতীয় শ্রেণি</field>
+        <field name="code">03</field>
+        <field name="sequence">40</field>
+        <field name="level">primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_4" model="ism.class">
+        <field name="name">Class Four</field>
+        <field name="name_bn">চতুর্থ শ্রেণি</field>
+        <field name="code">04</field>
+        <field name="sequence">50</field>
+        <field name="level">primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_5" model="ism.class">
+        <field name="name">Class Five</field>
+        <field name="name_bn">পঞ্চম শ্রেণি</field>
+        <field name="code">05</field>
+        <field name="sequence">60</field>
+        <field name="level">primary</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_6" model="ism.class">
+        <field name="name">Class Six</field>
+        <field name="name_bn">ষষ্ঠ শ্রেণি</field>
+        <field name="code">06</field>
+        <field name="sequence">70</field>
+        <field name="level">junior</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_7" model="ism.class">
+        <field name="name">Class Seven</field>
+        <field name="name_bn">সপ্তম শ্রেণি</field>
+        <field name="code">07</field>
+        <field name="sequence">80</field>
+        <field name="level">junior</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_8" model="ism.class">
+        <field name="name">Class Eight</field>
+        <field name="name_bn">অষ্টম শ্রেণি</field>
+        <field name="code">08</field>
+        <field name="sequence">90</field>
+        <field name="level">junior</field>
+        <field name="has_groups" eval="False"/>
+    </record>
+    <record id="class_9" model="ism.class">
+        <field name="name">Class Nine</field>
+        <field name="name_bn">নবম শ্রেণি</field>
+        <field name="code">09</field>
+        <field name="sequence">100</field>
+        <field name="level">secondary</field>
+        <field name="has_groups" eval="True"/>
+        <field name="board_exam">SSC</field>
+    </record>
+    <record id="class_10" model="ism.class">
+        <field name="name">Class Ten</field>
+        <field name="name_bn">দশম শ্রেণি</field>
+        <field name="code">10</field>
+        <field name="sequence">110</field>
+        <field name="level">secondary</field>
+        <field name="has_groups" eval="True"/>
+        <field name="board_exam">SSC</field>
+    </record>
+    <record id="class_11" model="ism.class">
+        <field name="name">Class Eleven</field>
+        <field name="name_bn">একাদশ শ্রেণি</field>
+        <field name="code">11</field>
+        <field name="sequence">120</field>
+        <field name="level">higher_secondary</field>
+        <field name="has_groups" eval="True"/>
+        <field name="board_exam">HSC</field>
+    </record>
+    <record id="class_12" model="ism.class">
+        <field name="name">Class Twelve</field>
+        <field name="name_bn">দ্বাদশ শ্রেণি</field>
+        <field name="code">12</field>
+        <field name="sequence">130</field>
+        <field name="level">higher_secondary</field>
+        <field name="has_groups" eval="True"/>
+        <field name="board_exam">HSC</field>
+    </record>
+    <record id="subject_bangla_primary" model="ism.subject">
+        <field name="name">Bangla</field>
+        <field name="name_bn">বাংলা</field>
+        <field name="sequence">1</field>
+        <field name="subject_type">compulsory</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_play'), ref('class_nursery'), ref('class_kg'), ref('class_1'), ref('class_2'), ref('class_3'), ref('class_4'), ref('class_5')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_english_primary" model="ism.subject">
+        <field name="name">English</field>
+        <field name="name_bn">ইংরেজি</field>
+        <field name="sequence">2</field>
+        <field name="subject_type">compulsory</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_play'), ref('class_nursery'), ref('class_kg'), ref('class_1'), ref('class_2'), ref('class_3'), ref('class_4'), ref('class_5')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_math_primary" model="ism.subject">
+        <field name="name">Mathematics</field>
+        <field name="name_bn">গণিত</field>
+        <field name="sequence">3</field>
+        <field name="subject_type">compulsory</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_play'), ref('class_nursery'), ref('class_kg'), ref('class_1'), ref('class_2'), ref('class_3'), ref('class_4'), ref('class_5')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_drawing" model="ism.subject">
+        <field name="name">Drawing &amp; Rhymes</field>
+        <field name="name_bn">ছবি আঁকা ও ছড়া</field>
+        <field name="sequence">4</field>
+        <field name="subject_type">non_gpa</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_play'), ref('class_nursery'), ref('class_kg')])]"/>
+        <field name="full_marks" eval="50"/>
+        <field name="pass_marks" eval="17"/>
+    </record>
+    <record id="subject_science_primary" model="ism.subject">
+        <field name="name">Elementary Science</field>
+        <field name="name_bn">প্রাথমিক বিজ্ঞান</field>
+        <field name="sequence">5</field>
+        <field name="subject_type">compulsory</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_bgs_primary" model="ism.subject">
+        <field name="name">Bangladesh &amp; Global Studies</field>
+        <field name="name_bn">বাংলাদেশ ও বিশ্বপরিচয়</field>
+        <field name="sequence">6</field>
+        <field name="subject_type">compulsory</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_bangla_1" model="ism.subject">
+        <field name="name">Bangla 1st Paper</field>
+        <field name="name_bn">বাংলা প্রথম পত্র</field>
+        <field name="sequence">10</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">101</field>
+        <field name="gpa_group">bangla</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10'), ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_bangla_2" model="ism.subject">
+        <field name="name">Bangla 2nd Paper</field>
+        <field name="name_bn">বাংলা দ্বিতীয় পত্র</field>
+        <field name="sequence">11</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">102</field>
+        <field name="gpa_group">bangla</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10'), ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_english_1" model="ism.subject">
+        <field name="name">English 1st Paper</field>
+        <field name="name_bn">ইংরেজি প্রথম পত্র</field>
+        <field name="sequence">12</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">107</field>
+        <field name="gpa_group">english</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10'), ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_english_2" model="ism.subject">
+        <field name="name">English 2nd Paper</field>
+        <field name="name_bn">ইংরেজি দ্বিতীয় পত্র</field>
+        <field name="sequence">13</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">108</field>
+        <field name="gpa_group">english</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10'), ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_math" model="ism.subject">
+        <field name="name">Mathematics</field>
+        <field name="name_bn">গণিত</field>
+        <field name="sequence">14</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">109</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_science" model="ism.subject">
+        <field name="name">Science</field>
+        <field name="name_bn">বিজ্ঞান</field>
+        <field name="sequence">15</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">127</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_bgs" model="ism.subject">
+        <field name="name">Bangladesh &amp; Global Studies</field>
+        <field name="name_bn">বাংলাদেশ ও বিশ্বপরিচয়</field>
+        <field name="sequence">16</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">150</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_ict" model="ism.subject">
+        <field name="name">Information &amp; Communication Technology</field>
+        <field name="name_bn">তথ্য ও যোগাযোগ প্রযুক্তি</field>
+        <field name="sequence">17</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">154</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="50"/>
+        <field name="pass_marks" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_islam" model="ism.subject">
+        <field name="name">Islam &amp; Moral Education</field>
+        <field name="name_bn">ইসলাম ও নৈতিক শিক্ষা</field>
+        <field name="sequence">18</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">111</field>
+        <field name="religion">islam</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5'), ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_hindu" model="ism.subject">
+        <field name="name">Hindu Religion &amp; Moral Education</field>
+        <field name="name_bn">হিন্দুধর্ম ও নৈতিক শিক্ষা</field>
+        <field name="sequence">19</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">112</field>
+        <field name="religion">hinduism</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5'), ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_buddhist" model="ism.subject">
+        <field name="name">Buddhist Religion &amp; Moral Education</field>
+        <field name="name_bn">বৌদ্ধধর্ম ও নৈতিক শিক্ষা</field>
+        <field name="sequence">20</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">113</field>
+        <field name="religion">buddhism</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5'), ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_christian" model="ism.subject">
+        <field name="name">Christian Religion &amp; Moral Education</field>
+        <field name="name_bn">খ্রিষ্টধর্ম ও নৈতিক শিক্ষা</field>
+        <field name="sequence">21</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">114</field>
+        <field name="religion">christianity</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_3'), ref('class_4'), ref('class_5'), ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_agriculture" model="ism.subject">
+        <field name="name">Agriculture Studies</field>
+        <field name="name_bn">কৃষিশিক্ষা</field>
+        <field name="sequence">30</field>
+        <field name="subject_type">optional</field>
+        <field name="code">134</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_physical_ed" model="ism.subject">
+        <field name="name">Physical Education, Health &amp; Sports</field>
+        <field name="name_bn">শারীরিক শিক্ষা, স্বাস্থ্য বিজ্ঞান ও খেলাধুলা</field>
+        <field name="sequence">31</field>
+        <field name="subject_type">non_gpa</field>
+        <field name="code">147</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_6'), ref('class_7'), ref('class_8'), ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+    </record>
+    <record id="subject_career" model="ism.subject">
+        <field name="name">Career Education</field>
+        <field name="name_bn">ক্যারিয়ার শিক্ষা</field>
+        <field name="sequence">32</field>
+        <field name="subject_type">non_gpa</field>
+        <field name="code">156</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="50"/>
+        <field name="pass_marks" eval="17"/>
+    </record>
+    <record id="subject_physics" model="ism.subject">
+        <field name="name">Physics</field>
+        <field name="name_bn">পদার্থবিজ্ঞান</field>
+        <field name="sequence">40</field>
+        <field name="subject_type">group</field>
+        <field name="code">136</field>
+        <field name="group">science</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_chemistry" model="ism.subject">
+        <field name="name">Chemistry</field>
+        <field name="name_bn">রসায়ন</field>
+        <field name="sequence">41</field>
+        <field name="subject_type">group</field>
+        <field name="code">137</field>
+        <field name="group">science</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_biology" model="ism.subject">
+        <field name="name">Biology</field>
+        <field name="name_bn">জীববিজ্ঞান</field>
+        <field name="sequence">42</field>
+        <field name="subject_type">group</field>
+        <field name="code">138</field>
+        <field name="group">science</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_higher_math" model="ism.subject">
+        <field name="name">Higher Mathematics</field>
+        <field name="name_bn">উচ্চতর গণিত</field>
+        <field name="sequence">43</field>
+        <field name="subject_type">optional</field>
+        <field name="code">126</field>
+        <field name="group">science</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_accounting" model="ism.subject">
+        <field name="name">Accounting</field>
+        <field name="name_bn">হিসাববিজ্ঞান</field>
+        <field name="sequence">50</field>
+        <field name="subject_type">group</field>
+        <field name="code">146</field>
+        <field name="group">business</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_finance" model="ism.subject">
+        <field name="name">Finance &amp; Banking</field>
+        <field name="name_bn">ফিন্যান্স ও ব্যাংকিং</field>
+        <field name="sequence">51</field>
+        <field name="subject_type">group</field>
+        <field name="code">152</field>
+        <field name="group">business</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_business_ent" model="ism.subject">
+        <field name="name">Business Entrepreneurship</field>
+        <field name="name_bn">ব্যবসায় উদ্যোগ</field>
+        <field name="sequence">52</field>
+        <field name="subject_type">group</field>
+        <field name="code">143</field>
+        <field name="group">business</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_history" model="ism.subject">
+        <field name="name">History of Bangladesh &amp; World Civilization</field>
+        <field name="name_bn">বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা</field>
+        <field name="sequence">60</field>
+        <field name="subject_type">group</field>
+        <field name="code">153</field>
+        <field name="group">humanities</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_geography" model="ism.subject">
+        <field name="name">Geography &amp; Environment</field>
+        <field name="name_bn">ভূগোল ও পরিবেশ</field>
+        <field name="sequence">61</field>
+        <field name="subject_type">group</field>
+        <field name="code">110</field>
+        <field name="group">humanities</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_civics" model="ism.subject">
+        <field name="name">Civics &amp; Citizenship</field>
+        <field name="name_bn">পৌরনীতি ও নাগরিকতা</field>
+        <field name="sequence">62</field>
+        <field name="subject_type">group</field>
+        <field name="code">140</field>
+        <field name="group">humanities</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_economics" model="ism.subject">
+        <field name="name">Economics</field>
+        <field name="name_bn">অর্থনীতি</field>
+        <field name="sequence">63</field>
+        <field name="subject_type">group</field>
+        <field name="code">141</field>
+        <field name="group">humanities</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_9'), ref('class_10')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_ict_hsc" model="ism.subject">
+        <field name="name">ICT (HSC)</field>
+        <field name="name_bn">তথ্য ও যোগাযোগ প্রযুক্তি</field>
+        <field name="sequence">70</field>
+        <field name="subject_type">compulsory</field>
+        <field name="code">275</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="75"/>
+        <field name="practical_pass" eval="25"/>
+    </record>
+    <record id="subject_physics_1" model="ism.subject">
+        <field name="name">Physics 1st Paper</field>
+        <field name="name_bn">পদার্থবিজ্ঞান প্রথম পত্র</field>
+        <field name="sequence">71</field>
+        <field name="subject_type">group</field>
+        <field name="code">174</field>
+        <field name="group">science</field>
+        <field name="gpa_group">physics</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_physics_2" model="ism.subject">
+        <field name="name">Physics 2nd Paper</field>
+        <field name="name_bn">পদার্থবিজ্ঞান দ্বিতীয় পত্র</field>
+        <field name="sequence">72</field>
+        <field name="subject_type">group</field>
+        <field name="code">175</field>
+        <field name="group">science</field>
+        <field name="gpa_group">physics</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_chemistry_1" model="ism.subject">
+        <field name="name">Chemistry 1st Paper</field>
+        <field name="name_bn">রসায়ন প্রথম পত্র</field>
+        <field name="sequence">73</field>
+        <field name="subject_type">group</field>
+        <field name="code">176</field>
+        <field name="group">science</field>
+        <field name="gpa_group">chemistry</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_chemistry_2" model="ism.subject">
+        <field name="name">Chemistry 2nd Paper</field>
+        <field name="name_bn">রসায়ন দ্বিতীয় পত্র</field>
+        <field name="sequence">74</field>
+        <field name="subject_type">group</field>
+        <field name="code">177</field>
+        <field name="group">science</field>
+        <field name="gpa_group">chemistry</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_biology_1" model="ism.subject">
+        <field name="name">Biology 1st Paper</field>
+        <field name="name_bn">জীববিজ্ঞান প্রথম পত্র</field>
+        <field name="sequence">75</field>
+        <field name="subject_type">optional</field>
+        <field name="code">178</field>
+        <field name="group">science</field>
+        <field name="gpa_group">biology</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_biology_2" model="ism.subject">
+        <field name="name">Biology 2nd Paper</field>
+        <field name="name_bn">জীববিজ্ঞান দ্বিতীয় পত্র</field>
+        <field name="sequence">76</field>
+        <field name="subject_type">optional</field>
+        <field name="code">179</field>
+        <field name="group">science</field>
+        <field name="gpa_group">biology</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_higher_math_1" model="ism.subject">
+        <field name="name">Higher Mathematics 1st Paper</field>
+        <field name="name_bn">উচ্চতর গণিত প্রথম পত্র</field>
+        <field name="sequence">77</field>
+        <field name="subject_type">group</field>
+        <field name="code">265</field>
+        <field name="group">science</field>
+        <field name="gpa_group">hmath</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_higher_math_2" model="ism.subject">
+        <field name="name">Higher Mathematics 2nd Paper</field>
+        <field name="name_bn">উচ্চতর গণিত দ্বিতীয় পত্র</field>
+        <field name="sequence">78</field>
+        <field name="subject_type">group</field>
+        <field name="code">266</field>
+        <field name="group">science</field>
+        <field name="gpa_group">hmath</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="50"/>
+        <field name="cq_pass" eval="17"/>
+        <field name="mcq_full" eval="25"/>
+        <field name="mcq_pass" eval="8"/>
+        <field name="practical_full" eval="25"/>
+        <field name="practical_pass" eval="8"/>
+    </record>
+    <record id="subject_accounting_1" model="ism.subject">
+        <field name="name">Accounting 1st Paper</field>
+        <field name="name_bn">হিসাববিজ্ঞান প্রথম পত্র</field>
+        <field name="sequence">80</field>
+        <field name="subject_type">group</field>
+        <field name="code">253</field>
+        <field name="group">business</field>
+        <field name="gpa_group">accounting</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_accounting_2" model="ism.subject">
+        <field name="name">Accounting 2nd Paper</field>
+        <field name="name_bn">হিসাববিজ্ঞান দ্বিতীয় পত্র</field>
+        <field name="sequence">81</field>
+        <field name="subject_type">group</field>
+        <field name="code">254</field>
+        <field name="group">business</field>
+        <field name="gpa_group">accounting</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_economics_1" model="ism.subject">
+        <field name="name">Economics 1st Paper</field>
+        <field name="name_bn">অর্থনীতি প্রথম পত্র</field>
+        <field name="sequence">82</field>
+        <field name="subject_type">group</field>
+        <field name="code">109H</field>
+        <field name="group">humanities</field>
+        <field name="gpa_group">economics</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+    <record id="subject_economics_2" model="ism.subject">
+        <field name="name">Economics 2nd Paper</field>
+        <field name="name_bn">অর্থনীতি দ্বিতীয় পত্র</field>
+        <field name="sequence">83</field>
+        <field name="subject_type">group</field>
+        <field name="code">110H</field>
+        <field name="group">humanities</field>
+        <field name="gpa_group">economics</field>
+        <field name="class_ids" eval="[(6, 0, [ref('class_11'), ref('class_12')])]"/>
+        <field name="full_marks" eval="100"/>
+        <field name="pass_marks" eval="33"/>
+        <field name="cq_full" eval="70"/>
+        <field name="cq_pass" eval="23"/>
+        <field name="mcq_full" eval="30"/>
+        <field name="mcq_pass" eval="10"/>
+    </record>
+</data>
+</odoo>

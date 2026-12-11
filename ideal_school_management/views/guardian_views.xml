@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_guardian_list" model="ir.ui.view">
+        <field name="name">ism.guardian.list</field>
+        <field name="model">ism.guardian</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="relation"/>
+                <field name="mobile"/>
+                <field name="email" optional="show"/>
+                <field name="occupation" optional="hide"/>
+                <field name="student_ids" widget="many2many_tags" optional="show"/>
+                <field name="portal_access" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_guardian_form" model="ir.ui.view">
+        <field name="name">ism.guardian.form</field>
+        <field name="model">ism.guardian</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_grant_portal" type="object" string="Give Portal Access" class="btn-primary"
+                            invisible="portal_access" groups="ideal_school_management.group_school_office"/>
+                    <button name="action_revoke_portal" type="object" string="Revoke Portal Access"
+                            invisible="not portal_access" groups="ideal_school_management.group_school_office"/>
+                    <button name="action_send_whatsapp" type="object" string="WhatsApp" icon="fa-whatsapp"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_students" type="object" class="oe_stat_button" icon="fa-child">
+                            <field name="student_count" widget="statinfo" string="Children"/>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-money"
+                                string="Fees" groups="ideal_school_management.group_school_office"/>
+                    </div>
+                    <widget name="web_ribbon" title="Portal" bg_color="text-bg-success" invisible="not portal_access"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Guardian name"/></h1>
+                        <field name="name_bn" placeholder="বাংলা নাম"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="relation"/>
+                            <field name="mobile" widget="phone" placeholder="01XXXXXXXXX"/>
+                            <field name="whatsapp" widget="phone" placeholder="Same as mobile if empty"/>
+                            <field name="email" widget="email"/>
+                        </group>
+                        <group>
+                            <field name="nid"/>
+                            <field name="occupation"/>
+                            <field name="monthly_income"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="user_id" readonly="1" invisible="not user_id"/>
+                            <field name="portal_access" invisible="1"/>
+                        </group>
+                    </group>
+                    <group><field name="address"/></group>
+                    <notebook>
+                        <page string="Children" name="children">
+                            <field name="student_ids">
+                                <list>
+                                    <field name="student_code"/>
+                                    <field name="name"/>
+                                    <field name="class_id"/>
+                                    <field name="section_id"/>
+                                    <field name="roll_no"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Meetings" name="meetings">
+                            <field name="meeting_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="start"/>
+                                    <field name="teacher_id"/>
+                                    <field name="student_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_guardian_search" model="ir.ui.view">
+        <field name="name">ism.guardian.search</field>
+        <field name="model">ism.guardian</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('mobile', 'ilike', self), ('email', 'ilike', self)]"/>
+                <field name="student_ids"/>
+                <filter name="portal" string="Has Portal Access" domain="[('partner_id.user_ids.share', '=', True)]"/>
+                <filter name="no_portal" string="No Portal Access" domain="[('partner_id.user_ids', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_relation" string="Relation" context="{'group_by': 'relation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_guardian" model="ir.actions.act_window">
+        <field name="name">Parents &amp; Guardians</field>
+        <field name="res_model">ism.guardian</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a guardian</p>
+            <p>Guardians are created automatically when an admission is enrolled. Give them portal access to
+                follow results, attendance, homework and fees, and to book meetings.</p>
+        </field>
+    </record>
+</odoo>

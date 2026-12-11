@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ism_student_list" model="ir.ui.view">
+        <field name="name">ism.student.list</field>
+        <field name="model">ism.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="student_code"/>
+                <field name="name"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="roll_no"/>
+                <field name="group" optional="show"/>
+                <field name="gender" optional="hide"/>
+                <field name="guardian_mobile" optional="show"/>
+                <field name="attendance_rate" optional="show" widget="progressbar"/>
+                <field name="fee_due" optional="show" sum="Due" groups="ideal_school_management.group_school_office"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-danger="state in ('suspended', 'dropped')" decoration-info="state in ('transferred', 'passed_out')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ism_student_kanban" model="ir.ui.view">
+        <field name="name">ism.student.kanban</field>
+        <field name="model">ism.student</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="color"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" class="o_kanban_image_fill w-100" alt="Photo"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted"><field name="student_code"/></div>
+                            <div><field name="class_id"/> <t t-if="record.section_id.raw_value">- <field name="section_id"/></t></div>
+                            <div>Roll: <field name="roll_no"/></div>
+                            <footer>
+                                <div><i class="fa fa-phone me-1" title="Mobile"/><field name="guardian_mobile"/></div>
+                                <field name="state" widget="label_selection" options="{'classes': {'active': 'success', 'suspended': 'danger', 'dropped': 'danger'}}"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_ism_student_form" model="ir.ui.view">
+        <field name="name">ism.student.form</field>
+        <field name="model">ism.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_id_card" type="object" string="ID Card" icon="fa-id-card-o"/>
+                    <button name="action_generate_fees" type="object" string="Bill Fees" groups="ideal_school_management.group_school_office"/>
+                    <button name="action_send_due_reminder" type="object" string="Send Due Reminder" invisible="fee_due &lt;= 0"
+                            groups="ideal_school_management.group_school_office"/>
+                    <button name="action_grant_portal" type="object" string="Parent Portal Access" groups="ideal_school_management.group_school_office"/>
+                    <button name="action_promote" type="object" string="Promote" groups="ideal_school_management.group_school_manager"
+                            invisible="state != 'active'" confirm="Move this student to the next class for the current session?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="active,transferred,passed_out" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attendance" type="object" class="oe_stat_button" icon="fa-calendar-check-o">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="attendance_rate" widget="float" digits="[3,1]" nolabel="1"/>%</span>
+                                <span class="o_stat_text">Attendance</span>
+                            </div>
+                        </button>
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-graduation-cap">
+                            <field name="result_count" widget="statinfo" string="Results"/>
+                        </button>
+                        <button name="action_view_homework" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="homework_pending" widget="statinfo" string="Homework Due"/>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-money"
+                                groups="ideal_school_management.group_school_office">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="fee_due" widget="monetary" nolabel="1"/></span>
+                                <span class="o_stat_text">Fee Due</span>
+                            </div>
+                        </button>
+                        <button name="action_view_meetings" type="object" class="oe_stat_button" icon="fa-handshake-o">
+                            <field name="meeting_count" widget="statinfo" string="Meetings"/>
+                        </button>
+                        <button name="action_view_certificates" type="object" class="oe_stat_button" icon="fa-certificate">
+                            <field name="certificate_count" widget="statinfo" string="Certificates"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="has_groups" invisible="1"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <field name="student_code" readonly="1" class="text-muted"/>
+                        <h1><field name="name" placeholder="Student name (as in birth certificate)"/></h1>
+                        <field name="name_bn" placeholder="শিক্ষার্থীর নাম (বাংলায়)"/>
+                    </div>
+                    <group>
+                        <group string="Academic">
+                            <field name="academic_year_id"/>
+                            <field name="class_id"/>
+                            <field name="section_id"/>
+                            <field name="roll_no"/>
+                            <field name="shift"/>
+                            <field name="version"/>
+                            <field name="group" invisible="not has_groups" required="has_groups"/>
+                            <field name="optional_subject_id" invisible="not has_groups"/>
+                        </group>
+                        <group string="Guardian">
+                            <field name="primary_guardian_id"/>
+                            <field name="guardian_mobile" widget="phone"/>
+                            <field name="guardian_email" widget="email"/>
+                            <field name="admission_date"/>
+                            <field name="admission_id" invisible="not admission_id"/>
+                            <field name="scholarship_percent" groups="ideal_school_management.group_school_office"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Personal" name="personal">
+                            <group>
+                                <group>
+                                    <field name="gender"/>
+                                    <field name="religion"/>
+                                    <field name="date_of_birth"/>
+                                    <field name="age"/>
+                                    <field name="blood_group"/>
+                                </group>
+                                <group>
+                                    <field name="birth_reg_no" placeholder="17 digits"/>
+                                    <field name="nationality_id"/>
+                                    <field name="board_registration_no"/>
+                                    <field name="previous_school"/>
+                                    <field name="special_needs"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Parents &amp; Guardians" name="parents">
+                            <group>
+                                <group string="Father">
+                                    <field name="father_name"/>
+                                    <field name="father_name_bn"/>
+                                    <field name="father_nid"/>
+                                </group>
+                                <group string="Mother">
+                                    <field name="mother_name"/>
+                                    <field name="mother_name_bn"/>
+                                    <field name="mother_nid"/>
+                                </group>
+                            </group>
+                            <field name="guardian_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="relation"/>
+                                    <field name="mobile"/>
+                                    <field name="email"/>
+                                    <field name="portal_access"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Address" name="address">
+                            <group>
+                                <group string="Present Address">
+                                    <field name="present_address" placeholder="House, road, village"/>
+                                    <field name="post_office"/>
+                                    <field name="upazila"/>
+                                    <field name="district"/>
+                                    <field name="division"/>
+                                </group>
+                                <group string="Permanent Address">
+                                    <field name="permanent_address" nolabel="1" colspan="2"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Results" name="results">
+                            <field name="result_ids" readonly="1">
+                                <list>
+                                    <field name="exam_id"/>
+                                    <field name="class_id"/>
+                                    <field name="total_marks"/>
+                                    <field name="gpa"/>
+                                    <field name="grade_id"/>
+                                    <field name="position"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids">
+                                <list editable="bottom">
+                                    <field name="document_type"/>
+                                    <field name="name"/>
+                                    <field name="file" filename="file_name"/>
+                                    <field name="file_name" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ism_student_search" model="ir.ui.view">
+        <field name="name">ism.student.search</field>
+        <field name="model">ism.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('student_code', 'ilike', self), ('name_bn', 'ilike', self), ('guardian_mobile', 'ilike', self)]"/>
+                <field name="class_id"/>
+                <field name="section_id"/>
+                <field name="roll_no"/>
+                <field name="guardian_ids"/>
+                <filter name="studying" string="Studying" domain="[('state', '=', 'active')]"/>
+                <filter name="alumni" string="Alumni / Left" domain="[('state', 'in', ('transferred', 'passed_out', 'dropped'))]"/>
+                <separator/>
+                <filter name="boys" string="Boys" domain="[('gender', '=', 'male')]"/>
+                <filter name="girls" string="Girls" domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter name="has_due" string="Has Fee Due" domain="[('fee_due', '&gt;', 0)]" groups="ideal_school_management.group_school_office"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_class" string="Class" context="{'group_by': 'class_id'}"/>
+                    <filter name="group_section" string="Section" context="{'group_by': 'section_id'}"/>
+                    <filter name="group_group" string="Group" context="{'group_by': 'group'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                    <filter name="group_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                </group>
+                <searchpanel>
+                    <field name="class_id" icon="fa-university" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ism_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">ism.student</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_studying': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a student</p>
+            <p>Students are usually created by enrolling an admission application.</p>
+        </field>
+    </record>
+</odoo>

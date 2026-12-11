@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <t t-set="color" t-value="o.type_id.border_color or '#0A3D62'"/>
+                    <div class="page" t-attf-style="font-family: Georgia, 'Times New Roman', serif; border:8px double #{color}; padding:22px 34px; min-height:170mm; position:relative;">
+                        <div style="text-align:center;">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:70px;" alt="Logo"/>
+                            <div t-if="company.ism_name_bn" t-attf-style="font-size:22pt; font-weight:bold; color:#{color};" t-out="company.ism_name_bn"/>
+                            <div t-attf-style="font-size:#{'15pt' if company.ism_name_bn else '22pt'}; font-weight:bold; color:#{color};" t-out="company.name"/>
+                            <div style="font-size:10pt;">
+                                <t t-out="', '.join(p for p in [company.street, company.city] if p)"/>
+                                <t t-if="company.ism_eiin"> | EIIN: <t t-out="company.ism_eiin"/></t>
+                            </div>
+                        </div>
+                        <table style="width:100%; margin-top:10px; font-size:10pt;">
+                            <tr>
+                                <td>Serial No.: <b t-out="o.name"/></td>
+                                <td style="text-align:right;">Date: <b t-out="o.issue_date.strftime('%d %B %Y')"/></td>
+                            </tr>
+                        </table>
+                        <div t-attf-style="text-align:center; margin:14px 0 18px; font-size:20pt; letter-spacing:3px; color:#{color};">
+                            <span t-attf-style="border-bottom:2px solid #{color}; padding:0 12px;" t-out="o.type_id.title"/>
+                        </div>
+                        <div style="font-size:13pt; line-height:1.9; text-align:justify;" t-out="o.body"/>
+                        <table style="width:100%; margin-top:40px;">
+                            <tr>
+                                <td style="width:30%; vertical-align:bottom;">
+                                    <img t-if="o._qr_data_uri()" t-att-src="o._qr_data_uri()" style="width:90px;" alt="QR"/>
+                                    <div style="font-size:7.5pt;">Verify: <t t-out="o.verification_code"/></div>
+                                </td>
+                                <td style="width:35%;"/>
+                                <td style="text-align:center; vertical-align:bottom; font-size:11pt;">
+                                    <img t-if="company.ism_head_signature" t-att-src="image_data_uri(company.ism_head_signature)" style="max-height:50px;" alt="Signature"/>
+                                    <div style="border-top:1px solid #333; padding-top:3px;">
+                                        <div t-out="company.ism_head_name or ''"/>
+                                        <div t-out="company.ism_head_title or 'Headmaster'"/>
+                                        <div style="font-size:9pt;" t-out="company.name"/>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

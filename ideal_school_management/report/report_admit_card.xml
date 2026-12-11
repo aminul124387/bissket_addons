@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_admit_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <div class="page" style="font-family: Arial, sans-serif; font-size:10pt; border:2px solid #0A3D62; padding:10px;">
+                        <t t-call="ideal_school_management.report_school_header">
+                            <t t-set="title" t-value="'ADMIT CARD'"/>
+                            <t t-set="subtitle" t-value="o.exam_id.name"/>
+                        </t>
+                        <table style="width:100%;">
+                            <tr>
+                                <td>
+                                    <div><b>Name:</b> <t t-out="o.student_id.name"/></div>
+                                    <div><b>Student ID:</b> <t t-out="o.student_code"/></div>
+                                    <div><b>Class:</b> <t t-out="o.class_id.name"/><t t-if="o.section_id">, Section <t t-out="o.section_id.name"/></t></div>
+                                    <div><b>Roll:</b> <t t-out="o.roll_no"/></div>
+                                    <div t-if="o.group"><b>Group:</b> <t t-out="dict(o._fields['group'].selection).get(o.group)"/></div>
+                                </td>
+                                <td style="text-align:right; width:80px;">
+                                    <img t-if="o.student_id.image_128" t-att-src="image_data_uri(o.student_id.image_128)" style="width:72px; border:1px solid #ccc;" alt="Photo"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <t t-set="routine" t-value="o.exam_id.subject_line_ids.filtered(lambda l: l.class_id == o.class_id and l.subject_id in o.line_ids.subject_id)"/>
+                        <table class="table table-bordered table-sm" style="width:100%; margin-top:8px; font-size:9pt;">
+                            <thead><tr style="background:#eee;"><th>Date</th><th>Time</th><th>Subject</th><th>Room</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="routine" t-as="l">
+                                    <td t-out="l.date and l.date.strftime('%d %b %Y (%a)') or ''"/>
+                                    <td t-out="'%02d:%02d - %02d:%02d' % (int(l.start_time), round(l.start_time % 1 * 60), int(l.end_time), round(l.end_time % 1 * 60))"/>
+                                    <td t-out="l.subject_id.name"/>
+                                    <td t-out="l.room or ''"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div style="font-size:8.5pt;" t-out="o.exam_id.instructions"/>
+                        <t t-call="ideal_school_management.report_school_signatures">
+                            <t t-set="labels" t-value="['Class Teacher', company.ism_head_title or 'Headmaster']"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
